@@ -1,0 +1,19 @@
+# یکسان‌سازی پایان خطوط بین ویندوز و لینوکس/مک
+* text=auto eol=lf
+
+# فایل‌های ویندوزی باید CRLF بمانند
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# فایل‌های دودویی (گیت نباید به آن‌ها دست بزند)
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.ico   binary
+*.woff2 binary
+*.db    binary
+
+# آمار زبان‌ها در گیت‌هاب
+docs/** linguist-documentation

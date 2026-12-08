@@ -1,0 +1,54 @@
+# انتشار نسخهٔ نمایشی روی GitHub Pages
+#
+# این گردش‌کار فقط فایل استاتیک index.html را منتشر می‌کند (نسخهٔ نمایشی کامل
+# که همه‌چیز را در مرورگر و بدون سرور اجرا می‌کند).
+# برای اجرای کامل (دیتابیس، پیامک، پنل) به هاست Node نیاز است: docs/DEPLOY.md
+#
+# راه‌اندازی: Settings → Pages → Source: GitHub Actions
+
+name: انتشار نسخهٔ نمایشی
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: انتشار روی Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: دریافت کد
+        uses: actions/checkout@v4
+
+      - name: آماده‌سازی نسخهٔ نمایشی
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          cp public/favicon.svg _site/favicon.svg
+          touch _site/.nojekyll
+          ls -la _site
+
+      - name: تنظیم Pages
+        uses: actions/configure-pages@v5
+
+      - name: بارگذاری artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: انتشار
+        id: deployment
+        uses: actions/deploy-pages@v4

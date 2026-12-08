@@ -1,0 +1,26 @@
+{
+  "name": "ent-clinic-booking",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "سامانه نوبت‌دهی آنلاین مطب دکتر کامران الیاسی — متخصص گوش، حلق و بینی",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node tests/jalali.test.js && node tests/slots.test.js && node tests/api.test.js && node tests/security.test.js && node tests/fuzz.test.js && node tests/patient.test.js && node tests/reviews.test.js && node tests/seo.test.js && node tests/features.test.js",
+    "smoke": "node tools/smoke-check.mjs",
+    "test:ui": "node tools/ui-check.mjs && node tools/pages-check.mjs && node tools/flow-check.mjs && node tools/standalone-check.mjs",
+    "test:all": "npm test && npm run test:ui && node tools/deep-check.mjs && node tools/palette-check.mjs",
+    "test:deep": "node tools/deep-check.mjs",
+    "check:palette": "node tools/palette-check.mjs",
+    "reset-password": "node server/reset-password.js",
+    "demo": "node tools/seed-demo.js",
+    "ui-check": "node tools/ui-check.mjs",
+    "screenshots": "node tools/screenshots.mjs",
+    "og-image": "node tools/og-image.mjs",
+    "icons": "python tools/make-icons.py"
+  }
+}

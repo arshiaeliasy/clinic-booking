@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /js/admin/
+
+# این فایل فقط پشتیبان است؛ وقتی سایت با سرور Node اجرا شود،
+# نسخهٔ پویا (شامل آدرس کامل sitemap بر پایهٔ دامنهٔ تنظیم‌شده) سرو می‌شود.

@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  test:
+    name: تست‌های سرور
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: نصب Node.js ۲۲
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: نسخهٔ Node
+        run: node --version
+
+      - name: اجرای تست‌ها
+        run: npm test
+
+      - name: ماتریس سلامت (صفحه‌ها و APIها)
+        run: npm run smoke
+
+  lint-syntax:
+    name: بررسی نحو فایل‌ها
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: بررسی نحو همهٔ فایل‌های جاوااسکریپت
+        run: |
+          set -e
+          find server public/js tools tests -name '*.js' -o -name '*.mjs' | while read -r file; do
+            node --check "$file"
+          done
+          echo "همهٔ فایل‌ها سالم هستند"

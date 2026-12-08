@@ -1,0 +1,1377 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   سیستم طراحی — تم پزشکی (سرمه‌ای / آبی–فیروزه‌ای)
+   دارک‌مود پیش‌فرض + لایت‌مود کامل (data-theme="light")
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── فونت وزیرمتن (SIL OFL 1.1) — میزبانی محلی، بدون نیاز به اینترنت ── */
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/vazirmatn/vazirmatn-arabic-400-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF,
+    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/vazirmatn/vazirmatn-arabic-700-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF,
+    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/vazirmatn/vazirmatn-arabic-800-normal.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF,
+    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/vazirmatn/vazirmatn-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+    U+FFFD;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/vazirmatn/vazirmatn-latin-700-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+    U+FFFD;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/vazirmatn/vazirmatn-latin-800-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+    U+FFFD;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* ── پایه: سرمه‌ای نرم ── */
+  --bg: #0a1220;
+  --bg-2: #0e1a2e;
+  --surface: rgba(24, 40, 66, 0.66);
+  --surface-solid: #122036;
+  --surface-2: #17273f;
+  --surface-3: #1e3251;
+  --line: rgba(150, 180, 220, 0.14);
+  --line-strong: rgba(150, 180, 220, 0.26);
+
+  /* ── متن: سفیدِ نرم به‌جای سفید خالص ── */
+  --text: #dfe8f5;
+  --text-dim: #a8bad3;
+  --muted: #8497b4;
+
+  /* ── آبی و فیروزه‌ای ملایم ── */
+  --brand: #5b9cf8;
+  --brand-2: #52c8de;
+  --brand-3: #7f8bf0;
+  --brand-soft: rgba(91, 156, 248, 0.13);
+  --brand-ring: rgba(91, 156, 248, 0.3);
+
+  --success: #4fd0a4;
+  --success-soft: rgba(79, 208, 164, 0.12);
+  --warn: #e6c473;
+  --warn-soft: rgba(230, 196, 115, 0.12);
+  --danger: #ef8090;
+  --danger-soft: rgba(239, 128, 144, 0.12);
+  --neutral-soft: rgba(150, 180, 220, 0.1);
+
+  /* ── سطح‌های معنایی ── */
+  --body-bg:
+    radial-gradient(1100px 600px at 85% -8%, rgba(82, 200, 222, 0.07), transparent 60%),
+    radial-gradient(900px 520px at 8% 4%, rgba(91, 156, 248, 0.1), transparent 62%),
+    linear-gradient(180deg, var(--bg-2), var(--bg) 45%);
+  --card-bg: linear-gradient(180deg, rgba(26, 43, 70, 0.7), rgba(16, 28, 48, 0.78));
+  --panel-bg: linear-gradient(180deg, rgba(26, 43, 70, 0.66), rgba(14, 25, 43, 0.78));
+  --input-bg: rgba(13, 23, 40, 0.72);
+  --input-bg-focus: rgba(20, 33, 54, 0.9);
+  --nav-bg: rgba(10, 18, 32, 0.72);
+  --nav-bg-strong: rgba(10, 18, 32, 0.9);
+  --toast-bg: rgba(20, 33, 54, 0.96);
+  --modal-bg: linear-gradient(180deg, #17273f, #101d33);
+  --tint-1: rgba(150, 180, 220, 0.05);
+  --tint-2: rgba(150, 180, 220, 0.075);
+  --tint-3: rgba(150, 180, 220, 0.12);
+  --grid-line: rgba(150, 180, 220, 0.05);
+  --shadow-soft: 0 20px 46px -34px rgba(2, 8, 20, 0.5);
+  --skeleton: linear-gradient(90deg, rgba(150, 180, 220, 0.06), rgba(150, 180, 220, 0.13), rgba(150, 180, 220, 0.06));
+
+  --radius: 20px;
+  --radius-sm: 13px;
+  --radius-xs: 9px;
+
+  --shadow-sm: 0 6px 18px -12px rgba(2, 8, 20, 0.75);
+  --shadow: 0 22px 60px -40px rgba(2, 8, 20, 0.9);
+  --shadow-glow: 0 0 0 1px rgba(91, 156, 248, 0.14), 0 18px 50px -30px rgba(91, 156, 248, 0.4);
+
+  --font: 'Vazirmatn', 'Vazir', 'IRANSansX', 'IRANSans', 'Estedad', 'Sahel', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-display: 'Vazirmatn', 'Vazir', 'IRANSansX', 'Estedad', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ── تم روشن ─────────────────────────────────────────────────────────── */
+[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #f3f7fb;
+  --bg-2: #fbfdff;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-solid: #ffffff;
+  --surface-2: #f5f8fc;
+  --surface-3: #e9f0f8;
+  --line: rgba(22, 45, 80, 0.11);
+  --line-strong: rgba(22, 45, 80, 0.2);
+
+  --text: #182740;
+  --text-dim: #445873;
+  --muted: #566d8b;
+
+  --brand: #2f6fe0;
+  --brand-2: #0a6d80;
+  --brand-3: #5b62d8;
+  --brand-soft: rgba(47, 111, 224, 0.1);
+  --brand-ring: rgba(47, 111, 224, 0.26);
+
+  --success: #17956f;
+  --success-soft: rgba(23, 149, 111, 0.11);
+  --warn: #a9761c;
+  --warn-soft: rgba(169, 118, 28, 0.11);
+  --danger: #c94a5e;
+  --danger-soft: rgba(201, 74, 94, 0.1);
+  --neutral-soft: rgba(88, 105, 130, 0.1);
+
+  --body-bg:
+    radial-gradient(1000px 520px at 88% -10%, rgba(10, 109, 128, 0.08), transparent 62%),
+    radial-gradient(880px 480px at 6% 2%, rgba(47, 111, 224, 0.07), transparent 64%),
+    linear-gradient(180deg, var(--bg-2), var(--bg) 45%);
+  --card-bg: linear-gradient(180deg, #ffffff, #fbfdff);
+  --panel-bg: linear-gradient(180deg, #ffffff, #f6f9fd);
+  --input-bg: #ffffff;
+  --input-bg-focus: #ffffff;
+  --nav-bg: rgba(251, 253, 255, 0.84);
+  --nav-bg-strong: rgba(251, 253, 255, 0.95);
+  --toast-bg: rgba(255, 255, 255, 0.97);
+  --modal-bg: linear-gradient(180deg, #ffffff, #f8fbff);
+  --tint-1: rgba(22, 45, 80, 0.035);
+  --tint-2: rgba(22, 45, 80, 0.055);
+  --tint-3: rgba(22, 45, 80, 0.09);
+  --grid-line: rgba(22, 45, 80, 0.055);
+  --shadow-soft: 0 20px 44px -34px rgba(22, 45, 80, 0.28);
+  --skeleton: linear-gradient(90deg, rgba(22, 45, 80, 0.05), rgba(22, 45, 80, 0.11), rgba(22, 45, 80, 0.05));
+
+  --shadow-sm: 0 6px 18px -12px rgba(22, 45, 80, 0.28);
+  --shadow: 0 22px 54px -40px rgba(22, 45, 80, 0.35);
+  --shadow-glow: 0 0 0 1px rgba(47, 111, 224, 0.12), 0 18px 44px -28px rgba(47, 111, 224, 0.28);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 15.5px;
+  line-height: 1.95;
+  color: var(--text);
+  background: var(--body-bg);
+  background-attachment: scroll;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: 1.45;
+  font-weight: 700;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+}
+
+/* تیترهای اصلی کمی سنگین‌تر، بقیه سبک‌تر تا چشم خسته نشود */
+.hero h1,
+.section-title,
+.login-card h1 {
+  font-weight: 800;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* ── اندازهٔ پیش‌فرض آیکون‌ها ──
+   بدون این قاعده، هر <svg class="icon"> درون‌خطی به اندازهٔ پیش‌فرض ۳۰۰×۱۵۰
+   مرورگر کشیده می‌شود. اندازه‌های خاص هر بخش در فایل‌های بعدی می‌آیند. */
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.icon-sm {
+  width: 14px;
+  height: 14px;
+}
+
+/* ── لینک پرش به محتوا (دسترس‌پذیری) ── */
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 0 0 12px 12px;
+  background: var(--surface-solid);
+  color: var(--text);
+  font-size: 13px;
+  border: 1px solid var(--line-strong);
+}
+
+.skip-link:focus {
+  inset-inline-start: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: rgba(91, 156, 248, 0.35);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-2);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* اسکرول‌بار */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #22304a transparent;
+}
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #22304a;
+  border-radius: 99px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ─── چیدمان ─────────────────────────────────────────────────────────── */
+.container {
+  width: min(1180px, 100% - 40px);
+  margin-inline: auto;
+}
+
+.container-narrow {
+  width: min(860px, 100% - 40px);
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: clamp(56px, 8vw, 96px);
+  position: relative;
+}
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 34px;
+  max-width: 640px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--brand-2);
+  background: rgba(82, 200, 222, 0.08);
+  border: 1px solid rgba(82, 200, 222, 0.2);
+  border-radius: 99px;
+  padding: 5px 12px;
+  width: fit-content;
+}
+
+.section-title {
+  font-size: clamp(24px, 3.4vw, 34px);
+}
+
+.section-sub {
+  color: var(--text-dim);
+  font-size: 15px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.dim {
+  color: var(--text-dim);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ─── کارت ───────────────────────────────────────────────────────────── */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+}
+
+.card-pad {
+  padding: clamp(18px, 2.4vw, 26px);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* ─── دکمه‌ها ────────────────────────────────────────────────────────── */
+.btn {
+  --btn-bg: var(--surface-2);
+  --btn-fg: var(--text);
+  --btn-line: var(--line-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--btn-line);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.25s var(--ease),
+    background 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    opacity 0.2s;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(150, 180, 220, 0.45);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  --btn-fg: #fff;
+  background: linear-gradient(135deg, #5b9cf8, #2f6fe0 55%, #7f8bf0);
+  border-color: transparent;
+  box-shadow: 0 12px 30px -14px rgba(91, 156, 248, 0.9);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 18px 40px -16px rgba(91, 156, 248, 0.95);
+}
+
+.btn-ghost {
+  --btn-bg: transparent;
+  --btn-line: transparent;
+  color: var(--text-dim);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  --btn-bg: rgba(150, 180, 220, 0.08);
+  color: var(--text);
+}
+
+.btn-soft {
+  --btn-bg: rgba(91, 156, 248, 0.12);
+  --btn-line: rgba(91, 156, 248, 0.24);
+  --btn-fg: #c6d9fb;
+}
+
+.btn-danger {
+  --btn-bg: var(--danger-soft);
+  --btn-line: rgba(239, 128, 144, 0.28);
+  --btn-fg: #f5b3bc;
+}
+
+.btn-success {
+  --btn-bg: var(--success-soft);
+  --btn-line: rgba(79, 208, 164, 0.28);
+  --btn-fg: #9fe4c9;
+}
+
+.btn-sm {
+  padding: 7px 13px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+
+.btn-lg {
+  padding: 14px 26px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-icon {
+  padding: 9px;
+  border-radius: 10px;
+  line-height: 0;
+}
+
+.btn .icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* ─── فرم‌ها ─────────────────────────────────────────────────────────── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field > label,
+.field-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.field > label .req {
+  color: var(--danger);
+  margin-inline-start: 3px;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--input-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+  font-size: 14.5px;
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: #8497b4;
+}
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 4px rgba(91, 156, 248, 0.14);
+  background: var(--input-bg-focus);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 84px;
+  line-height: 1.8;
+}
+
+.select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(0% + 18px) calc(50% + 1px),
+    calc(0% + 23px) calc(50% + 1px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-inline-end: 38px;
+}
+
+.field-error {
+  font-size: 12.5px;
+  color: #f5a7ad;
+  display: none;
+}
+
+.field.has-error .input,
+.field.has-error .select,
+.field.has-error .textarea {
+  border-color: rgba(239, 128, 144, 0.6);
+  box-shadow: 0 0 0 4px rgba(239, 128, 144, 0.1);
+}
+
+.field.has-error .field-error {
+  display: block;
+}
+
+.field-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-grid .span-2 {
+  grid-column: span 2;
+}
+
+/* چک‌باکس و رادیو سفارشی */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+
+.check input {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--input-bg);
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.check input::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  transform: scale(0);
+  transition: transform 0.18s var(--ease);
+  background: #fff;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.check input:checked {
+  background: linear-gradient(135deg, #5b9cf8, #2f6fe0);
+  border-color: transparent;
+}
+
+.check input:checked::after {
+  transform: scale(1);
+}
+
+/* ─── نشان‌ها ────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.9;
+}
+
+.badge-pending {
+  color: #f0d69a;
+  background: var(--warn-soft);
+  border-color: rgba(230, 196, 115, 0.24);
+}
+
+.badge-confirmed {
+  color: #a8c9fb;
+  background: var(--brand-soft);
+  border-color: var(--brand-ring);
+}
+
+.badge-done {
+  color: #9fe4c9;
+  background: var(--success-soft);
+  border-color: rgba(79, 208, 164, 0.24);
+}
+
+.badge-cancelled {
+  color: #c2cddd;
+  background: var(--neutral-soft);
+  border-color: rgba(150, 180, 220, 0.24);
+}
+
+.badge-no_show {
+  color: #f5b3bc;
+  background: var(--danger-soft);
+  border-color: rgba(239, 128, 144, 0.24);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 99px;
+  background: var(--tint-2);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.chip .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--brand-2);
+  flex: none;
+}
+
+/* ─── نوتیفیکیشن ─────────────────────────────────────────────────────── */
+.toast-stack {
+  position: fixed;
+  inset-block-end: 20px;
+  inset-inline-start: 20px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: min(380px, calc(100vw - 40px));
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--toast-bg);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  font-size: 13.5px;
+  animation: toast-in 0.35s var(--ease);
+  backdrop-filter: blur(12px);
+}
+
+.toast.out {
+  animation: toast-out 0.25s ease forwards;
+}
+
+.toast-success {
+  border-color: rgba(79, 208, 164, 0.4);
+}
+.toast-error {
+  border-color: rgba(239, 128, 144, 0.4);
+}
+.toast-warn {
+  border-color: rgba(230, 196, 115, 0.4);
+}
+
+.toast .icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+}
+
+.toast-success .icon {
+  color: var(--success);
+}
+.toast-error .icon {
+  color: var(--danger);
+}
+.toast-warn .icon {
+  color: var(--warn);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ─── مودال ──────────────────────────────────────────────────────────── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 7, 15, 0.72);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 80;
+  animation: fade-in 0.2s ease;
+}
+
+.modal {
+  width: min(560px, 100%);
+  max-height: 88vh;
+  overflow: auto;
+  background: var(--modal-bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  animation: modal-in 0.3s var(--ease);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-body {
+  padding: 20px 22px;
+}
+
+.modal-foot {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-start;
+  padding: 16px 22px;
+  border-top: 1px solid var(--line);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+/* ─── تقویم ──────────────────────────────────────────────────────────── */
+.calendar {
+  user-select: none;
+}
+
+.calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.calendar-title {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.calendar-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.calendar-weekday {
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  padding-block: 4px;
+}
+
+.calendar-day {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--tint-1);
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s,
+    transform 0.18s var(--ease);
+}
+
+.calendar-day:hover:not(.is-disabled) {
+  background: rgba(91, 156, 248, 0.14);
+  border-color: rgba(91, 156, 248, 0.3);
+  color: var(--text);
+  transform: translateY(-1px);
+}
+
+.calendar-day.is-empty {
+  background: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+
+.calendar-day.is-disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.calendar-day.is-closed {
+  color: #8497b4;
+  background: transparent;
+  border-color: var(--line);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.calendar-day.is-selected {
+  background: linear-gradient(135deg, #5b9cf8, #2f6fe0);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 10px 26px -12px rgba(91, 156, 248, 0.9);
+}
+
+.calendar-day.is-today {
+  border-color: rgba(82, 200, 222, 0.55);
+}
+
+.calendar-day .dot-row {
+  display: flex;
+  gap: 3px;
+  height: 4px;
+}
+
+.calendar-day .dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.calendar-day .dot.warn {
+  background: var(--warn);
+}
+
+.calendar-day .dot.muted {
+  background: #7f93b1;
+}
+
+/* ─── اسلات‌ها ───────────────────────────────────────────────────────── */
+.slot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.slot {
+  position: relative;
+  padding: 11px 6px;
+  text-align: center;
+  border-radius: 11px;
+  border: 1px solid var(--line-strong);
+  background: var(--tint-1);
+  color: var(--text-dim);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+
+.slot:hover:not(:disabled) {
+  border-color: var(--brand);
+  color: var(--text);
+  background: rgba(91, 156, 248, 0.12);
+  transform: translateY(-1px);
+}
+
+.slot.is-selected {
+  background: linear-gradient(135deg, #5b9cf8, #2f6fe0);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 22px -12px rgba(91, 156, 248, 0.95);
+}
+
+.slot:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+  text-decoration: line-through;
+  text-decoration-color: rgba(239, 128, 144, 0.5);
+}
+
+.slot .slot-tag {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 600;
+  opacity: 0.8;
+  margin-top: 2px;
+}
+
+/* ─── جدول ───────────────────────────────────────────────────────────── */
+.table-wrap {
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+}
+
+table.data {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  min-width: 720px;
+}
+
+table.data th {
+  text-align: right;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  background: rgba(150, 180, 220, 0.06);
+  padding: 11px 14px;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  backdrop-filter: blur(8px);
+}
+
+table.data td {
+  padding: 12px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--text-dim);
+  vertical-align: middle;
+}
+
+table.data tbody tr {
+  transition: background 0.18s;
+}
+
+table.data tbody tr:hover {
+  background: rgba(91, 156, 248, 0.05);
+}
+
+table.data .cell-strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.row-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-start;
+}
+
+/* ─── حالت خالی/بارگذاری ─────────────────────────────────────────────── */
+.empty {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+}
+
+.empty .icon {
+  width: 40px;
+  height: 40px;
+  margin: 0 auto 12px;
+  opacity: 0.5;
+}
+
+.skeleton {
+  border-radius: 10px;
+  background: var(--skeleton);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite linear;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ─── انیمیشن ورود ───────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ─── ابزارهای عمومی ─────────────────────────────────────────────────── */
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+.gap-4 {
+  gap: 4px;
+}
+.gap-6 {
+  gap: 6px;
+}
+.gap-8 {
+  gap: 8px;
+}
+.gap-10 {
+  gap: 10px;
+}
+.gap-12 {
+  gap: 12px;
+}
+.gap-16 {
+  gap: 16px;
+}
+.gap-20 {
+  gap: 20px;
+}
+.gap-24 {
+  gap: 24px;
+}
+.row {
+  display: flex;
+  align-items: center;
+}
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1;
+}
+.text-sm {
+  font-size: 13px;
+}
+.text-xs {
+  font-size: 12px;
+}
+.fw-800 {
+  font-weight: 800;
+}
+.nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.divider {
+  height: 1px;
+  background: var(--line);
+  border: 0;
+  margin-block: 16px;
+}
+
+/* ─── واکنش‌گرایی پایه ───────────────────────────────────────────────── */
+@media (max-width: 720px) {
+  body {
+    font-size: 14.5px;
+  }
+  .container,
+  .container-narrow {
+    width: calc(100% - 32px);
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid .span-2 {
+    grid-column: auto;
+  }
+  .slot-grid {
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  }
+}
+/* ═══════════════════════════════════════════════════════════════════════
+   اصلاحات تم روشن — عناصری که رنگ متن ثابت دارند
+   ═══════════════════════════════════════════════════════════════════════ */
+[data-theme='light'] .btn-soft {
+  --btn-bg: rgba(47, 111, 224, 0.1);
+  --btn-line: rgba(47, 111, 224, 0.22);
+  --btn-fg: #1d4ed8;
+}
+
+[data-theme='light'] .btn-danger {
+  --btn-bg: rgba(214, 69, 93, 0.1);
+  --btn-line: rgba(214, 69, 93, 0.24);
+  --btn-fg: #b02a45;
+}
+
+[data-theme='light'] .btn-success {
+  --btn-bg: rgba(15, 157, 118, 0.1);
+  --btn-line: rgba(15, 157, 118, 0.24);
+  --btn-fg: #0b7a5b;
+}
+
+[data-theme='light'] .btn-ghost:hover:not(:disabled) {
+  background: rgba(16, 40, 80, 0.06);
+}
+
+[data-theme='light'] .badge-pending {
+  color: #8a5a00;
+}
+[data-theme='light'] .badge-confirmed {
+  color: #1d4ed8;
+}
+[data-theme='light'] .badge-done {
+  color: #0b7a5b;
+}
+[data-theme='light'] .badge-cancelled {
+  color: #55617a;
+}
+[data-theme='light'] .badge-no_show {
+  color: #b02a45;
+}
+
+[data-theme='light'] .eyebrow {
+  color: #0e7490;
+  background: rgba(8, 145, 178, 0.1);
+  border-color: rgba(8, 145, 178, 0.24);
+}
+
+[data-theme='light'] .field-error {
+  color: #c02a3f;
+}
+
+[data-theme='light'] .input::placeholder,
+[data-theme='light'] .textarea::placeholder {
+  color: #8496b0;
+}
+
+[data-theme='light'] .calendar-day.is-closed {
+  color: #8496b0;
+}
+
+[data-theme='light'] .slot:disabled {
+  text-decoration-color: rgba(214, 69, 93, 0.45);
+}
+
+[data-theme='light'] .calendar-day .dot.muted {
+  background: #9db0c9;
+}
+
+[data-theme='light'] .empty .icon {
+  opacity: 0.7;
+}
+
+[data-theme='light'] .toast .icon,
+[data-theme='light'] .toast-success .icon {
+  color: var(--success);
+}
+[data-theme='light'] .toast-error .icon {
+  color: var(--danger);
+}
+[data-theme='light'] .toast-warn .icon {
+  color: var(--warn);
+}
+
+[data-theme='light'] ::selection {
+  background: rgba(47, 111, 224, 0.18);
+}
+
+[data-theme='light'] * {
+  scrollbar-color: #b9c7dd transparent;
+}
+[data-theme='light'] *::-webkit-scrollbar-thumb {
+  background: #b9c7dd;
+}
+
+/* ─── کلید تغییر تم ──────────────────────────────────────────────────── */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--tint-2);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s var(--ease);
+  flex: none;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: var(--tint-3);
+  transform: translateY(-1px);
+}
+
+.theme-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+.theme-toggle .icon-sun,
+[data-theme='light'] .theme-toggle .icon-moon {
+  display: none;
+}
+
+[data-theme='light'] .theme-toggle .icon-sun {
+  display: block;
+}

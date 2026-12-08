@@ -1,0 +1,55 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# سرویس systemd برای اجرای خودکار سامانهٔ نوبت‌دهی مطب
+#   sudo cp deploy/clinic.service /etc/systemd/system/clinic.service
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now clinic
+#   systemctl status clinic --no-pager
+#   journalctl -u clinic -f
+# ─────────────────────────────────────────────────────────────────────────────
+
+[Unit]
+Description=Clinic Booking (Dr. Elyasi) - Node.js
+Documentation=file:///opt/clinic/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=clinic
+Group=clinic
+WorkingDirectory=/opt/clinic
+ExecStart=/usr/bin/node server/index.js
+
+# محیط اجرا
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=4321
+# چون پشت Nginx هستیم، IP واقعی از X-Forwarded-For خوانده شود
+Environment=TRUST_PROXY=1
+
+# راه‌اندازی مجدد خودکار در صورت خطا
+Restart=always
+RestartSec=3
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+# لاگ
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=clinic
+
+# سخت‌سازی
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/clinic/data
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,372 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   لایهٔ انیمیشن و افکت — افزودنی و خودبسنده (بدون import)
+   باید «پس از» site.css بارگذاری شود؛ هیچ کامپوننتی بازنویسی نمی‌شود.
+   پیشوندها: fx- برای افکت‌های یک‌باره/ساختاری، anim- برای حرکت‌های پیوسته.
+   همهٔ رنگ‌ها از توکن‌های base.css یا color-mix() با آن‌ها ساخته می‌شوند،
+   تا در [data-theme='light'] هم درست بمانند (شفافیت درخشش‌ها ≤ 0.16).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── کلیدفریم‌ها ─────────────────────────────────────────────────────── */
+@keyframes fx-fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fx-scale-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+/* «از راست» = از سمت inline-start در چیدمان RTL */
+@keyframes fx-slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-pop {
+  0% { opacity: 0; transform: scale(0.88); }
+  60% { opacity: 1; transform: scale(1.025); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes fx-step-in {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-step-back {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-emoji-pop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.62) rotate(-12deg); }
+  65% { opacity: 1; transform: translateY(0) scale(1.08) rotate(5deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes fx-ripple-wave {
+  from { transform: scale(0); opacity: 0.5; }
+  to { transform: scale(1); opacity: 0; }
+}
+@keyframes fx-confetti-fall {
+  0% { opacity: 0; transform: translate3d(0, -12px, 0) rotate(0deg); }
+  8% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--dx, 0px), 92vh, 0) rotate(var(--rot, 540deg)); }
+}
+@keyframes fx-burst {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.35) rotate(0deg); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, -40px)) scale(1.05) rotate(var(--rot, 60deg)); }
+}
+@keyframes anim-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes anim-pulse-ring {
+  from { transform: scale(0.62); opacity: 0.5; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+@keyframes anim-shimmer {
+  from { background-position: 160% 0; }
+  to { background-position: -160% 0; }
+}
+@keyframes anim-aurora {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(7%, -5%, 0) scale(1.14); }
+  66% { transform: translate3d(-6%, 4%, 0) scale(0.94); }
+  100% { transform: translate3d(3%, -2%, 0) scale(1.06); }
+}
+@keyframes anim-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes anim-spin-slow {
+  to { transform: rotate(360deg); }
+}
+@keyframes anim-gradient-text {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+@keyframes anim-grid-pan {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 56px 56px, 56px 56px; }
+}
+
+/* ═══ ساختار ثابت (بدون حرکت) — این قواعد در حالت reduce هم برجای‌اند ═══ */
+
+/* اسکلت و شمارنده */
+.fx-skeleton {
+  border-radius: var(--radius-xs);
+  background: var(--skeleton);
+  background-size: 200% 100%;
+}
+.fx-count {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* درخشش کارت + موج کلیک */
+.fx-shine { position: relative; overflow: hidden; }
+.fx-shine::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 36%, color-mix(in srgb, var(--brand-2) 55%, transparent) 50%, transparent 64%);
+}
+.fx-ripple { position: relative; overflow: hidden; }
+.fx-ripple__wave {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--brand) 38%, transparent);
+}
+
+/* کاغذرنگی و انفجار ستاره */
+.fx-confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9999;
+}
+.fx-confetti__bit {
+  position: absolute;
+  top: -14px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.fx-burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.fx-burst__star {
+  position: absolute;
+  font-size: 17px;
+  line-height: 1;
+  color: var(--warn);
+  opacity: 0;
+}
+
+/* حلقهٔ نبض */
+.anim-pulse-ring { position: relative; }
+
+/* نوار بارگذاری بالای صفحه */
+.fx-progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: var(--p, 0%);
+  height: 3px;
+  z-index: 9998;
+  pointer-events: none;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: linear-gradient(90deg, var(--brand), var(--brand-2) 55%, var(--brand-3));
+  background-size: 200% 100%;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--brand) 55%, transparent);
+}
+.fx-progress.is-done { opacity: 0; }
+
+/* ═══ پس‌زمینهٔ هیرو (افزودنی؛ overflow روی والد وظیفهٔ فراخوان است) ═══ */
+.fx-hero-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.fx-hero-glow::before,
+.fx-hero-glow::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(64px);
+  opacity: 0.15;
+}
+.fx-hero-glow::before {
+  width: min(46%, 420px);
+  aspect-ratio: 1;
+  inset-block-start: -14%;
+  inset-inline-start: -6%;
+  background: radial-gradient(circle at 34% 34%, var(--brand), transparent 68%);
+}
+.fx-hero-glow::after {
+  width: min(40%, 360px);
+  aspect-ratio: 1;
+  inset-block-end: -18%;
+  inset-inline-end: -4%;
+  opacity: 0.12;
+  background: radial-gradient(circle at 60% 40%, var(--brand-2), transparent 70%);
+}
+.fx-grid-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+  /* ماسک فقط کانال آلفا را می‌خواند؛ مشکی اینجا رنگ تم نیست */
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 42%, rgba(0, 0, 0, 0.85), transparent 74%);
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 42%, rgba(0, 0, 0, 0.85), transparent 74%);
+}
+.fx-orb {
+  position: absolute;
+  width: var(--orb-size, 130px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.14;
+  filter: blur(16px);
+  background: radial-gradient(circle at 34% 34%, color-mix(in srgb, var(--brand) 60%, transparent), transparent 70%);
+}
+
+/* ═══ حرکت: فقط برای کاربرانی که کاهش حرکت نخواسته‌اند ═══ */
+@media (prefers-reduced-motion: no-preference) {
+  /* ورود یک‌باره — با افزودن .is-playing فعال می‌شود */
+  .fx-fade-up.is-playing { animation: fx-fade-up 0.52s var(--ease) both; }
+  .fx-fade-in.is-playing { animation: fx-fade-in 0.46s var(--ease) both; }
+  .fx-scale-in.is-playing { animation: fx-scale-in 0.42s var(--ease) both; }
+  .fx-slide-in-right.is-playing { animation: fx-slide-in-right 0.56s var(--ease) both; }
+  .fx-pop.is-playing { animation: fx-pop 0.6s var(--ease) both; }
+
+  /* پلکانی‌سازی: --i از JS، در نبود آن --fx-i از nth-child */
+  .fx-stagger > * {
+    animation-delay: calc(var(--i, var(--fx-i, 0)) * 70ms);
+    animation-fill-mode: both;
+  }
+  .fx-stagger > *:nth-child(2) { --fx-i: 1; }
+  .fx-stagger > *:nth-child(3) { --fx-i: 2; }
+  .fx-stagger > *:nth-child(4) { --fx-i: 3; }
+  .fx-stagger > *:nth-child(5) { --fx-i: 4; }
+  .fx-stagger > *:nth-child(6) { --fx-i: 5; }
+  .fx-stagger > *:nth-child(7) { --fx-i: 6; }
+  .fx-stagger > *:nth-child(8) { --fx-i: 7; }
+  .fx-stagger > *:nth-child(9) { --fx-i: 8; }
+  .fx-stagger > *:nth-child(10) { --fx-i: 9; }
+  .fx-stagger > *:nth-child(11) { --fx-i: 10; }
+  .fx-stagger > *:nth-child(12) { --fx-i: 11; }
+
+  /* موج کلیک */
+  .fx-ripple__wave {
+    transform: scale(0);
+    opacity: 0.5;
+    animation: fx-ripple-wave 0.6s var(--ease) forwards;
+  }
+
+  /* کاغذرنگی و انفجار ستاره */
+  .fx-confetti__bit { animation: fx-confetti-fall 2.2s linear forwards; }
+  .fx-burst__star { animation: fx-burst 0.62s var(--ease) forwards; }
+
+  /* گذار مراحل ویزارد (۲۶۰ms) */
+  .fx-step.is-entering { animation: fx-step-in 0.26s var(--ease) both; }
+  .fx-step.is-leaving-back { animation: fx-step-back 0.26s var(--ease) both; }
+
+  /* پاپ‌شدن ایموجی/برچسب */
+  .fx-emoji-pop {
+    transform-origin: 50% 60%;
+    animation: fx-emoji-pop 0.46s var(--ease) both;
+  }
+
+  /* اسکلت و شمارندهٔ بارگذاری */
+  .fx-skeleton { animation: anim-shimmer 1.4s linear infinite; }
+  .fx-progress {
+    transition: width 0.28s var(--ease), opacity 0.4s var(--ease);
+    animation: anim-shimmer 1.6s linear infinite;
+  }
+
+  /* حرکت‌های پیوسته */
+  .anim-float { animation: anim-float 6s var(--ease) infinite; }
+  .anim-bob { animation: anim-bob 2.6s var(--ease) infinite; }
+  .anim-spin-slow { animation: anim-spin-slow 14s linear infinite; }
+  .anim-shimmer { animation: anim-shimmer 1.6s linear infinite; }
+  .anim-aurora { animation: anim-aurora 22s var(--ease) infinite alternate; }
+  .anim-gradient-text {
+    background-size: 220% 100%;
+    animation: anim-gradient-text 9s ease-in-out infinite alternate;
+  }
+  .anim-pulse-ring::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    border: 2px solid color-mix(in srgb, var(--brand-2) 65%, transparent);
+    animation: anim-pulse-ring 2.6s var(--ease) infinite;
+  }
+  .fx-grid-glow { animation: anim-grid-pan 14s linear infinite; }
+  .fx-hero-glow::before { animation: anim-aurora 24s var(--ease) infinite alternate; }
+  .fx-hero-glow::after { animation: anim-aurora 30s var(--ease) infinite alternate-reverse; }
+  .fx-orb { animation: anim-float 6s var(--ease) infinite; }
+}
+
+/* ═══ افکت‌های اشاره‌گر: هرگز روی دستگاه لمسی ═══ */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .fx-shine::after {
+    transform: translateX(-115%);
+    transition: opacity 0.4s var(--ease), transform 0.75s var(--ease);
+  }
+  .fx-shine:hover::after,
+  .fx-shine:focus-visible::after {
+    opacity: 0.26;
+    transform: translateX(115%);
+  }
+  .fx-lift {
+    transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
+  }
+  .fx-lift:hover,
+  .fx-lift:focus-visible {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-glow);
+  }
+  .fx-lift:active {
+    transform: translateY(-1px) scale(0.99);
+  }
+}
+
+/* ═══ کاهش حرکت: هیچ‌چیز حرکت نمی‌کند ═══ */
+@media (prefers-reduced-motion: reduce) {
+  .fx-fade-up,
+  .fx-fade-in,
+  .fx-scale-in,
+  .fx-slide-in-right,
+  .fx-pop,
+  .fx-shine,
+  .fx-shine::after,
+  .fx-lift,
+  .fx-ripple,
+  .fx-ripple__wave,
+  .fx-confetti,
+  .fx-confetti__bit,
+  .fx-burst,
+  .fx-burst__star,
+  .fx-step,
+  .fx-skeleton,
+  .fx-emoji-pop,
+  .fx-hero-glow,
+  .fx-hero-glow::before,
+  .fx-hero-glow::after,
+  .fx-grid-glow,
+  .fx-orb,
+  .fx-progress,
+  .fx-count,
+  .anim-float,
+  .anim-pulse-ring,
+  .anim-pulse-ring::after,
+  .anim-shimmer,
+  .anim-aurora,
+  .anim-bob,
+  .anim-spin-slow,
+  .anim-gradient-text,
+  .fx-stagger > * {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,1029 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   پنل مدیریت مطب
+   ═══════════════════════════════════════════════════════════════════════ */
+
+body.admin-body {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 500px at 100% 0%, rgba(91, 156, 248, 0.1), transparent 55%),
+    linear-gradient(180deg, #060d19, #0a1220);
+}
+
+/* ─── صفحهٔ ورود ─────────────────────────────────────────────────────── */
+.login-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-screen::before {
+  content: '';
+  position: absolute;
+  inset: -20% -10% auto -10%;
+  height: 560px;
+  background-image:
+    linear-gradient(rgba(150, 180, 220, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150, 180, 220, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 0%, #000 20%, transparent 75%);
+  pointer-events: none;
+}
+
+.login-card {
+  width: min(420px, 100%);
+  padding: 32px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(21, 34, 57, 0.9), rgba(11, 19, 33, 0.95));
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 1;
+}
+
+.login-logo {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #5b9cf8, #52c8de);
+  color: #05101f;
+  margin-bottom: 18px;
+  box-shadow: 0 16px 40px -18px rgba(91, 156, 248, 0.9);
+}
+
+.login-logo svg {
+  width: 28px;
+  height: 28px;
+}
+
+.login-card h1 {
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+
+.login-card .sub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+
+/* ─── چیدمان ──────────────────────────────────────────────────────────── */
+.admin-shell {
+  display: grid;
+  grid-template-columns: 254px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  border-inline-start: 1px solid var(--line);
+  background: var(--nav-bg);
+  backdrop-filter: blur(14px);
+  z-index: 30;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 18px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+  border: 1px solid transparent;
+  background: none;
+  width: 100%;
+  text-align: right;
+}
+
+.nav-item .icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  opacity: 0.8;
+}
+
+.nav-item:hover {
+  background: rgba(150, 180, 220, 0.07);
+  color: var(--text);
+}
+
+.nav-item.is-active {
+  background: linear-gradient(90deg, rgba(91, 156, 248, 0.18), rgba(91, 156, 248, 0.05));
+  border-color: rgba(91, 156, 248, 0.24);
+  color: #d5e3fc;
+}
+
+.nav-item.is-active .icon {
+  opacity: 1;
+  color: var(--brand-2);
+}
+
+.nav-item .badge {
+  margin-inline-start: auto;
+  font-size: 10.5px;
+  padding: 2px 8px;
+}
+
+.nav-item.needs-attention::after {
+  content: '';
+  margin-inline-start: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 3px rgba(82, 200, 222, 0.18);
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.sidebar-foot .mini {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 0 8px;
+  line-height: 1.9;
+}
+
+/* ─── ناحیه اصلی ──────────────────────────────────────────────────────── */
+.admin-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 26px;
+  border-bottom: 1px solid var(--line);
+  background: var(--nav-bg-strong);
+  backdrop-filter: blur(16px);
+}
+
+.topbar-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+  min-width: 0;
+}
+
+.topbar-title h2 {
+  font-size: 17px;
+}
+
+.topbar-title span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.view-host {
+  padding: 22px 26px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.drawer-toggle {
+  display: none;
+}
+
+/* ─── کارت‌های آماری ──────────────────────────────────────────────────── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stat {
+  position: relative;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(21, 34, 57, 0.7), rgba(11, 19, 33, 0.8));
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.stat::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -40px;
+  inset-inline-end: -30px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(91, 156, 248, 0.18), transparent);
+}
+
+.stat-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.stat-label .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--brand-2);
+}
+
+.stat-value {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-inline-start: 4px;
+}
+
+.stat-foot {
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ─── نوار تاریخ ──────────────────────────────────────────────────────── */
+.datebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.datebar-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.datebar-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+
+.datebar-label b {
+  font-size: 15px;
+}
+
+.datebar-label span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* ─── نوار هفته ───────────────────────────────────────────────────────── */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.week-day {
+  padding: 11px 8px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: rgba(18, 31, 51, 0.55);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+
+.week-day:hover {
+  border-color: rgba(91, 156, 248, 0.35);
+  transform: translateY(-1px);
+}
+
+.week-day.is-selected {
+  border-color: rgba(91, 156, 248, 0.6);
+  background: rgba(91, 156, 248, 0.12);
+}
+
+.week-day.is-closed {
+  opacity: 0.45;
+}
+
+.week-day-name {
+  font-size: 10.5px;
+  color: var(--muted);
+  display: block;
+}
+
+.week-day-num {
+  font-size: 17px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-day-count {
+  font-size: 10.5px;
+  color: var(--brand-2);
+}
+
+/* ─── تایم‌لاین روز ───────────────────────────────────────────────────── */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tl-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(11, 19, 33, 0.5);
+  transition: border-color 0.18s, background 0.18s;
+}
+
+.tl-row:hover {
+  border-color: rgba(150, 180, 220, 0.28);
+}
+
+.tl-row.is-booked {
+  background: rgba(91, 156, 248, 0.06);
+  border-color: rgba(91, 156, 248, 0.2);
+}
+
+.tl-row.is-closed {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(239, 128, 144, 0.05),
+    rgba(239, 128, 144, 0.05) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  border-color: rgba(239, 128, 144, 0.16);
+}
+
+.tl-time {
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-dim);
+}
+
+.tl-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tl-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-meta {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tl-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.tl-free {
+  font-size: 12.5px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tl-free button {
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+
+.tl-row:hover .tl-free button {
+  opacity: 1;
+}
+
+/* ─── نمای هفته/ماه ──────────────────────────────────────────────────── */
+.week-board {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.board-col {
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgba(11, 19, 33, 0.45);
+  padding: 10px;
+  min-height: 180px;
+}
+
+.board-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.board-col-head b {
+  font-size: 12px;
+}
+
+.board-col-head span {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.board-item {
+  display: block;
+  width: 100%;
+  text-align: right;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: rgba(91, 156, 248, 0.1);
+  border: 1px solid rgba(91, 156, 248, 0.18);
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.board-item:hover {
+  background: rgba(91, 156, 248, 0.2);
+}
+
+.board-item b {
+  display: block;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.board-item span {
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.board-empty {
+  font-size: 11px;
+  color: #7f93b1;
+  text-align: center;
+  padding: 10px 0;
+}
+
+/* تقویم ماه در پنل: نمایش تعداد */
+.cal-admin .calendar-day {
+  aspect-ratio: auto;
+  min-height: 62px;
+  justify-content: flex-start;
+  padding: 6px 4px;
+  gap: 2px;
+  font-size: 12.5px;
+}
+
+.cal-admin .calendar-day .cell-count {
+  font-size: 10px;
+  color: var(--brand-2);
+  font-weight: 700;
+}
+
+.cal-admin .calendar-day.is-selected .cell-count {
+  color: #dde8fb;
+}
+
+/* ─── فیلترها ─────────────────────────────────────────────────────────── */
+.filters {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
+  gap: 9px;
+  align-items: end;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 11px;
+  background: rgba(13, 23, 40, 0.7);
+  border: 1px solid var(--line);
+}
+
+.segmented button {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.segmented button.is-active {
+  background: rgba(91, 156, 248, 0.18);
+  color: #d5e3fc;
+}
+
+/* ─── لیست بیماران ────────────────────────────────────────────────────── */
+.patient-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  transition: background 0.15s;
+}
+
+.patient-row:last-child {
+  border-bottom: 0;
+}
+
+.patient-row:hover {
+  background: rgba(91, 156, 248, 0.05);
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 13px;
+  flex: none;
+  background: rgba(91, 156, 248, 0.14);
+  border: 1px solid rgba(91, 156, 248, 0.22);
+  color: #b4cefb;
+}
+
+/* ─── تنظیمات ─────────────────────────────────────────────────────────── */
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.days-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.day-chip {
+  padding: 7px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: rgba(13, 23, 40, 0.6);
+  color: var(--text-dim);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+
+.day-chip.is-on {
+  background: rgba(91, 156, 248, 0.16);
+  border-color: rgba(91, 156, 248, 0.45);
+  color: #d5e3fc;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* ─── واکنش‌گرایی ────────────────────────────────────────────────────── */
+@media (max-width: 1180px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 264px;
+    transform: translateX(105%);
+    transition: transform 0.28s var(--ease);
+    z-index: 60;
+  }
+  .sidebar.is-open {
+    transform: none;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.6);
+  }
+  .drawer-toggle {
+    display: inline-flex;
+  }
+  .view-host {
+    padding: 16px 16px 50px;
+  }
+  .topbar {
+    padding: 12px 16px;
+  }
+  .week-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .week-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .tl-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .tl-actions {
+    grid-column: span 2;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .stat-grid,
+  .week-strip,
+  .week-board {
+    grid-template-columns: 1fr 1fr;
+  }
+  .filters {
+    grid-template-columns: 1fr;
+  }
+  .topbar-title span {
+    display: none;
+  }
+}
+/* ═══════════════════════════════════════════════════════════════════════
+   اصلاحات تم روشن — پنل مدیریت
+   ═══════════════════════════════════════════════════════════════════════ */
+[data-theme='light'] body.admin-body {
+  background: var(--body-bg);
+}
+
+[data-theme='light'] .login-card {
+  background: var(--panel-bg);
+}
+
+[data-theme='light'] .login-logo {
+  box-shadow: 0 16px 34px -20px rgba(47, 111, 224, 0.55);
+}
+
+[data-theme='light'] .stat {
+  background: var(--panel-bg);
+}
+
+[data-theme='light'] .stat::after {
+  background: radial-gradient(closest-side, rgba(47, 111, 224, 0.1), transparent);
+}
+
+[data-theme='light'] .nav-item.is-active {
+  color: #2f6fe0;
+  background: linear-gradient(90deg, rgba(47, 111, 224, 0.12), rgba(47, 111, 224, 0.04));
+  border-color: rgba(47, 111, 224, 0.2);
+}
+
+[data-theme='light'] .nav-item:hover {
+  background: rgba(16, 40, 80, 0.05);
+}
+
+[data-theme='light'] .tl-row {
+  background: var(--tint-1);
+}
+
+[data-theme='light'] .tl-row.is-booked {
+  background: rgba(47, 111, 224, 0.05);
+}
+
+[data-theme='light'] .tl-row.is-closed {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(214, 69, 93, 0.05),
+    rgba(214, 69, 93, 0.05) 8px,
+    transparent 8px,
+    transparent 16px
+  );
+}
+
+[data-theme='light'] .week-day,
+[data-theme='light'] .board-col {
+  background: var(--tint-1);
+}
+
+[data-theme='light'] .board-item {
+  background: rgba(47, 111, 224, 0.08);
+  border-color: rgba(47, 111, 224, 0.16);
+}
+
+[data-theme='light'] .segmented {
+  background: var(--tint-1);
+}
+
+[data-theme='light'] .segmented button.is-active {
+  color: #2f6fe0;
+  background: rgba(47, 111, 224, 0.12);
+}
+
+[data-theme='light'] .day-chip {
+  background: #ffffff;
+}
+
+[data-theme='light'] .day-chip.is-on {
+  color: #2f6fe0;
+  background: rgba(47, 111, 224, 0.1);
+  border-color: rgba(47, 111, 224, 0.35);
+}
+
+[data-theme='light'] .avatar {
+  color: #2f6fe0;
+  background: rgba(47, 111, 224, 0.1);
+}
+
+[data-theme='light'] .week-day-count {
+  color: #0a6d80;
+}
+
+[data-theme='light'] .stat-label .icon {
+  color: #0891b2;
+}
+
+[data-theme='light'] .sidebar,
+[data-theme='light'] .topbar {
+  box-shadow: 0 1px 0 rgba(16, 40, 80, 0.06);
+}
+
+[data-theme='light'] table.data th {
+  background: var(--tint-1);
+}
+
+[data-theme='light'] table.data tbody tr:hover {
+  background: rgba(47, 111, 224, 0.04);
+}
+
+[data-theme='light'] .login-screen::before {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+}
+
+[data-theme='light'] .modal .summary {
+  background: var(--tint-1);
+}
+
+/* ─── نظرات بیماران ──────────────────────────────────────────────────── */
+.tab-count {
+  display: inline-block;
+  margin-inline-start: 5px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--tint-2);
+  color: var(--text-dim);
+}
+
+.segmented button.is-active .tab-count {
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+}
+
+.review-row {
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  margin-bottom: 10px;
+}
+
+.review-row:last-child {
+  margin-bottom: 0;
+}
+
+.review-row-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.review-row-main {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.review-row-body {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 2;
+  color: var(--text-dim);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.review-row-reply {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  font-size: 12.5px;
+  line-height: 1.95;
+  color: var(--text-dim);
+  background: var(--tint-1);
+  border-inline-start: 3px solid var(--brand-2);
+}
+
+.review-row-reply b {
+  color: var(--brand-2);
+}
+
+.stars {
+  display: inline-flex;
+  gap: 2px;
+  line-height: 1;
+}
+
+.star-glyph {
+  color: var(--line-strong);
+  font-size: 15px;
+}
+
+.star-glyph.is-on {
+  color: #f5b942;
+}
+
+/* ─── کارت سئو ───────────────────────────────────────────────────────── */
+.seo-score {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--tint-1);
+  border: 1px solid var(--line);
+}
+
+.seo-score-ring {
+  width: 76px;
+  height: 76px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--brand-2) calc(var(--score, 0) * 1%), var(--surface-solid) 0);
+  position: relative;
+}
+
+.seo-score-ring::after {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--surface-solid);
+}
+
+.seo-score-ring b {
+  position: relative;
+  z-index: 1;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.seo-checks {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.seo-check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12.5px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+
+.seo-check-mark {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.seo-check.is-ok {
+  color: var(--text-dim);
+}
+
+.seo-check.is-ok .seo-check-mark {
+  color: #06121f;
+  background: var(--success);
+}
+
+.seo-check.is-todo {
+  color: var(--text);
+  border-color: rgba(245, 181, 68, 0.35);
+  background: rgba(245, 181, 68, 0.07);
+}
+
+.seo-check.is-todo .seo-check-mark {
+  color: #2a1c05;
+  background: var(--warn);
+}
+
+.faq-row {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+@media (max-width: 900px) {
+  .seo-score {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
