@@ -505,8 +505,8 @@ export function renderDocument({
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 ${head}
-    <meta name="theme-color" content="#0a1220" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f3f7fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#070c18" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f7fd" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />

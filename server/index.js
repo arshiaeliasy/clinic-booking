@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { config } from './config.js';
-import { openDB, closeDB } from './db.js';
+import { openDB, closeDB, getSetting } from './db.js';
 import {
   Router,
   serveStatic,
@@ -322,6 +322,18 @@ function listen(server, port, host, attempts = 10) {
 
 async function main() {
   openDB();
+
+  // هشدار امنیتی: اگر رمز پیش‌فرض پنل هنوز تغییر نکرده است
+  try {
+    if (getSetting('admin').mustChangePassword) {
+      console.warn(
+        '\x1b[33m⚠  رمز پیش‌فرض پنل تغییر نکرده است. از پنل → تنظیمات مطب آن را عوض کنید تا سایت امن بماند.\x1b[0m'
+      );
+    }
+  } catch {
+    /* noop */
+  }
+
   const server = createServer();
   const actualPort = await listen(server, config.port, config.host);
 

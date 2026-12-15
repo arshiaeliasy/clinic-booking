@@ -46,7 +46,8 @@ export function rescheduleAppointment(code, { mobile, date, startMinute, now }) 
   if (row.status === 'done') throw new HttpError(409, 'این نوبت انجام شده است.');
   if (row.appointment_date < now.iso) throw new HttpError(409, 'نوبت گذشته قابل جابه‌جایی نیست.');
 
-  const maxMoves = Math.max(0, Number(booking.maxReschedules) ?? 2);
+  const maxMovesRaw = Number(booking.maxReschedules);
+  const maxMoves = Number.isFinite(maxMovesRaw) ? Math.max(0, maxMovesRaw) : 2;
   if (Number(row.reschedule_count) >= maxMoves) {
     throw new HttpError(409, `این نوبت ${maxMoves} بار جابه‌جا شده است؛ برای جابه‌جایی بیشتر با مطب تماس بگیرید.`);
   }

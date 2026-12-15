@@ -87,13 +87,15 @@ export async function runAppointmentReminders({ now = tehranNow(), limit = SWEEP
   const settings = reminderSettings();
   if (settings.enabled !== true) return { sent: 0, candidates: 0 };
 
+  // از کوچک‌ترین بازه به بزرگ‌تر: نزدیک‌ترین یادآوریِ سررسیده فرستاده می‌شود،
+  // تا کسی که نوبت را در آخرین ساعت‌ها گرفته، پیامک ۲۴ساعته و بعد ۳ساعته را تکراری نگیرد.
   const offsets = (Array.isArray(settings.hoursBefore) ? settings.hoursBefore : [24, 3])
     .map((h) => Math.max(1, Math.round(Number(h) || 0)))
     .filter(Boolean)
-    .sort((a, b) => b - a);
+    .sort((a, b) => a - b);
   if (!offsets.length) return { sent: 0, candidates: 0 };
 
-  const maxOffset = offsets[0];
+  const maxOffset = offsets[offsets.length - 1];
   const from = now.iso;
   const to = addDaysISO(now.iso, Math.ceil(maxOffset / 24) + 1);
 

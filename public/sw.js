@@ -3,7 +3,7 @@
  *  • فایل‌های استاتیک: cache-first (سرعت بالا)
  *  • صفحه‌ها و API: network-first با جایگزین آفلاین
  */
-const VERSION = 'clinic-v1';
+const VERSION = 'clinic-v2';
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 
@@ -11,7 +11,9 @@ const PRECACHE = [
   '/offline.html',
   '/css/base.css',
   '/css/site.css',
+  '/css/pages.css',
   '/css/animations.css',
+  '/fonts/estedad/estedad-variable.woff2',
   '/js/theme-boot.js',
   '/js/core/fx.js',
   '/favicon.svg',

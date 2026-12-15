@@ -62,69 +62,80 @@
     U+FFFD;
 }
 
+/* ── فونت استعداد (SIL OFL 1.1) — متغیر، همهٔ وزن‌ها در یک فایل ── */
+@font-face {
+  font-family: 'Estedad';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/estedad/estedad-variable.woff2') format('woff2-variations'),
+    url('/fonts/estedad/estedad-variable.woff2') format('woff2');
+}
+
 :root {
   color-scheme: dark;
 
-  /* ── پایه: سرمه‌ای نرم ── */
-  --bg: #0a1220;
-  --bg-2: #0e1a2e;
-  --surface: rgba(24, 40, 66, 0.66);
-  --surface-solid: #122036;
-  --surface-2: #17273f;
-  --surface-3: #1e3251;
-  --line: rgba(150, 180, 220, 0.14);
-  --line-strong: rgba(150, 180, 220, 0.26);
+  /* ── پایه: سرمه‌ای عمیق با ته‌رنگ نیلی ── */
+  --bg: #070c18;
+  --bg-2: #0b1424;
+  --surface: rgba(28, 40, 68, 0.66);
+  --surface-solid: #111b31;
+  --surface-2: #17233f;
+  --surface-3: #203057;
+  --line: rgba(150, 170, 220, 0.14);
+  --line-strong: rgba(150, 170, 220, 0.26);
 
   /* ── متن: سفیدِ نرم به‌جای سفید خالص ── */
-  --text: #dfe8f5;
-  --text-dim: #a8bad3;
-  --muted: #8497b4;
+  --text: #e7edfa;
+  --text-dim: #aab8d6;
+  --muted: #8595b8;
 
-  /* ── آبی و فیروزه‌ای ملایم ── */
-  --brand: #5b9cf8;
-  --brand-2: #52c8de;
-  --brand-3: #7f8bf0;
-  --brand-soft: rgba(91, 156, 248, 0.13);
-  --brand-ring: rgba(91, 156, 248, 0.3);
+  /* ── نیلی، فیروزه‌ای، بنفشِ ملایم + طلاییِ لوکس ── */
+  --brand: #6f8cff;
+  --brand-2: #34d1c4;
+  --brand-3: #a78bfa;
+  --brand-soft: rgba(111, 140, 255, 0.14);
+  --brand-ring: rgba(111, 140, 255, 0.32);
+  --gold: #f5c451;
 
-  --success: #4fd0a4;
-  --success-soft: rgba(79, 208, 164, 0.12);
-  --warn: #e6c473;
-  --warn-soft: rgba(230, 196, 115, 0.12);
-  --danger: #ef8090;
-  --danger-soft: rgba(239, 128, 144, 0.12);
-  --neutral-soft: rgba(150, 180, 220, 0.1);
+  --success: #38d6a1;
+  --success-soft: rgba(56, 214, 161, 0.12);
+  --warn: #f2c45a;
+  --warn-soft: rgba(242, 196, 90, 0.12);
+  --danger: #ff7d95;
+  --danger-soft: rgba(255, 125, 149, 0.13);
+  --neutral-soft: rgba(150, 170, 220, 0.1);
 
   /* ── سطح‌های معنایی ── */
   --body-bg:
-    radial-gradient(1100px 600px at 85% -8%, rgba(82, 200, 222, 0.07), transparent 60%),
-    radial-gradient(900px 520px at 8% 4%, rgba(91, 156, 248, 0.1), transparent 62%),
+    radial-gradient(1100px 600px at 85% -8%, rgba(52, 209, 196, 0.08), transparent 60%),
+    radial-gradient(900px 520px at 8% 4%, rgba(111, 140, 255, 0.12), transparent 62%),
     linear-gradient(180deg, var(--bg-2), var(--bg) 45%);
-  --card-bg: linear-gradient(180deg, rgba(26, 43, 70, 0.7), rgba(16, 28, 48, 0.78));
-  --panel-bg: linear-gradient(180deg, rgba(26, 43, 70, 0.66), rgba(14, 25, 43, 0.78));
-  --input-bg: rgba(13, 23, 40, 0.72);
-  --input-bg-focus: rgba(20, 33, 54, 0.9);
-  --nav-bg: rgba(10, 18, 32, 0.72);
-  --nav-bg-strong: rgba(10, 18, 32, 0.9);
-  --toast-bg: rgba(20, 33, 54, 0.96);
-  --modal-bg: linear-gradient(180deg, #17273f, #101d33);
-  --tint-1: rgba(150, 180, 220, 0.05);
-  --tint-2: rgba(150, 180, 220, 0.075);
-  --tint-3: rgba(150, 180, 220, 0.12);
-  --grid-line: rgba(150, 180, 220, 0.05);
-  --shadow-soft: 0 20px 46px -34px rgba(2, 8, 20, 0.5);
-  --skeleton: linear-gradient(90deg, rgba(150, 180, 220, 0.06), rgba(150, 180, 220, 0.13), rgba(150, 180, 220, 0.06));
+  --card-bg: linear-gradient(180deg, rgba(30, 42, 72, 0.72), rgba(18, 28, 50, 0.8));
+  --panel-bg: linear-gradient(180deg, rgba(30, 42, 72, 0.68), rgba(16, 26, 46, 0.8));
+  --input-bg: rgba(14, 23, 42, 0.74);
+  --input-bg-focus: rgba(22, 34, 58, 0.92);
+  --nav-bg: rgba(7, 12, 24, 0.72);
+  --nav-bg-strong: rgba(7, 12, 24, 0.9);
+  --toast-bg: rgba(22, 34, 58, 0.97);
+  --modal-bg: linear-gradient(180deg, #17233f, #101a30);
+  --tint-1: rgba(150, 170, 220, 0.05);
+  --tint-2: rgba(150, 170, 220, 0.075);
+  --tint-3: rgba(150, 170, 220, 0.12);
+  --grid-line: rgba(150, 170, 220, 0.05);
+  --shadow-soft: 0 20px 46px -34px rgba(2, 5, 15, 0.55);
+  --skeleton: linear-gradient(90deg, rgba(150, 170, 220, 0.06), rgba(150, 170, 220, 0.13), rgba(150, 170, 220, 0.06));
 
   --radius: 20px;
   --radius-sm: 13px;
   --radius-xs: 9px;
 
-  --shadow-sm: 0 6px 18px -12px rgba(2, 8, 20, 0.75);
-  --shadow: 0 22px 60px -40px rgba(2, 8, 20, 0.9);
-  --shadow-glow: 0 0 0 1px rgba(91, 156, 248, 0.14), 0 18px 50px -30px rgba(91, 156, 248, 0.4);
+  --shadow-sm: 0 6px 18px -12px rgba(2, 5, 15, 0.75);
+  --shadow: 0 22px 60px -40px rgba(2, 5, 15, 0.9);
+  --shadow-glow: 0 0 0 1px rgba(111, 140, 255, 0.16), 0 18px 50px -30px rgba(111, 140, 255, 0.42);
 
-  --font: 'Vazirmatn', 'Vazir', 'IRANSansX', 'IRANSans', 'Estedad', 'Sahel', 'Segoe UI', Tahoma, system-ui, sans-serif;
-  --font-display: 'Vazirmatn', 'Vazir', 'IRANSansX', 'Estedad', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font: 'Estedad', 'Vazirmatn', 'Vazir', 'IRANSansX', 'IRANSans', 'Sahel', 'Segoe UI', Tahoma, system-ui, sans-serif;
+  --font-display: 'Estedad', 'Vazirmatn', 'Vazir', 'IRANSansX', 'Segoe UI', Tahoma, system-ui, sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -132,36 +143,37 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f3f7fb;
-  --bg-2: #fbfdff;
+  --bg: #f4f7fd;
+  --bg-2: #fbfcff;
   --surface: rgba(255, 255, 255, 0.88);
   --surface-solid: #ffffff;
-  --surface-2: #f5f8fc;
-  --surface-3: #e9f0f8;
-  --line: rgba(22, 45, 80, 0.11);
-  --line-strong: rgba(22, 45, 80, 0.2);
+  --surface-2: #f4f7fc;
+  --surface-3: #e8eef8;
+  --line: rgba(24, 40, 74, 0.11);
+  --line-strong: rgba(24, 40, 74, 0.2);
 
-  --text: #182740;
-  --text-dim: #445873;
-  --muted: #566d8b;
+  --text: #16213a;
+  --text-dim: #41536f;
+  --muted: #52688a;
 
-  --brand: #2f6fe0;
-  --brand-2: #0a6d80;
-  --brand-3: #5b62d8;
-  --brand-soft: rgba(47, 111, 224, 0.1);
-  --brand-ring: rgba(47, 111, 224, 0.26);
+  --brand: #3a5fe5;
+  --brand-2: #0e7c86;
+  --brand-3: #6d4de0;
+  --brand-soft: rgba(58, 95, 229, 0.1);
+  --brand-ring: rgba(58, 95, 229, 0.26);
+  --gold: #a9791a;
 
-  --success: #17956f;
-  --success-soft: rgba(23, 149, 111, 0.11);
-  --warn: #a9761c;
-  --warn-soft: rgba(169, 118, 28, 0.11);
-  --danger: #c94a5e;
-  --danger-soft: rgba(201, 74, 94, 0.1);
-  --neutral-soft: rgba(88, 105, 130, 0.1);
+  --success: #12916b;
+  --success-soft: rgba(18, 145, 107, 0.11);
+  --warn: #9a6b12;
+  --warn-soft: rgba(154, 107, 18, 0.11);
+  --danger: #c8445c;
+  --danger-soft: rgba(200, 68, 92, 0.1);
+  --neutral-soft: rgba(80, 98, 128, 0.1);
 
   --body-bg:
-    radial-gradient(1000px 520px at 88% -10%, rgba(10, 109, 128, 0.08), transparent 62%),
-    radial-gradient(880px 480px at 6% 2%, rgba(47, 111, 224, 0.07), transparent 64%),
+    radial-gradient(1000px 520px at 88% -10%, rgba(14, 124, 134, 0.08), transparent 62%),
+    radial-gradient(880px 480px at 6% 2%, rgba(58, 95, 229, 0.08), transparent 64%),
     linear-gradient(180deg, var(--bg-2), var(--bg) 45%);
   --card-bg: linear-gradient(180deg, #ffffff, #fbfdff);
   --panel-bg: linear-gradient(180deg, #ffffff, #f6f9fd);
@@ -171,16 +183,16 @@
   --nav-bg-strong: rgba(251, 253, 255, 0.95);
   --toast-bg: rgba(255, 255, 255, 0.97);
   --modal-bg: linear-gradient(180deg, #ffffff, #f8fbff);
-  --tint-1: rgba(22, 45, 80, 0.035);
-  --tint-2: rgba(22, 45, 80, 0.055);
-  --tint-3: rgba(22, 45, 80, 0.09);
-  --grid-line: rgba(22, 45, 80, 0.055);
-  --shadow-soft: 0 20px 44px -34px rgba(22, 45, 80, 0.28);
-  --skeleton: linear-gradient(90deg, rgba(22, 45, 80, 0.05), rgba(22, 45, 80, 0.11), rgba(22, 45, 80, 0.05));
+  --tint-1: rgba(24, 40, 74, 0.035);
+  --tint-2: rgba(24, 40, 74, 0.055);
+  --tint-3: rgba(24, 40, 74, 0.09);
+  --grid-line: rgba(24, 40, 74, 0.055);
+  --shadow-soft: 0 20px 44px -34px rgba(24, 40, 74, 0.28);
+  --skeleton: linear-gradient(90deg, rgba(24, 40, 74, 0.05), rgba(24, 40, 74, 0.11), rgba(24, 40, 74, 0.05));
 
-  --shadow-sm: 0 6px 18px -12px rgba(22, 45, 80, 0.28);
-  --shadow: 0 22px 54px -40px rgba(22, 45, 80, 0.35);
-  --shadow-glow: 0 0 0 1px rgba(47, 111, 224, 0.12), 0 18px 44px -28px rgba(47, 111, 224, 0.28);
+  --shadow-sm: 0 6px 18px -12px rgba(24, 40, 74, 0.28);
+  --shadow: 0 22px 54px -40px rgba(24, 40, 74, 0.35);
+  --shadow-glow: 0 0 0 1px rgba(58, 95, 229, 0.12), 0 18px 44px -28px rgba(58, 95, 229, 0.28);
 }
 
 *,
@@ -293,7 +305,7 @@ ul {
 }
 
 ::selection {
-  background: rgba(91, 156, 248, 0.35);
+  background: rgba(111, 140, 255, 0.35);
 }
 
 :focus-visible {
@@ -351,8 +363,8 @@ ul {
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--brand-2);
-  background: rgba(82, 200, 222, 0.08);
-  border: 1px solid rgba(82, 200, 222, 0.2);
+  background: rgba(52, 209, 196, 0.08);
+  border: 1px solid rgba(52, 209, 196, 0.2);
   border-radius: 99px;
   padding: 5px 12px;
   width: fit-content;
@@ -460,13 +472,13 @@ ul {
 
 .btn-primary {
   --btn-fg: #fff;
-  background: linear-gradient(135deg, #5b9cf8, #2f6fe0 55%, #7f8bf0);
+  background: linear-gradient(135deg, #6f8cff, #3a5fe5 55%, #a78bfa);
   border-color: transparent;
-  box-shadow: 0 12px 30px -14px rgba(91, 156, 248, 0.9);
+  box-shadow: 0 12px 30px -14px rgba(111, 140, 255, 0.9);
 }
 
 .btn-primary:hover:not(:disabled) {
-  box-shadow: 0 18px 40px -16px rgba(91, 156, 248, 0.95);
+  box-shadow: 0 18px 40px -16px rgba(111, 140, 255, 0.95);
 }
 
 .btn-ghost {
@@ -481,8 +493,8 @@ ul {
 }
 
 .btn-soft {
-  --btn-bg: rgba(91, 156, 248, 0.12);
-  --btn-line: rgba(91, 156, 248, 0.24);
+  --btn-bg: rgba(111, 140, 255, 0.12);
+  --btn-line: rgba(111, 140, 255, 0.24);
   --btn-fg: #c6d9fb;
 }
 
@@ -571,7 +583,7 @@ ul {
 .textarea:focus {
   outline: none;
   border-color: var(--brand);
-  box-shadow: 0 0 0 4px rgba(91, 156, 248, 0.14);
+  box-shadow: 0 0 0 4px rgba(111, 140, 255, 0.14);
   background: var(--input-bg-focus);
 }
 
@@ -660,7 +672,7 @@ ul {
 }
 
 .check input:checked {
-  background: linear-gradient(135deg, #5b9cf8, #2f6fe0);
+  background: linear-gradient(135deg, #6f8cff, #3a5fe5);
   border-color: transparent;
 }
 
@@ -928,8 +940,8 @@ ul {
 }
 
 .calendar-day:hover:not(.is-disabled) {
-  background: rgba(91, 156, 248, 0.14);
-  border-color: rgba(91, 156, 248, 0.3);
+  background: rgba(111, 140, 255, 0.14);
+  border-color: rgba(111, 140, 255, 0.3);
   color: var(--text);
   transform: translateY(-1px);
 }
@@ -954,14 +966,14 @@ ul {
 }
 
 .calendar-day.is-selected {
-  background: linear-gradient(135deg, #5b9cf8, #2f6fe0);
+  background: linear-gradient(135deg, #6f8cff, #3a5fe5);
   color: #fff;
   border-color: transparent;
-  box-shadow: 0 10px 26px -12px rgba(91, 156, 248, 0.9);
+  box-shadow: 0 10px 26px -12px rgba(111, 140, 255, 0.9);
 }
 
 .calendar-day.is-today {
-  border-color: rgba(82, 200, 222, 0.55);
+  border-color: rgba(52, 209, 196, 0.55);
 }
 
 .calendar-day .dot-row {
@@ -1010,15 +1022,15 @@ ul {
 .slot:hover:not(:disabled) {
   border-color: var(--brand);
   color: var(--text);
-  background: rgba(91, 156, 248, 0.12);
+  background: rgba(111, 140, 255, 0.12);
   transform: translateY(-1px);
 }
 
 .slot.is-selected {
-  background: linear-gradient(135deg, #5b9cf8, #2f6fe0);
+  background: linear-gradient(135deg, #6f8cff, #3a5fe5);
   border-color: transparent;
   color: #fff;
-  box-shadow: 0 8px 22px -12px rgba(91, 156, 248, 0.95);
+  box-shadow: 0 8px 22px -12px rgba(111, 140, 255, 0.95);
 }
 
 .slot:disabled {
@@ -1075,7 +1087,7 @@ table.data tbody tr {
 }
 
 table.data tbody tr:hover {
-  background: rgba(91, 156, 248, 0.05);
+  background: rgba(111, 140, 255, 0.05);
 }
 
 table.data .cell-strong {
@@ -1248,8 +1260,8 @@ table.data .cell-strong {
    اصلاحات تم روشن — عناصری که رنگ متن ثابت دارند
    ═══════════════════════════════════════════════════════════════════════ */
 [data-theme='light'] .btn-soft {
-  --btn-bg: rgba(47, 111, 224, 0.1);
-  --btn-line: rgba(47, 111, 224, 0.22);
+  --btn-bg: rgba(58, 95, 229, 0.1);
+  --btn-line: rgba(58, 95, 229, 0.22);
   --btn-fg: #1d4ed8;
 }
 
@@ -1287,8 +1299,8 @@ table.data .cell-strong {
 
 [data-theme='light'] .eyebrow {
   color: #0e7490;
-  background: rgba(8, 145, 178, 0.1);
-  border-color: rgba(8, 145, 178, 0.24);
+  background: rgba(14, 124, 134, 0.1);
+  border-color: rgba(14, 124, 134, 0.24);
 }
 
 [data-theme='light'] .field-error {
@@ -1328,7 +1340,7 @@ table.data .cell-strong {
 }
 
 [data-theme='light'] ::selection {
-  background: rgba(47, 111, 224, 0.18);
+  background: rgba(58, 95, 229, 0.18);
 }
 
 [data-theme='light'] * {

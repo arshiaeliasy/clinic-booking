@@ -45,7 +45,9 @@ export function runBackup({ keep = null, tag = null } = {}) {
   const dir = backupDir();
   fs.mkdirSync(dir, { recursive: true });
 
-  const name = `clinic-${tag || stamp()}.db`;
+  // برچسب ورودی فقط با حروف/رقم/خط تیره مجاز است تا از خروج از پوشهٔ بکاپ جلوگیری شود
+  const safeTag = tag ? String(tag).replace(/[^a-z0-9_-]/gi, '').slice(0, 60) : '';
+  const name = `clinic-${safeTag || stamp()}.db`;
   const target = path.join(dir, name);
   if (fs.existsSync(target)) return { ok: true, name, reused: true, dir };
 

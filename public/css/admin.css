@@ -5,8 +5,8 @@
 body.admin-body {
   min-height: 100vh;
   background:
-    radial-gradient(900px 500px at 100% 0%, rgba(91, 156, 248, 0.1), transparent 55%),
-    linear-gradient(180deg, #060d19, #0a1220);
+    radial-gradient(900px 500px at 100% 0%, rgba(111, 140, 255, 0.1), transparent 55%),
+    linear-gradient(180deg, #050a14, #070c18);
 }
 
 /* ─── صفحهٔ ورود ─────────────────────────────────────────────────────── */
@@ -36,7 +36,7 @@ body.admin-body {
   width: min(420px, 100%);
   padding: 32px;
   border-radius: 24px;
-  background: linear-gradient(180deg, rgba(21, 34, 57, 0.9), rgba(11, 19, 33, 0.95));
+  background: linear-gradient(180deg, rgba(21, 34, 57, 0.9), rgba(10, 17, 30, 0.95));
   border: 1px solid var(--line-strong);
   box-shadow: var(--shadow);
   position: relative;
@@ -49,10 +49,10 @@ body.admin-body {
   border-radius: 16px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #5b9cf8, #52c8de);
+  background: linear-gradient(135deg, #6f8cff, #34d1c4);
   color: #05101f;
   margin-bottom: 18px;
-  box-shadow: 0 16px 40px -18px rgba(91, 156, 248, 0.9);
+  box-shadow: 0 16px 40px -18px rgba(111, 140, 255, 0.9);
 }
 
 .login-logo svg {
@@ -134,8 +134,8 @@ body.admin-body {
 }
 
 .nav-item.is-active {
-  background: linear-gradient(90deg, rgba(91, 156, 248, 0.18), rgba(91, 156, 248, 0.05));
-  border-color: rgba(91, 156, 248, 0.24);
+  background: linear-gradient(90deg, rgba(111, 140, 255, 0.18), rgba(111, 140, 255, 0.05));
+  border-color: rgba(111, 140, 255, 0.24);
   color: #d5e3fc;
 }
 
@@ -157,7 +157,7 @@ body.admin-body {
   height: 7px;
   border-radius: 50%;
   background: var(--warn);
-  box-shadow: 0 0 0 3px rgba(82, 200, 222, 0.18);
+  box-shadow: 0 0 0 3px rgba(52, 209, 196, 0.18);
 }
 
 .sidebar-foot {
@@ -241,7 +241,7 @@ body.admin-body {
   position: relative;
   padding: 16px 18px;
   border-radius: 16px;
-  background: linear-gradient(180deg, rgba(21, 34, 57, 0.7), rgba(11, 19, 33, 0.8));
+  background: linear-gradient(180deg, rgba(21, 34, 57, 0.7), rgba(10, 17, 30, 0.8));
   border: 1px solid var(--line);
   overflow: hidden;
 }
@@ -254,7 +254,7 @@ body.admin-body {
   width: 110px;
   height: 110px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(91, 156, 248, 0.18), transparent);
+  background: radial-gradient(closest-side, rgba(111, 140, 255, 0.18), transparent);
 }
 
 .stat-label {
@@ -340,13 +340,13 @@ body.admin-body {
 }
 
 .week-day:hover {
-  border-color: rgba(91, 156, 248, 0.35);
+  border-color: rgba(111, 140, 255, 0.35);
   transform: translateY(-1px);
 }
 
 .week-day.is-selected {
-  border-color: rgba(91, 156, 248, 0.6);
-  background: rgba(91, 156, 248, 0.12);
+  border-color: rgba(111, 140, 255, 0.6);
+  background: rgba(111, 140, 255, 0.12);
 }
 
 .week-day.is-closed {
@@ -385,7 +385,7 @@ body.admin-body {
   padding: 9px 12px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: rgba(11, 19, 33, 0.5);
+  background: rgba(10, 17, 30, 0.5);
   transition: border-color 0.18s, background 0.18s;
 }
 
@@ -394,8 +394,8 @@ body.admin-body {
 }
 
 .tl-row.is-booked {
-  background: rgba(91, 156, 248, 0.06);
-  border-color: rgba(91, 156, 248, 0.2);
+  background: rgba(111, 140, 255, 0.06);
+  border-color: rgba(111, 140, 255, 0.2);
 }
 
 .tl-row.is-closed {
@@ -475,7 +475,7 @@ body.admin-body {
 .board-col {
   border-radius: 14px;
   border: 1px solid var(--line);
-  background: rgba(11, 19, 33, 0.45);
+  background: rgba(10, 17, 30, 0.45);
   padding: 10px;
   min-height: 180px;
 }
@@ -504,8 +504,8 @@ body.admin-body {
   text-align: right;
   padding: 7px 8px;
   border-radius: 9px;
-  background: rgba(91, 156, 248, 0.1);
-  border: 1px solid rgba(91, 156, 248, 0.18);
+  background: rgba(111, 140, 255, 0.1);
+  border: 1px solid rgba(111, 140, 255, 0.18);
   margin-bottom: 6px;
   font-size: 11.5px;
   cursor: pointer;
@@ -513,7 +513,7 @@ body.admin-body {
 }
 
 .board-item:hover {
-  background: rgba(91, 156, 248, 0.2);
+  background: rgba(111, 140, 255, 0.2);
 }
 
 .board-item b {
@@ -592,7 +592,7 @@ body.admin-body {
 }
 
 .segmented button.is-active {
-  background: rgba(91, 156, 248, 0.18);
+  background: rgba(111, 140, 255, 0.18);
   color: #d5e3fc;
 }
 
@@ -611,7 +611,7 @@ body.admin-body {
 }
 
 .patient-row:hover {
-  background: rgba(91, 156, 248, 0.05);
+  background: rgba(111, 140, 255, 0.05);
 }
 
 .avatar {
@@ -623,8 +623,8 @@ body.admin-body {
   font-weight: 800;
   font-size: 13px;
   flex: none;
-  background: rgba(91, 156, 248, 0.14);
-  border: 1px solid rgba(91, 156, 248, 0.22);
+  background: rgba(111, 140, 255, 0.14);
+  border: 1px solid rgba(111, 140, 255, 0.22);
   color: #b4cefb;
 }
 
@@ -655,8 +655,8 @@ body.admin-body {
 }
 
 .day-chip.is-on {
-  background: rgba(91, 156, 248, 0.16);
-  border-color: rgba(91, 156, 248, 0.45);
+  background: rgba(111, 140, 255, 0.16);
+  border-color: rgba(111, 140, 255, 0.45);
   color: #d5e3fc;
 }
 
@@ -745,7 +745,7 @@ body.admin-body {
 }
 
 [data-theme='light'] .login-logo {
-  box-shadow: 0 16px 34px -20px rgba(47, 111, 224, 0.55);
+  box-shadow: 0 16px 34px -20px rgba(58, 95, 229, 0.55);
 }
 
 [data-theme='light'] .stat {
@@ -753,13 +753,13 @@ body.admin-body {
 }
 
 [data-theme='light'] .stat::after {
-  background: radial-gradient(closest-side, rgba(47, 111, 224, 0.1), transparent);
+  background: radial-gradient(closest-side, rgba(58, 95, 229, 0.1), transparent);
 }
 
 [data-theme='light'] .nav-item.is-active {
-  color: #2f6fe0;
-  background: linear-gradient(90deg, rgba(47, 111, 224, 0.12), rgba(47, 111, 224, 0.04));
-  border-color: rgba(47, 111, 224, 0.2);
+  color: #3a5fe5;
+  background: linear-gradient(90deg, rgba(58, 95, 229, 0.12), rgba(58, 95, 229, 0.04));
+  border-color: rgba(58, 95, 229, 0.2);
 }
 
 [data-theme='light'] .nav-item:hover {
@@ -771,7 +771,7 @@ body.admin-body {
 }
 
 [data-theme='light'] .tl-row.is-booked {
-  background: rgba(47, 111, 224, 0.05);
+  background: rgba(58, 95, 229, 0.05);
 }
 
 [data-theme='light'] .tl-row.is-closed {
@@ -790,8 +790,8 @@ body.admin-body {
 }
 
 [data-theme='light'] .board-item {
-  background: rgba(47, 111, 224, 0.08);
-  border-color: rgba(47, 111, 224, 0.16);
+  background: rgba(58, 95, 229, 0.08);
+  border-color: rgba(58, 95, 229, 0.16);
 }
 
 [data-theme='light'] .segmented {
@@ -799,8 +799,8 @@ body.admin-body {
 }
 
 [data-theme='light'] .segmented button.is-active {
-  color: #2f6fe0;
-  background: rgba(47, 111, 224, 0.12);
+  color: #3a5fe5;
+  background: rgba(58, 95, 229, 0.12);
 }
 
 [data-theme='light'] .day-chip {
@@ -808,18 +808,18 @@ body.admin-body {
 }
 
 [data-theme='light'] .day-chip.is-on {
-  color: #2f6fe0;
-  background: rgba(47, 111, 224, 0.1);
-  border-color: rgba(47, 111, 224, 0.35);
+  color: #3a5fe5;
+  background: rgba(58, 95, 229, 0.1);
+  border-color: rgba(58, 95, 229, 0.35);
 }
 
 [data-theme='light'] .avatar {
-  color: #2f6fe0;
-  background: rgba(47, 111, 224, 0.1);
+  color: #3a5fe5;
+  background: rgba(58, 95, 229, 0.1);
 }
 
 [data-theme='light'] .week-day-count {
-  color: #0a6d80;
+  color: #0e7c86;
 }
 
 [data-theme='light'] .stat-label .icon {
@@ -836,7 +836,7 @@ body.admin-body {
 }
 
 [data-theme='light'] table.data tbody tr:hover {
-  background: rgba(47, 111, 224, 0.04);
+  background: rgba(58, 95, 229, 0.04);
 }
 
 [data-theme='light'] .login-screen::before {

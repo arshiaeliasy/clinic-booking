@@ -23,6 +23,15 @@ const MIME = {
   '.webmanifest': 'application/manifest+json',
 };
 
+/** رمزگشایی امن: ورودی «%» خراب نباید خطای ۵۰۰ یا کرش سرور بسازد. */
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export class HttpError extends Error {
   constructor(status, message, details) {
     super(message);
@@ -129,8 +138,8 @@ export function readFormBody(req, limit = 16 * 1024) {
       for (const pair of raw.split('&')) {
         if (!pair) continue;
         const idx = pair.indexOf('=');
-        const key = decodeURIComponent((idx === -1 ? pair : pair.slice(0, idx)).replace(/\+/g, ' '));
-        const value = idx === -1 ? '' : decodeURIComponent(pair.slice(idx + 1).replace(/\+/g, ' '));
+        const key = safeDecode((idx === -1 ? pair : pair.slice(0, idx)).replace(/\+/g, ' '));
+        const value = idx === -1 ? '' : safeDecode(pair.slice(idx + 1).replace(/\+/g, ' '));
         if (BLOCKED_KEYS.has(key)) continue;
         out[key] = value.slice(0, 2000);
       }
@@ -172,14 +181,15 @@ export function readRawBody(req, limit = 5 * 1024 * 1024) {
   });
 }
 
-export function parseCookies(req) {  const header = req.headers.cookie || '';
+export function parseCookies(req) {
+  const header = req.headers.cookie || '';
   const out = {};
   for (const part of header.split(';')) {
     const idx = part.indexOf('=');
     if (idx === -1) continue;
     const k = part.slice(0, idx).trim();
     const v = part.slice(idx + 1).trim();
-    if (k) out[k] = decodeURIComponent(v);
+    if (k) out[k] = safeDecode(v);
   }
   return out;
 }
@@ -350,7 +360,7 @@ export class Router {
       if (!m) continue;
       const params = {};
       route.keys.forEach((k, i) => {
-        params[k] = decodeURIComponent(m[i + 1] ?? '');
+        params[k] = safeDecode(m[i + 1] ?? '');
       });
       return { handler: route.handler, params, pattern: route.pattern };
     }

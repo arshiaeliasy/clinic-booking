@@ -222,6 +222,7 @@ function fillClinic(payload) {
     $('#mapPhone').textContent = clinic.phone || '—';
   }
   applyMapLinks(clinic);
+  setupContactFab(clinic);
   $('#footerAddress').textContent = clinic.address;
   $('#footerHours').textContent = `${days}، ${hours}`;
   $('#footerAbout').textContent = `${clinic.specialty} — ${clinic.city}`;
@@ -934,6 +935,42 @@ async function loadGallery() {
   } catch {
     /* گالری اختیاری است */
   }
+}
+
+/* ─── دکمه‌های شناور واتساپ/تماس ─────────────────────────────────────── */
+function setupContactFab(clinic) {
+  if (document.querySelector('.fab-contact')) return;
+  const waDigits = String(clinic.whatsapp || '')
+    .replace(/[^\d]/g, '')
+    .replace(/^0/, '98');
+  const phone = String(clinic.phone || '').replace(/[^\d+]/g, '');
+  if (!waDigits && !phone) return;
+  const wrap = el('div', { class: 'fab-contact', role: 'complementary', 'aria-label': 'تماس سریع' });
+  if (waDigits) {
+    wrap.append(
+      el('a', {
+        class: 'fab-btn fab-wa',
+        href: `https://wa.me/${waDigits}`,
+        target: '_blank',
+        rel: 'noopener',
+        title: 'گفت‌وگو در واتساپ',
+        'aria-label': 'گفت‌وگو در واتساپ',
+        html: icon('chat'),
+      })
+    );
+  }
+  if (phone) {
+    wrap.append(
+      el('a', {
+        class: 'fab-btn fab-call',
+        href: `tel:${phone}`,
+        title: 'تماس تلفنی با مطب',
+        'aria-label': 'تماس تلفنی با مطب',
+        html: icon('phone'),
+      })
+    );
+  }
+  document.body.append(wrap);
 }
 
 /* ─── راه‌اندازی ──────────────────────────────────────────────────────── */

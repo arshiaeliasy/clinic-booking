@@ -132,15 +132,26 @@ export async function applyAction(act, appt, onDone) {
   }
 }
 
-/** اتصال دکمه‌های اقدام در یک ناحیهٔ DOM */
+/**
+ * اتصال دکمه‌های اقدام در یک ناحیهٔ DOM.
+ * فقط یک شنونده برای هر ریشه نصب می‌شود؛ تماس‌های بعدی (مثلاً پس از هر رندر
+ * دوبارهٔ داشبورد یا جدول نوبت‌ها) فقط مرجع getAppt/onDone را به‌روز می‌کنند تا
+ * اقدام‌ها چندبار اجرا نشوند.
+ */
+const actionBindings = new WeakMap();
 export function bindActions(root, getAppt, onDone) {
+  actionBindings.set(root, { getAppt, onDone });
+  if (root.__actionsBound) return;
+  root.__actionsBound = true;
   root.addEventListener('click', (event) => {
+    const binding = actionBindings.get(root);
+    if (!binding) return;
     const btn = event.target.closest('[data-act]');
     if (!btn || !root.contains(btn)) return;
-    const appt = getAppt(Number(btn.dataset.id));
+    const appt = binding.getAppt(Number(btn.dataset.id));
     if (!appt) return;
     event.stopPropagation();
-    applyAction(btn.dataset.act, appt, onDone);
+    applyAction(btn.dataset.act, appt, binding.onDone);
   });
 }
 

@@ -283,7 +283,9 @@ export async function renderReports(host, ctx = {}) {
   };
 
   await paint();
-  host.addEventListener('click', (event) => {
+  // فقط یک شنونده روی میزبان بماند؛ ورود دوباره به نمای گزارش‌ها شنوندهٔ قبلی را جایگزین می‌کند
+  if (host.__repClick) host.removeEventListener('click', host.__repClick);
+  host.__repClick = (event) => {
     const tab = event.target.closest('#repRange button[data-days]');
     if (tab) {
       days = tab.dataset.days;
@@ -291,7 +293,8 @@ export async function renderReports(host, ctx = {}) {
       return;
     }
     if (event.target.closest('#repRefresh')) paint();
-  });
+  };
+  host.addEventListener('click', host.__repClick);
 }
 
 /* ═══ لاگ فعالیت ═══════════════════════════════════════════════════════ */

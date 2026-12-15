@@ -91,8 +91,8 @@
   padding: 46px 0 34px;
   border-bottom: 1px solid var(--line);
   background:
-    radial-gradient(700px 320px at 88% -30%, rgba(82, 200, 222, 0.09), transparent 65%),
-    radial-gradient(600px 300px at 6% -20%, rgba(91, 156, 248, 0.11), transparent 68%);
+    radial-gradient(700px 320px at 88% -30%, rgba(52, 209, 196, 0.09), transparent 65%),
+    radial-gradient(600px 300px at 6% -20%, rgba(111, 140, 255, 0.11), transparent 68%);
 }
 
 .doc-hero h1 {

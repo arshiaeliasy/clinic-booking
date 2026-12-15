@@ -171,7 +171,7 @@ export const STATUS_META = {
 
 export const statusBadge = (status) => {
   const meta = STATUS_META[status] || { label: status, cls: '' };
-  return `<span class="badge ${meta.cls}">${meta.label}</span>`;
+  return `<span class="badge ${escapeHtml(meta.cls)}">${escapeHtml(meta.label)}</span>`;
 };
 
 /* ─── کپی ─────────────────────────────────────────────────────────────── */

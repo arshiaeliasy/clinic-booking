@@ -66,10 +66,10 @@ const tokens = await page.eval(`(() => {
   };
 })()`);
 
-check('توکن اصلی آبی است', tokens.brand === '#5b9cf8', tokens.brand);
-check('توکن مکمل فیروزه‌ای است', tokens.brand2 === '#52c8de', tokens.brand2);
-check('پس‌زمینه سرمه‌ای است', tokens.bg === '#0a1220', tokens.bg);
-check('متن روشن آبی–خاکستری است', tokens.text === '#dfe8f5', tokens.text);
+check('توکن اصلی نیلی است', tokens.brand === '#6f8cff', tokens.brand);
+check('توکن مکمل فیروزه‌ای است', tokens.brand2 === '#34d1c4', tokens.brand2);
+check('پس‌زمینه سرمه‌ای عمیق است', tokens.bg === '#070c18', tokens.bg);
+check('متن روشن آبی–خاکستری است', tokens.text === '#e7edfa', tokens.text);
 check('توکن‌های پالت گرم حذف شده‌اند', !tokens.cream && !tokens.coral, `cream=${tokens.cream || '—'} coral=${tokens.coral || '—'}`);
 
 /* ─── ۲. رنگ عناصر کلیدی ─── */
@@ -96,11 +96,11 @@ const elements = await page.eval(`(() => {
   };
 })()`);
 
-check('برچسب بخش فیروزه‌ای است', elements.eyebrow === 'rgb(82, 200, 222)', elements.eyebrow);
-check('آیکون اطلاعات فیروزه‌ای است', elements.chipIcon === 'rgb(82, 200, 222)', elements.chipIcon);
-check('آیکون سوابق سبز موفقیت است', elements.credIcon === 'rgb(79, 208, 164)', elements.credIcon);
-check('دکمهٔ اصلی گرادیان آبی دارد', /91, 156, 248|47, 111, 224/.test(elements.btnPrimaryBg || ''), (elements.btnPrimaryBg || '').slice(0, 60));
-check('گرادیان عنوان هیرو آبی–فیروزه‌ای است', /156, 196, 251|82, 200, 222|154, 164, 242/.test(elements.heroGrad || ''), (elements.heroGrad || '').slice(0, 70));
+check('برچسب بخش فیروزه‌ای است', elements.eyebrow === 'rgb(52, 209, 196)', elements.eyebrow);
+check('آیکون اطلاعات فیروزه‌ای است', elements.chipIcon === 'rgb(52, 209, 196)', elements.chipIcon);
+check('آیکون سوابق سبز موفقیت است', elements.credIcon === 'rgb(56, 214, 161)', elements.credIcon);
+check('دکمهٔ اصلی گرادیان نیلی دارد', /111, 140, 255|58, 95, 229/.test(elements.btnPrimaryBg || ''), (elements.btnPrimaryBg || '').slice(0, 60));
+check('گرادیان عنوان هیرو نیلی–فیروزه‌ای است', /174, 190, 255|52, 209, 196|188, 170, 248/.test(elements.heroGrad || ''), (elements.heroGrad || '').slice(0, 70));
 check('نوار کرم‌رنگ حذف شده است', elements.creamSection === false);
 check('نقشهٔ واقعی گوگل داخل صفحه هست', /google\.com\/maps/.test(elements.mapEmbed || ''), String(elements.mapEmbed).slice(0, 60));
 check('نقشهٔ ساده به‌عنوان جایگزین آفلاین باقی مانده', elements.mapFallback === true);
@@ -123,9 +123,9 @@ const selected = await page.eval(`(() => {
   const cs = (el, p) => (el ? getComputedStyle(el)[p] : null);
   return { dayBg: cs(day, 'backgroundImage'), dayColor: cs(day, 'color'), slotBg: cs(slot, 'backgroundImage') };
 })()`);
-check('روز انتخاب‌شده گرادیان آبی دارد', /91, 156, 248|47, 111, 224|59, 130, 246|37, 99, 235/.test(selected.dayBg || ''), (selected.dayBg || '').slice(0, 60));
+check('روز انتخاب‌شده گرادیان نیلی دارد', /111, 140, 255|58, 95, 229|52, 209, 196/.test(selected.dayBg || ''), (selected.dayBg || '').slice(0, 60));
 check('متن روی روز انتخاب‌شده سفید است', selected.dayColor === 'rgb(255, 255, 255)', selected.dayColor);
-check('ساعت انتخاب‌شده گرادیان آبی دارد', /91, 156, 248|47, 111, 224|59, 130, 246|37, 99, 235/.test(selected.slotBg || ''));
+check('ساعت انتخاب‌شده گرادیان نیلی دارد', /111, 140, 255|58, 95, 229|52, 209, 196/.test(selected.slotBg || ''));
 
 /* ─── ۴. کنتراست متن‌های کلیدی ─── */
 const contrast = await page.eval(`(() => {
@@ -219,7 +219,7 @@ const lightCheck = await page.eval(`({
   bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
   text: getComputedStyle(document.body).color,
 })`);
-check('تم روشن فعال شد', lightCheck.theme === 'light' && lightCheck.bg === '#f3f7fb', JSON.stringify(lightCheck));
+check('تم روشن فعال شد', lightCheck.theme === 'light' && lightCheck.bg === '#f4f7fd', JSON.stringify(lightCheck));
 await sweep('داشبورد پنل — تم روشن');
 
 await page.goto(`${BASE}/`, { settle: 1800 });

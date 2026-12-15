@@ -49,7 +49,7 @@ const html = `<!DOCTYPE html>
     font-family: Vazirmatn, Tahoma, sans-serif;
     background: radial-gradient(900px 520px at 88% -6%, rgba(82,200,222,.20), transparent 62%),
                 radial-gradient(760px 480px at 6% 8%, rgba(91,156,248,.24), transparent 64%),
-                linear-gradient(180deg, #0e1a2e, #0a1220 55%);
+                linear-gradient(180deg, #0b1424, #070c18 55%);
     color: #dfe8f5; padding: 62px 68px; display: flex; flex-direction: column;
   }
   .top { display: flex; align-items: center; gap: 20px; }

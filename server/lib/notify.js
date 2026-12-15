@@ -3,6 +3,8 @@ import { getSetting } from '../db.js';
 import { sendSms, buildMessage, smsSettings } from './sms.js';
 import { formatJalaliLong, toPersianDigits } from './jalali.js';
 import { emitEvent } from './events.js';
+import { publicBaseUrl } from './seo.js';
+import { appointmentToken } from './tokens.js';
 
 /**
  * @param {object} appointment خروجی serializeAppointment
@@ -40,6 +42,9 @@ export async function notifyNewAppointment(appointment) {
     complaint: appointment.complaint || '—',
     tracking: appointment.trackingCode,
     clinic: clinic.address || '',
+    calendarLink: appointment.trackingCode
+      ? `${publicBaseUrl()}/api/appointments/${appointment.trackingCode}/calendar.ics?t=${appointmentToken(appointment.trackingCode, 'calendar')}`
+      : '',
   };
 
   const results = [];
@@ -55,11 +60,11 @@ export async function notifyNewAppointment(appointment) {
     results.push({ target: 'clinic', ...sent });
   }
 
-  // پیام تأیید به بیمار
+  // پیام تأیید به بیمار (با لینک افزودن به تقویم، اگر موجود باشد)
   if (cfg.sendConfirmation !== false) {
     const sent = await sendSms({
       to: appointment.patient.mobile,
-      text: buildMessage('booking', vars),
+      text: `${buildMessage('booking', vars)}${vars.calendarLink ? `\nافزودن به تقویم: ${vars.calendarLink}` : ''}`,
       purpose: 'booking',
       appointmentId: appointment.id,
     });
