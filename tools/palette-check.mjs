@@ -57,8 +57,11 @@ const tokens = await page.eval(`(() => {
   return {
     brand: get('--brand'),
     brand2: get('--brand-2'),
+    brand3: get('--brand-3'),
     bg: get('--bg'),
     text: get('--text'),
+    textDim: get('--text-dim'),
+    paper: get('--paper'),
     danger: get('--danger'),
     success: get('--success'),
     cream: get('--cream'),
@@ -66,10 +69,11 @@ const tokens = await page.eval(`(() => {
   };
 })()`);
 
-check('توکن اصلی نیلی است', tokens.brand === '#6f8cff', tokens.brand);
-check('توکن مکمل فیروزه‌ای است', tokens.brand2 === '#34d1c4', tokens.brand2);
-check('پس‌زمینه سرمه‌ای عمیق است', tokens.bg === '#070c18', tokens.bg);
-check('متن روشن آبی–خاکستری است', tokens.text === '#e7edfa', tokens.text);
+check('اکسنت فیروزهٔ درمانی است', tokens.brand === '#3ec9b0', tokens.brand);
+check('فقط یک اکسنت وجود دارد (brand = brand-2 = brand-3)', tokens.brand === tokens.brand2 && tokens.brand === tokens.brand3, `${tokens.brand} / ${tokens.brand2} / ${tokens.brand3}`);
+check('پس‌زمینه مرکبِ تیره است', tokens.bg === '#0b0d10', tokens.bg);
+check('متن اصلی روشن و کم‌اشباع است', tokens.text === '#e9ecf1', tokens.text);
+check('کاغذِ گرم برای دکمهٔ اصلی تعریف شده', tokens.paper === '#f3f1ea', tokens.paper);
 check('توکن‌های پالت گرم حذف شده‌اند', !tokens.cream && !tokens.coral, `cream=${tokens.cream || '—'} coral=${tokens.coral || '—'}`);
 
 /* ─── ۲. رنگ عناصر کلیدی ─── */
@@ -81,7 +85,9 @@ const elements = await page.eval(`(() => {
     chipIcon: color('.chip .icon'),
     credIcon: color('.cred .icon'),
     btnPrimaryBg: bgImage('.btn-primary'),
-    heroGrad: bgImage('.hero h1 .grad'),
+    btnPrimaryColor: (() => { const el = document.querySelector('.btn-primary'); return el ? getComputedStyle(el).backgroundColor : null; })(),
+    heroGrad: bgImage('#doctorSpecialty'),
+    heroGradColor: color('#doctorSpecialty'),
     creamSection: !!document.querySelector('.section-cream, #services.section-cream'),
     servicesBg: getComputedStyle(document.querySelector('#services')).backgroundImage,
     mapEmbed: (() => { const f = document.querySelector('#mapEmbed'); return f ? f.getAttribute('src') : null; })(),
@@ -96,11 +102,13 @@ const elements = await page.eval(`(() => {
   };
 })()`);
 
-check('برچسب بخش فیروزه‌ای است', elements.eyebrow === 'rgb(52, 209, 196)', elements.eyebrow);
-check('آیکون اطلاعات فیروزه‌ای است', elements.chipIcon === 'rgb(52, 209, 196)', elements.chipIcon);
-check('آیکون سوابق سبز موفقیت است', elements.credIcon === 'rgb(56, 214, 161)', elements.credIcon);
-check('دکمهٔ اصلی گرادیان نیلی دارد', /111, 140, 255|58, 95, 229/.test(elements.btnPrimaryBg || ''), (elements.btnPrimaryBg || '').slice(0, 60));
-check('گرادیان عنوان هیرو نیلی–فیروزه‌ای است', /174, 190, 255|52, 209, 196|188, 170, 248/.test(elements.heroGrad || ''), (elements.heroGrad || '').slice(0, 70));
+check('برچسب بخش فیروزه‌ای است', elements.eyebrow === 'rgb(62, 201, 176)', elements.eyebrow);
+check('آیکون اطلاعات فیروزه‌ای است', elements.chipIcon === 'rgb(62, 201, 176)', elements.chipIcon);
+check('آیکون سوابق سبز موفقیت است', elements.credIcon === 'rgb(78, 207, 160)', elements.credIcon);
+check('دکمهٔ اصلی یک سطحِ یکدست است، نه گرادیان', elements.btnPrimaryBg === 'none', (elements.btnPrimaryBg || '').slice(0, 60));
+check('دکمهٔ اصلی روی کاغذِ روشن با متن مرکب است', elements.btnPrimaryColor === 'rgb(243, 241, 234)', elements.btnPrimaryColor);
+check('عنوان هیرو گرادیان متن ندارد', elements.heroGrad === 'none', (elements.heroGrad || '').slice(0, 70));
+check('خط تخصص با رنگ متنِ کم‌رنگ نوشته می‌شود', elements.heroGradColor === 'rgb(167, 176, 189)', elements.heroGradColor);
 check('نوار کرم‌رنگ حذف شده است', elements.creamSection === false);
 check('نقشهٔ واقعی گوگل داخل صفحه هست', /google\.com\/maps/.test(elements.mapEmbed || ''), String(elements.mapEmbed).slice(0, 60));
 check('نقشهٔ ساده به‌عنوان جایگزین آفلاین باقی مانده', elements.mapFallback === true);
@@ -113,6 +121,46 @@ check('مختصات روی صفحه نمایش داده می‌شود', /\d+\.\d
 check('ردیف دکمه‌های مسیریابی (۵ دکمه)', elements.mapActions === 5, String(elements.mapActions));
 check('نوار اطلاعات مطب زیر نقشه (۳ کارت)', elements.mapInfo === 3, String(elements.mapInfo));
 
+/* ─── ۲ب. قراردادِ طراحی ───
+   این بخش جای «رنگ دقیقِ فلان دکمه» را می‌گیرد: هر تغییری که گرادیان چندرنگ،
+   ایموجی، حروف‌فاصله یا وزن ۸۰۰ را برگرداند، همین‌جا شکست می‌خورد. */
+const contract = await page.eval(`(() => {
+  /* بازه‌ها عمداً کامل‌اند: 2300–23FF (⏱ ⌛ ⏳ …) یک بار جا افتاده بود و
+     باعث شد چند ایموجی از پاک‌سازی رد شود. */
+  const EMOJI = /[\\u{1F000}-\\u{1FAFF}\\u{2300}-\\u{23FF}\\u{2600}-\\u{2604}\\u{2606}-\\u{26FF}\\u{2700}-\\u{2712}\\u{2715}-\\u{27BF}\\u{2B00}-\\u{2BFF}\\u{FE0F}\\u{20E3}]/u;
+  const hue = (c) => {
+    const m = /rgba?\\(([^)]+)\\)/.exec(c);
+    let r, g, b;
+    if (m) { const p = m[1].split(',').map(Number); [r, g, b] = p; }
+    else { const h = /^#([0-9a-f]{6})$/i.exec(c); if (!h) return null; r = parseInt(h[1].slice(0,2),16); g = parseInt(h[1].slice(2,4),16); b = parseInt(h[1].slice(4,6),16); }
+    if (Math.max(r, g, b) - Math.min(r, g, b) <= 12) return null;   // خاکستری = نوترال، مجاز
+    return [r, g, b].map((v) => Math.round(v / 24)).join(',');
+  };
+  let hueGradients = 0, emojiNodes = 0, tracking = 0, weight800 = 0;
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el);
+    const bi = cs.backgroundImage || '';
+    if (bi.includes('gradient')) {
+      const cols = (bi.match(/rgba?\\([^)]*\\)|#[0-9a-f]{3,8}/gi) || []).map(hue).filter(Boolean);
+      if (new Set(cols).size >= 2) hueGradients += 1;
+    }
+    if (el.childElementCount === 0) {
+      const text = el.textContent || '';
+      const glyphs = (text.match(EMOJI) || []).filter((g) => !/[\\u2605\\u2713\\u2714]/.test(g));
+      if (glyphs.length) emojiNodes += 1;
+      if (text.trim()) {
+        if (Math.abs(parseFloat(cs.letterSpacing)) > 0.05) tracking += 1;
+        if (parseInt(cs.fontWeight, 10) >= 800) weight800 += 1;
+      }
+    }
+  }
+  return { hueGradients, emojiNodes, tracking, weight800 };
+})()`);
+check('هیچ گرادیان چندرنگی در صفحه نیست', contract.hueGradients === 0, String(contract.hueGradients));
+check('هیچ ایموجی‌ای در رابط کاربری نیست', contract.emojiNodes === 0, String(contract.emojiNodes));
+check('هیچ متنی حروف‌فاصله ندارد (فارسی می‌شکند)', contract.tracking === 0, String(contract.tracking));
+check('هیچ متنی وزن ۸۰۰ ندارد', contract.weight800 === 0, String(contract.weight800));
+
 /* ─── ۳. رنگ انتخاب‌شده‌ها ─── */
 await page.click('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)');
 await page.waitFor(`document.querySelectorAll('#slotsHost .slot').length > 0`, 6000);
@@ -121,11 +169,17 @@ const selected = await page.eval(`(() => {
   const day = document.querySelector('.calendar-day.is-selected');
   const slot = document.querySelector('.slot.is-selected');
   const cs = (el, p) => (el ? getComputedStyle(el)[p] : null);
-  return { dayBg: cs(day, 'backgroundImage'), dayColor: cs(day, 'color'), slotBg: cs(slot, 'backgroundImage') };
+  return {
+    dayBg: cs(day, 'backgroundImage'),
+    dayBgColor: cs(day, 'backgroundColor'),
+    dayColor: cs(day, 'color'),
+    slotBg: cs(slot, 'backgroundImage'),
+    slotBgColor: cs(slot, 'backgroundColor'),
+  };
 })()`);
-check('روز انتخاب‌شده گرادیان نیلی دارد', /111, 140, 255|58, 95, 229|52, 209, 196/.test(selected.dayBg || ''), (selected.dayBg || '').slice(0, 60));
-check('متن روی روز انتخاب‌شده سفید است', selected.dayColor === 'rgb(255, 255, 255)', selected.dayColor);
-check('ساعت انتخاب‌شده گرادیان نیلی دارد', /111, 140, 255|58, 95, 229|52, 209, 196/.test(selected.slotBg || ''));
+check('روز انتخاب‌شده یک سطحِ اکسنتِ یکدست است', selected.dayBg === 'none' && selected.dayBgColor === 'rgb(62, 201, 176)', `${selected.dayBg} / ${selected.dayBgColor}`);
+check('متن روی روز انتخاب‌شده مرکبِ تیره است', selected.dayColor === 'rgb(18, 21, 26)', selected.dayColor);
+check('ساعت انتخاب‌شده یک سطحِ اکسنتِ یکدست است', selected.slotBg === 'none' && selected.slotBgColor === 'rgb(62, 201, 176)', `${selected.slotBg} / ${selected.slotBgColor}`);
 
 /* ─── ۴. کنتراست متن‌های کلیدی ─── */
 const contrast = await page.eval(`(() => {
@@ -219,7 +273,7 @@ const lightCheck = await page.eval(`({
   bg: getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(),
   text: getComputedStyle(document.body).color,
 })`);
-check('تم روشن فعال شد', lightCheck.theme === 'light' && lightCheck.bg === '#f4f7fd', JSON.stringify(lightCheck));
+  check('تم روشن فعال شد', lightCheck.theme === 'light' && lightCheck.bg === '#f4f1ea', JSON.stringify(lightCheck));
 await sweep('داشبورد پنل — تم روشن');
 
 await page.goto(`${BASE}/`, { settle: 1800 });

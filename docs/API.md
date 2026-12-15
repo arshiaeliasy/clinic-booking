@@ -365,8 +365,11 @@ GET /api/availability?from=2026-12-05&to=2026-12-20
 ### `POST /api/admin/login`
 
 ```json
-{ "password": "Arshia1385" }
+{ "password": "<رمز پنل>" }
 ```
+
+رمز پنل همان مقداری است که در `ADMIN_PASSWORD` گذاشته‌اید؛ در اجرای محلی اگر ست نکنید،
+سرور رمزی می‌سازد و یک‌بار در لاگ چاپ می‌کند.
 
 پاسخ: `{ "ok": true, "authenticated": true, "mustChangePassword": true }` و هدر `Set-Cookie`.
 
@@ -604,7 +607,7 @@ GET /api/availability?from=2026-12-05&to=2026-12-20
 ### `POST /api/admin/password`
 
 ```json
-{ "current": "Arshia1385", "next": "NewSecret456" }
+{ "current": "<رمز فعلی>", "next": "NewSecret456" }
 ```
 
 رمز جدید باید حداقل ۸ کاراکتر و شامل حرف و رقم باشد؛ رمزهای ضعیف رایج (مثل `admin1234`, `12345678`) رد می‌شوند.
@@ -686,9 +689,9 @@ curl -X POST http://127.0.0.1:4321/api/appointments \
   -H "Content-Type: application/json" \
   -d '{"firstName":"علی","lastName":"محمدی","mobile":"09123456789","nationalCode":"0012345679","visitType":"first","forSelf":true,"date":"2026-12-05","startMinute":960}'
 
-# ورود مدیر و ذخیرهٔ کوکی
+# ورود مدیر و ذخیرهٔ کوکی (رمز پنل خودتان را بگذارید)
 curl -c cookies.txt -X POST http://127.0.0.1:4321/api/admin/login \
-  -H "Content-Type: application/json" -d '{"password":"Arshia1385"}'
+  -H "Content-Type: application/json" -d '{"password":"<رمز پنل>"}'
 
 # فهرست نوبت‌ها با کوکی
 curl -b cookies.txt "http://127.0.0.1:4321/api/admin/appointments?status=pending"

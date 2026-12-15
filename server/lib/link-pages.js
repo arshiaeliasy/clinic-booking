@@ -58,7 +58,7 @@ export function confirmResultPage({ ok, appointment, message }) {
   if (!ok) {
     return shell({
       title: 'تأیید نوبت انجام نشد',
-      emoji: '⚠️',
+      emoji: '',
       heading: 'این لینک معتبر نیست',
       tone: 'warn',
       body: `<p>${escapeAttr(message || 'ممکن است لینک منقضی شده باشد یا نوبت تغییر کرده باشد.')}</p>
@@ -67,7 +67,7 @@ export function confirmResultPage({ ok, appointment, message }) {
   }
   return shell({
     title: 'حضور شما تأیید شد',
-    emoji: '✅',
+    emoji: '',
     heading: 'حضور شما تأیید شد',
     tone: 'success',
     body: `<p>ممنون! نوبت شما نهایی است. لطفاً در ساعت مقرر در مطب حاضر باشید.</p>
@@ -86,7 +86,7 @@ export function confirmResultPage({ ok, appointment, message }) {
 export function cancelAskPage({ appointment, token, code }) {
   return shell({
     title: 'لغو نوبت',
-    emoji: '🤔',
+    emoji: '',
     heading: 'نوبت خود را لغو می‌کنید؟',
     tone: 'warn',
     body: `<p>اگر لغو کنید، این ساعت به بیمار دیگری داده می‌شود.</p>
@@ -104,7 +104,7 @@ export function cancelAskPage({ appointment, token, code }) {
 }
 
 /** صفحهٔ نتیجهٔ لغو یا جابه‌جایی */
-export function actionResultPage({ emoji = 'ℹ️', heading, message, tone = 'brand', links = [] }) {
+export function actionResultPage({ emoji = 'ℹ', heading, message, tone = 'brand', links = [] }) {
   return shell({
     title: heading,
     emoji,
@@ -124,7 +124,7 @@ export function intakeFormPage({ appointment, token, saved = null }) {
   const v = (key) => escapeAttr(saved?.[key] || '');
   return shell({
     title: 'فرم پیش از ویزیت',
-    emoji: '📝',
+    emoji: '',
     heading: 'فرم پیش از ویزیت',
     body: `<p>اگر این فرم را پر کنید، پزشک پیش از ویزیت اطلاعات شما را می‌بیند و وقت ویزیت کوتاه‌تر می‌شود.</p>
       ${row('بیمار', appointment.patient)}
@@ -151,7 +151,7 @@ export function intakeFormPage({ appointment, token, saved = null }) {
 export function waitlistResultPage({ ok, appointment, message }) {
   if (!ok) {
     return actionResultPage({
-      emoji: '⌛️',
+  emoji: '',
       heading: 'این نوبت در دسترس نیست',
       tone: 'warn',
       message: message || 'ممکن است این ساعت به بیمار دیگری داده شده باشد.',
@@ -160,7 +160,7 @@ export function waitlistResultPage({ ok, appointment, message }) {
   }
   return shell({
     title: 'نوبت برای شما ثبت شد',
-    emoji: '🎉',
+    emoji: '',
     heading: 'نوبت آزادشده برای شما ثبت شد',
     tone: 'success',
     body: `<p>این نوبت از لیست انتظار به نام شما ثبت شد.</p>

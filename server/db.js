@@ -97,6 +97,8 @@ export function closeDB() {
   }
 }
 
+export let adminPasswordJustGenerated = false;
+
 function seedSettings(db) {
   const now = new Date().toISOString();
   const exists = db.prepare('SELECT 1 AS x FROM settings WHERE key = ?');
@@ -107,6 +109,15 @@ function seedSettings(db) {
     let value = defaultSetting(key);
     if (key === 'admin') {
       value = { ...value, passwordHash: hashPassword(config.initialAdminPassword), mustChangePassword: true };
+      if (config.initialAdminPasswordGenerated) {
+        adminPasswordJustGenerated = true;
+        console.warn(
+          '\x1b[33m⚠  رمز تصادفی اولیهٔ پنل مدیریت: \x1b[1m' +
+            config.initialAdminPassword +
+            '\x1b[0m\x1b[33m\n   این رمز فقط همین یک‌بار نمایش داده می‌شود؛ آن را ذخیره کنید.\n' +
+            '   پس از اولین ورود، تغییر آن اجباری است.\x1b[0m'
+        );
+      }
     }
     if (key === 'security') {
       value = { ...value, otpSecret: crypto.randomBytes(24).toString('hex') };

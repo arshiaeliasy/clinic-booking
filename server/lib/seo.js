@@ -106,7 +106,7 @@ export function metaDescription(clinic) {
 }
 
 export function metaTitle(clinic) {
-  return `مطب ${clean(clinic.doctorName, 60)} | ${clean(clinic.specialty, 60)} ${clean(clinic.city, 40)}`;
+  return `مطب ${clean(clinic.doctorName, 60)} | ${clean(clinic.specialty, 60)} ${clean(clinic.city, 40)} | رزرو نوبت آنلاین`;
 }
 
 /** گراف داده‌های ساخت‌یافتهٔ صفحهٔ اصلی — قلب سئوی محلی */
@@ -179,11 +179,11 @@ export function renderFooterLinks(links = []) {
         `                <a href="${escapeAttr(p.path)}">${escapeAttr(p.title)}</a>`
     )
     .join('\n');
-  return `              <h4>خدمات تخصصی</h4>
+  return `              <h2 class="footer-head">خدمات تخصصی</h2>
               <div class="footer-links">
 ${services}
               </div>
-              <h4 style="margin-top:14px">صفحه‌های سایت</h4>
+              <h2 class="footer-head" style="margin-top:14px">صفحه‌های سایت</h2>
               <div class="footer-links">
                 <a href="/khadamat">فهرست خدمات</a>
                 <a href="/maghalat">مقالات آموزشی</a>

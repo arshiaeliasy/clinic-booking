@@ -156,6 +156,34 @@
           <circle cx="12" cy="12" r="9" />
           <path d="M12 8.5v7M8.5 12h7" />
         </symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+          <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
+        </symbol>
+        <symbol id="i-message" viewBox="0 0 24 24">
+          <path d="M21 14a2 2 0 0 1-2 2H7l-4 4V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          <path d="M8 9h8M8 12h5" />
+        </symbol>
+        <symbol id="i-route" viewBox="0 0 24 24">
+          <circle cx="6" cy="19" r="2.6" />
+          <circle cx="18" cy="5" r="2.6" />
+          <path d="M9 19h8.4a3.6 3.6 0 0 0 0-7.2H6.6a3.6 3.6 0 0 1 0-7.2H15" />
+        </symbol>
+        <symbol id="i-paperclip" viewBox="0 0 24 24">
+          <path d="m21.4 11-9.2 9.2a6 6 0 0 1-8.5-8.5l8.6-8.6A4 4 0 1 1 18 8.8l-8.6 8.6a2 2 0 0 1-2.8-2.8l8.5-8.5" />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </symbol>
+        <symbol id="i-note" viewBox="0 0 24 24">
+          <path d="M15 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h9l5-5V5a2 2 0 0 0-2-2z" />
+          <path d="M14 21v-5h5M8 8h7M8 12h5" />
+        </symbol>
+        <symbol id="i-ticket" viewBox="0 0 24 24">
+          <path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z" />
+          <path d="M13 5v14" stroke-dasharray="2 3" />
+        </symbol>
       </defs>
     </svg>
 
@@ -208,6 +236,7 @@
           <a href="#home">خانه</a>
           <a href="#about">دربارهٔ پزشک</a>
           <a href="#services">خدمات</a>
+          <a href="#insurance">بیمه‌های مورد قبول</a>
           <a href="#reviews">نظرات بیماران</a>
           <a href="#location">موقعیت مطب</a>
           <a href="#booking">رزرو نوبت</a>
@@ -222,7 +251,8 @@
     <main>
       <!-- ═══ هیرو ═══ -->
       <section class="hero" id="home">
-        <span class="fx-hero-glow" aria-hidden="true"></span>
+        <!-- کانواس 3D پشت محتوای هیرو -->
+        <div class="hero-3d" id="hero3d" aria-hidden="true"></div>
         <div class="container hero-grid">
           <div>
             <span class="hero-badge fx-pop">
@@ -232,7 +262,7 @@
 
             <h1>
               <span id="doctorName">دکتر کامران الیاسی</span><br />
-              <span class="grad anim-gradient-text" id="doctorSpecialty">متخصص گوش، حلق و بینی</span>
+              <span class="hero-line-2" id="doctorSpecialty">متخصص گوش، حلق و بینی</span>
             </h1>
 
             <p class="hero-specialty">Otolaryngology — Head &amp; Neck Surgery</p>
@@ -257,7 +287,7 @@
                 <svg class="icon" aria-hidden="true"><use href="#i-calendar" /></svg>
                 رزرو نوبت آنلاین
               </a>
-              <a href="#earliest" class="btn btn-lg fx-ripple" id="earliestHeroBtn">
+              <a href="#quickTools" class="btn btn-lg fx-ripple" id="earliestHeroBtn">
                 <svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg>
                 زودترین نوبت آزاد
               </a>
@@ -279,9 +309,18 @@
             </a>
 
             <div class="hero-trust fx-stagger">
-              <span class="trust-chip">✅ پذیرش با نوبت</span>
-              <span class="trust-chip">📱 تأیید و یادآوری پیامکی</span>
-              <span class="trust-chip">🕐 هر ساعت، یک بیمار</span>
+              <span class="trust-chip">
+                <svg class="icon" aria-hidden="true"><use href="#i-check-circle" /></svg>
+                پذیرش با نوبت
+              </span>
+              <span class="trust-chip">
+                <svg class="icon" aria-hidden="true"><use href="#i-message" /></svg>
+                تأیید و یادآوری پیامکی
+              </span>
+              <span class="trust-chip">
+                <svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg>
+                هر ساعت، یک بیمار
+              </span>
             </div>
 
             <div class="hero-stats" id="heroStats">
@@ -357,40 +396,40 @@
           <div class="section-head reveal">
             <span class="eyebrow">
               <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-check-circle" /></svg>
-              💙 چرا مطب ما؟
+               چرا مطب ما؟
             </span>
             <h2 class="section-title">تجربهٔ ساده‌تر برای بیمار، کار سبک‌تر برای مطب</h2>
             <p class="section-sub">همهٔ این‌ها همین حالا در همین سایت فعال است.</p>
           </div>
 
           <div class="why-grid fx-stagger">
-            <article class="why-card fx-lift fx-shine">
-              <span class="why-emoji anim-bob" aria-hidden="true">🌙</span>
+            <article class="why-card fx-lift fx-tilt">
+              <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-moon" /></svg></span>
               <h3>رزرو آنلاین ۲۴ ساعته</h3>
               <p>در هر ساعت از شبانه‌روز نوبت بگیرید؛ بدون تماس تلفنی و بدون انتظار در صف.</p>
             </article>
-            <article class="why-card fx-lift fx-shine">
-              <span class="why-emoji anim-bob" aria-hidden="true">🔔</span>
+            <article class="why-card fx-lift fx-tilt">
+              <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-bell" /></svg></span>
               <h3>یادآوری و تأیید پیامکی</h3>
               <p>پیش از نوبت پیامک یادآوری می‌گیرید و با یک لینک، حضورت را تأیید یا نوبت را لغو می‌کنی.</p>
             </article>
-            <article class="why-card fx-lift fx-shine">
-              <span class="why-emoji anim-bob" aria-hidden="true">⏱️</span>
+            <article class="why-card fx-lift fx-tilt">
+              <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-clock" /></svg></span>
               <h3>هر ساعت، یک بیمار</h3>
               <p>سیستم اجازهٔ رزرو دوگانه نمی‌دهد؛ پس معطلی در مطب به حداقل می‌رسد.</p>
             </article>
-            <article class="why-card fx-lift fx-shine">
-              <span class="why-emoji anim-bob" aria-hidden="true">🗺️</span>
+            <article class="why-card fx-lift fx-tilt">
+              <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-route" /></svg></span>
               <h3>مسیریابی با یک کلیک</h3>
               <p>آدرس روی نقشهٔ گوگل و دکمه‌های مسیریابی گوگل‌مپ، Waze، نشان و بلد.</p>
             </article>
-            <article class="why-card fx-lift fx-shine">
-              <span class="why-emoji anim-bob" aria-hidden="true">📎</span>
+            <article class="why-card fx-lift fx-tilt">
+              <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-paperclip" /></svg></span>
               <h3>ارسال مدارک پیش از ویزیت</h3>
               <p>عکس سی‌تی‌اسکن، شنوایی‌سنجی یا نسخه‌ها را از حساب خودتان بفرستید تا وقت ویزیت کوتاه‌تر شود.</p>
             </article>
-            <article class="why-card fx-lift fx-shine">
-              <span class="why-emoji anim-bob" aria-hidden="true">📚</span>
+            <article class="why-card fx-lift fx-tilt">
+              <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-book" /></svg></span>
               <h3>مقاله‌های آموزشی</h3>
               <p>پیش از مراجعه دربارهٔ بیماری و مراقبت‌های پس از درمان مطالعه کنید — به زبان ساده.</p>
             </article>
@@ -404,7 +443,7 @@
           <div class="about-text reveal">
             <span class="eyebrow">
               <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-stethoscope" /></svg>
-              💬 دربارهٔ پزشک
+               دربارهٔ پزشک
             </span>
             <h2 class="section-title" style="margin-block: 14px 14px">مراقبت تخصصی از گوش، حلق و بینی</h2>
             <p id="aboutText">
@@ -435,7 +474,7 @@
           <div class="section-head reveal">
             <span class="eyebrow">
               <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-activity" /></svg>
-              🩺 خدمات تخصصی
+               خدمات تخصصی
             </span>
             <h2 class="section-title">خدمات درمانی مطب</h2>
             <p class="section-sub">تشخیص، درمان دارویی و جراحی بیماری‌های گوش، حلق، بینی و حنجره</p>
@@ -447,33 +486,86 @@
         </div>
       </section>
 
+      <!-- ═══ بیمه‌های مورد قبول ═══ -->
+      <section class="section section-tight hidden" id="insurance">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">
+              <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-shield" /></svg>
+              بیمه و پوشش درمانی
+            </span>
+            <h2 class="section-title">با این بیمه‌ها پذیرش می‌شوید</h2>
+            <p class="section-sub">کارت ملی و کارت بیمه را همراه بیاورید تا هزینهٔ ویزیت و خدمات با تعرفهٔ بیمه محاسبه شود.</p>
+          </div>
+          <div class="insurance-strip" id="insuranceStrip"></div>
+        </div>
+      </section>
+
+      <!-- ═══ علائم هشدار ═══ -->
+      <section class="section section-tight" id="urgent">
+        <div class="container">
+          <div class="urgent-card reveal">
+            <div class="urgent-head">
+              <span class="urgent-badge">
+                <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-alert" /></svg>
+                مراجعهٔ فوری
+              </span>
+              <h2 class="urgent-title">این علائم را جدی بگیرید</h2>
+              <p class="urgent-sub">
+                در صورت مشاهدهٔ هر یک از موارد زیر، منتظر نوبت آنلاین نمانید؛ با مطب تماس بگیرید یا به
+                اورژانس مراجعه کنید.
+              </p>
+            </div>
+            <ul class="urgent-list">
+              <li>خونریزی شدید یا طولانی‌مدت از بینی که بند نمی‌آید.</li>
+              <li>مشکل تنفسی ناگهانی، خس‌خس شدید یا احساس خفگی.</li>
+              <li>درد شدید گوش همراه با تب و ترشح از گوش.</li>
+              <li>تورم یا درد شدید گردن همراه با تب بالا و دشواری در بلع.</li>
+              <li>جسم خارجی در گوش، بینی یا گلو — به‌ویژه در کودکان.</li>
+              <li>گرفتگی صدا یا تغییر صدای بیش از دو هفته.</li>
+              <li>کاهش شنوایی ناگهانی در یک گوش.</li>
+            </ul>
+            <div class="urgent-actions">
+              <a class="btn btn-danger" id="urgentCall" href="/tamas">
+                <svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg>
+                تماس فوری با مطب
+              </a>
+              <a class="btn btn-ghost" href="/khadamat">
+                علائم هشدار هر بیماری
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-left" /></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ═══ راهنمای نوبت‌گیری + گالری ═══ -->
       <section class="section" id="howto">
         <div class="container">
           <div class="section-head reveal">
             <span class="eyebrow">
               <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-check-circle" /></svg>
-              🧭 راهنمای نوبت‌گیری
+               راهنمای نوبت‌گیری
             </span>
             <h2 class="section-title">در سه گام ساده نوبت بگیرید</h2>
             <p class="section-sub">کمتر از یک دقیقه وقت می‌گیرد؛ بدون تماس تلفنی و در هر ساعت از شبانه‌روز.</p>
           </div>
 
           <div class="howto-grid fx-stagger">
-            <article class="howto-card fx-lift fx-shine">
-              <span class="howto-emoji anim-bob" aria-hidden="true">📝</span>
+            <article class="howto-card fx-lift fx-tilt">
+              <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-note" /></svg></span>
               <span class="howto-step">گام ۱</span>
               <h3>اطلاعات خود را بنویسید</h3>
               <p>نام، شمارهٔ موبایل، سن، کد ملی و مشکل خود را کوتاه بنویسید. اگر این نوبت برای یکی از عزیزانتان است، فقط تیک «برای خودم است» را بردارید.</p>
             </article>
-            <article class="howto-card fx-lift fx-shine">
-              <span class="howto-emoji anim-bob" aria-hidden="true">🗓️</span>
+            <article class="howto-card fx-lift fx-tilt">
+              <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-calendar" /></svg></span>
               <span class="howto-step">گام ۲</span>
               <h3>روز و ساعت را انتخاب کنید</h3>
               <p>تقویم شمسی، روزهای آزاد را نشان می‌دهد. ساعت‌های رزروشده غیرفعال‌اند تا هر ساعت فقط به یک بیمار برسد.</p>
             </article>
-            <article class="howto-card fx-lift fx-shine">
-              <span class="howto-emoji anim-bob" aria-hidden="true">🎟️</span>
+            <article class="howto-card fx-lift fx-tilt">
+              <span class="card-icon" aria-hidden="true"><svg class="icon"><use href="#i-ticket" /></svg></span>
               <span class="howto-step">گام ۳</span>
               <h3>کد رزرو را بگیرید</h3>
               <p>کد رزرو و یادآوری پیامکی دریافت می‌کنید. با همان کد می‌توانید نوبت را ببینید، جابه‌جا کنید یا لغو کنید.</p>
@@ -481,15 +573,15 @@
           </div>
 
           <div class="howto-cta reveal">
-            <a href="#booking" class="btn btn-primary btn-lg fx-ripple" id="howtoBookBtn">📅 همین حالا نوبت بگیرم</a>
-            <a href="/tamas" class="btn btn-lg">🗺️ آدرس و مسیریابی مطب</a>
+            <a href="#booking" class="btn btn-primary btn-lg fx-ripple" id="howtoBookBtn"> همین حالا نوبت بگیرم</a>
+            <a href="/tamas" class="btn btn-lg"> آدرس و مسیریابی مطب</a>
           </div>
 
           <div class="gallery-block hidden" id="galleryBlock">
             <div class="section-head" style="margin-top: 34px">
               <span class="eyebrow">
                 <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-star" /></svg>
-                🖼️ گالری مطب
+                 گالری مطب
               </span>
               <h3 class="section-title" style="font-size: 20px">تصاویری از مطب</h3>
             </div>
@@ -504,7 +596,7 @@
           <div class="section-head reveal">
             <span class="eyebrow">
               <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-star" /></svg>
-              ⭐ نظرات بیماران
+               نظرات بیماران
             </span>
             <h2 class="section-title">تجربهٔ بیماران از مطب</h2>
             <p class="section-sub">
@@ -603,7 +695,7 @@
           <div class="section-head reveal">
             <span class="eyebrow">
               <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-pin" /></svg>
-              📍 موقعیت مطب
+               موقعیت مطب
             </span>
             <h2 class="section-title">موقعیت مطب روی نقشه</h2>
             <p class="section-sub">روی دکمهٔ مسیریابی بزنید تا مسیر در برنامهٔ مسیریاب باز شود.</p>
@@ -731,7 +823,7 @@
           <div class="section-head reveal">
             <span class="eyebrow">
               <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-calendar" /></svg>
-              📅 رزرو نوبت آنلاین
+               رزرو نوبت آنلاین
             </span>
             <h2 class="section-title">در سه مرحله نوبت بگیرید</h2>
             <p class="section-sub">اطلاعات خود را وارد کنید، روز و ساعت را انتخاب کنید و کد رزرو بگیرید.</p>
@@ -894,16 +986,16 @@
                     <div class="quick-tools" id="quickTools">
                       <button class="btn btn-soft btn-sm" id="earliestBtn" type="button">
                         <svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg>
-                        ⚡ زودترین نوبت آزاد
+                         زودترین نوبت آزاد
                       </button>
                       <button class="btn btn-ghost btn-sm hidden" id="waitlistBtn" type="button">
                         <svg class="icon" aria-hidden="true"><use href="#i-users" /></svg>
-                        ⏳ ثبت در لیست انتظار
+                        ثبت در لیست انتظار
                       </button>
                     </div>
 
                     <form class="waitlist-box hidden" id="waitlistForm">
-                      <div class="form-section-title">⏳ لیست انتظار</div>
+                      <div class="form-section-title">لیست انتظار</div>
                       <p class="field-hint" style="margin-bottom: 10px">
                         این روز پر است؟ ثبت کنید تا با آزاد شدن نوبت، پیامک دریافت کنید.
                       </p>
@@ -965,7 +1057,7 @@
                 <div class="success-links" id="successLinks">
                   <a class="btn" id="addToCalendar" href="#" download>
                     <svg class="icon" aria-hidden="true"><use href="#i-calendar" /></svg>
-                    📅 افزودن به تقویم
+                     افزودن به تقویم
                   </a>
                   <a class="btn" id="googleCalendar" href="#" target="_blank" rel="noopener noreferrer">
                     <svg class="icon" aria-hidden="true"><use href="#i-calendar" /></svg>
@@ -973,7 +1065,7 @@
                   </a>
                   <a class="btn" id="intakeLink" href="#" target="_blank" rel="noopener noreferrer">
                     <svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>
-                    📝 فرم پیش از ویزیت
+                     فرم پیش از ویزیت
                   </a>
                 </div>
 
@@ -998,7 +1090,7 @@
           <div class="section-head reveal">
             <span class="eyebrow">
               <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-search" /></svg>
-              🔎 پیگیری نوبت
+               پیگیری نوبت
             </span>
             <h2 class="section-title">وضعیت نوبت خود را ببینید</h2>
             <p class="section-sub">با کد پیگیری و شماره موبایل، وضعیت نوبت را بررسی یا آن را لغو کنید.</p>
@@ -1038,7 +1130,7 @@
           <div class="section-head reveal">
             <span class="eyebrow">
               <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-user" /></svg>
-              👤 حساب بیمار
+               حساب بیمار
             </span>
             <h2 class="section-title">نوبت‌های من</h2>
             <p class="section-sub">
@@ -1115,7 +1207,7 @@
               <div class="form-section-title" style="margin-top: 18px">نوبت‌های گذشته</div>
               <div id="pastList"></div>
 
-              <div class="form-section-title" style="margin-top: 22px">👨‍👩‍👧 اعضای خانواده</div>
+              <div class="form-section-title" style="margin-top: 22px"> اعضای خانواده</div>
               <p class="field-hint" style="margin-bottom: 10px">
                 برای رزرو سریع نوبت فرزند یا والدین، آن‌ها را یک‌بار اینجا ثبت کنید.
               </p>
@@ -1139,10 +1231,10 @@
                     <input class="input" id="famRelation" maxlength="30" placeholder="دختر، پدر، همسر…" />
                   </div>
                 </div>
-                <button class="btn btn-sm btn-primary" id="familyAdd" type="button" style="margin-top: 10px">➕ افزودن عضو خانواده</button>
+                <button class="btn btn-sm btn-primary" id="familyAdd" type="button" style="margin-top: 10px"> افزودن عضو خانواده</button>
               </form>
 
-              <div class="form-section-title" style="margin-top: 22px">📎 مدارک و تصاویر من</div>
+              <div class="form-section-title" style="margin-top: 22px"> مدارک و تصاویر من</div>
               <p class="field-hint" style="margin-bottom: 10px">
                 عکس سی‌تی‌اسکن، شنوایی‌سنجی یا نسخه‌ها را بفرستید تا پزشک پیش از ویزیت ببیند
                 (تصویر یا PDF، حداکثر ۵ مگابایت).
@@ -1150,7 +1242,7 @@
               <div class="upload-row">
                 <input class="input" type="file" id="attachmentInput" accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="انتخاب فایل مدارک (تصویر یا PDF)" />
                 <input class="input" id="attachmentTitle" maxlength="80" placeholder="عنوان (مثلاً سی‌تی‌اسکن سینوس)" aria-label="عنوان فایل ارسالی" />
-                <button class="btn btn-primary btn-sm" id="attachmentUpload" type="button">📤 ارسال</button>
+                <button class="btn btn-primary btn-sm" id="attachmentUpload" type="button"> ارسال</button>
               </div>
               <div id="attachmentList" class="stack gap-8" style="margin-top: 10px"></div>
             </div>
@@ -1164,7 +1256,7 @@
           <div class="section-head reveal">
             <span class="eyebrow">
               <svg class="icon" style="width: 14px; height: 14px" aria-hidden="true"><use href="#i-chat" /></svg>
-              ❓ پرسش‌های متداول
+               پرسش‌های متداول
             </span>
             <h2 class="section-title">سؤال‌های پرتکرار بیماران</h2>
             <p class="section-sub">آدرس، ساعات کاری، نحوهٔ نوبت‌گیری و مدارک لازم برای مراجعه.</p>
@@ -1205,7 +1297,7 @@
           </div>
 
           <div>
-            <h4>دسترسی سریع</h4>
+            <h2 class="footer-head">دسترسی سریع</h2>
             <div class="footer-links">
               <a href="#booking">رزرو نوبت آنلاین</a>
               <a href="#track">پیگیری نوبت</a>
@@ -1219,7 +1311,7 @@
 
           <div>
             <!-- LINKS:START -->
-            <h4>خدمات تخصصی</h4>
+            <h2 class="footer-head">خدمات تخصصی</h2>
             <div class="footer-links">
               <a href="/khadamat">فهرست خدمات</a>
               <a href="/tamas">آدرس و تماس</a>
@@ -1228,7 +1320,7 @@
           </div>
 
           <div>
-            <h4>اطلاعات تماس</h4>
+            <h2 class="footer-head">اطلاعات تماس</h2>
             <ul>
               <li id="footerAddress">پیرانشهر، میدان جمهوری، جنب داروخانه مامشی، طبقه دوم</li>
               <li id="footerHours">شنبه تا پنجشنبه، ۱۶:۰۰ تا ۲۰:۰۰</li>
@@ -1254,10 +1346,15 @@
       </a>
       <a href="#location" class="btn">
         <svg class="icon" aria-hidden="true"><use href="#i-pin" /></svg>
-        آدرس مطب
+        آدرس
+      </a>
+      <a href="/tamas" class="btn" id="mobileCall">
+        <svg class="icon" aria-hidden="true"><use href="#i-phone" /></svg>
+        تماس
       </a>
     </div>
 
+    <script type="module" src="/js/hero-3d.js"></script>
     <script type="module" src="/js/site/main.js"></script>
   </body>
 </html>

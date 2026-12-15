@@ -15,7 +15,8 @@ const DEFAULT_CONFETTI_COLORS = [
   'var(--warn)',
   'var(--danger)',
 ];
-const ENTRANCE_CLASSES = ['fx-fade-up', 'fx-fade-in', 'fx-scale-in', 'fx-slide-in-right', 'fx-pop'];
+/* تنها ورودِ مجاز: fade-up / fade-in / pop — سیستم حرکت یک ورود دارد، نه پنج */
+const ENTRANCE_CLASSES = ['fx-fade-up', 'fx-fade-in', 'fx-pop'];
 const RAFS = new WeakMap();
 
 /* ─── ابزار درونی ─────────────────────────────────────────────────────── */
@@ -220,16 +221,16 @@ export function initRipples(root = document, selector = '.btn, .slot, .visit-typ
   return () => root.removeEventListener('click', handler);
 }
 
-/* ─── پاپ ایموجی/برچسب ───────────────────────────────────────────────── */
-export function popEmoji(node) {
+/* ─── پاپ‌شدن یک‌بارهٔ یک عنصر (مثلاً نشان موفقیت) ───────────────────── */
+export function popIn(node) {
   if (!node || !node.classList || reduced()) return;
   const onEnd = () => {
-    node.classList.remove('fx-emoji-pop');
+    node.classList.remove('fx-pop', 'is-playing');
     node.removeEventListener('animationend', onEnd);
   };
-  node.classList.remove('fx-emoji-pop');
+  node.classList.remove('fx-pop', 'is-playing');
   void node.offsetWidth; // ری‌استارت انیمیشن
-  node.classList.add('fx-emoji-pop');
+  node.classList.add('fx-pop', 'is-playing');
   node.addEventListener('animationend', onEnd);
 }
 

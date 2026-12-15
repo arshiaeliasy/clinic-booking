@@ -68,6 +68,10 @@ export async function renderSettings(host, ctx = {}) {
           <label>سوابق (هر خط یک مورد)</label>
           <textarea class="textarea" id="cCredentials" rows="3">${escapeHtml((clinic.credentials || []).join('\n'))}</textarea>
         </div>
+        <div class="field span-2">
+          <label>بیمه‌های مورد قبول (هر خط یک مورد)</label>
+          <textarea class="textarea" id="cInsurance" rows="2">${escapeHtml((clinic.insurance || []).join('\n'))}</textarea>
+        </div>
       </div>
     </div>
 
@@ -354,7 +358,7 @@ export async function renderSettings(host, ctx = {}) {
     <div class="settings-grid">
       <div class="card card-pad" id="remindersCard">
         <div class="card-head">
-          <div class="card-title">🔔 یادآوری پیامکی و پیگیری خودکار</div>
+          <div class="card-title"> یادآوری پیامکی و پیگیری خودکار</div>
           <button class="btn btn-primary btn-sm" id="saveReminders">${icon('check')} ذخیره</button>
         </div>
 
@@ -386,7 +390,7 @@ export async function renderSettings(host, ctx = {}) {
 
       <div class="card card-pad" id="maintenanceCard">
         <div class="card-head">
-          <div class="card-title">🧰 اتوماسیون، تعطیلات رسمی و بکاپ</div>
+          <div class="card-title"> اتوماسیون، تعطیلات رسمی و بکاپ</div>
           <button class="btn btn-primary btn-sm" id="saveMaintenance">${icon('check')} ذخیره</button>
         </div>
 
@@ -406,9 +410,9 @@ export async function renderSettings(host, ctx = {}) {
         </div>
 
         <div class="row wrap gap-8" style="margin-top:12px">
-          <button class="btn btn-sm btn-soft" id="applyHolidays" type="button">📅 افزودن تعطیلات رسمی</button>
-          <button class="btn btn-sm btn-soft" id="runNoShow" type="button">🧹 عدم‌مراجعهٔ گذشته</button>
-          <button class="btn btn-sm btn-ghost" id="runBackup" type="button">💾 بکاپ همین حالا</button>
+          <button class="btn btn-sm btn-soft" id="applyHolidays" type="button"> افزودن تعطیلات رسمی</button>
+          <button class="btn btn-sm btn-soft" id="runNoShow" type="button"> عدم‌مراجعهٔ گذشته</button>
+          <button class="btn btn-sm btn-ghost" id="runBackup" type="button"> بکاپ همین حالا</button>
         </div>
         <p class="field-hint" style="margin-top:8px">
           تعطیلات قمری (عاشورا، رمضان، عید فطر و…) هر سال جابه‌جا می‌شوند و باید از صفحهٔ «تعطیلات و مرخصی» دستی اضافه شوند.
@@ -419,7 +423,7 @@ export async function renderSettings(host, ctx = {}) {
     <div class="settings-grid">
       <div class="card card-pad" id="financeCard">
         <div class="card-head">
-          <div class="card-title">💳 مالی و بیمه (اختیاری)</div>
+          <div class="card-title"> مالی و بیمه (اختیاری)</div>
           <button class="btn btn-primary btn-sm" id="saveFinance">${icon('check')} ذخیره</button>
         </div>
         <label class="check"><input type="checkbox" id="fnEnabled" ${finance.enabled ? 'checked' : ''} /> ثبت مبلغ ویزیت و نوع بیمه فعال باشد</label>
@@ -437,7 +441,7 @@ export async function renderSettings(host, ctx = {}) {
 
       <div class="card card-pad" id="extraCard">
         <div class="card-head">
-          <div class="card-title">🌐 زبان و رشد</div>
+          <div class="card-title"> زبان و رشد</div>
           <button class="btn btn-primary btn-sm" id="saveExtra">${icon('check')} ذخیره</button>
         </div>
         <label class="check"><input type="checkbox" id="kuEnabled" ${kurdish.enabled ? 'checked' : ''} /> نسخهٔ کردی سایت فعال باشد</label>
@@ -570,6 +574,10 @@ export async function renderSettings(host, ctx = {}) {
             .value.split('\n')
             .map((x) => x.trim())
             .filter(Boolean),
+          insurance: $('#cInsurance', host)
+            .value.split('\n')
+            .map((x) => x.trim())
+            .filter(Boolean),
         },
       });
       toast('اطلاعات مطب ذخیره شد.', 'success');
@@ -626,7 +634,7 @@ export async function renderSettings(host, ctx = {}) {
           prepNote: $('#bPrep', host).value.trim(),
         },
       });
-      toast('قوانین رزرو ذخیره شد. ✅', 'success');
+      toast('قوانین رزرو ذخیره شد. ', 'success');
       loadSettings(true);
     } catch (err) {
       toast(err.message, 'error');
@@ -693,7 +701,7 @@ export async function renderSettings(host, ctx = {}) {
           confirmLineTemplate: $('#tplConfirmLine', host).value,
         },
       });
-      toast('تنظیمات پیامک ذخیره شد. 📱', 'success');
+      toast('تنظیمات پیامک ذخیره شد. ', 'success');
       await loadSettings(true);
     } catch (err) {
       toast(err.message, 'error');
@@ -790,7 +798,7 @@ export async function renderSettings(host, ctx = {}) {
           postOpPlans: plansPayload,
         },
       },
-      'تنظیمات یادآوری ذخیره شد. 🔔'
+      'تنظیمات یادآوری ذخیره شد. '
     );
   });
 
@@ -808,7 +816,7 @@ export async function renderSettings(host, ctx = {}) {
         },
         backup: { enabled: $('#mtBackup', host).checked, keep: Number($('#mtKeep', host).value) },
       },
-      'تنظیمات نگه‌داری ذخیره شد. 🧰'
+      'تنظیمات نگه‌داری ذخیره شد. '
     );
   });
 
@@ -821,7 +829,7 @@ export async function renderSettings(host, ctx = {}) {
     setBusy(btn, true, 'در حال افزودن…');
     try {
       const res = await api.post('/api/admin/holidays/apply', { years });
-      toast(`${fa(res.added)} تعطیل رسمی افزوده شد. 📅`, 'success', 6000);
+      toast(`${fa(res.added)} تعطیل رسمی افزوده شد. `, 'success', 6000);
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -834,7 +842,7 @@ export async function renderSettings(host, ctx = {}) {
     setBusy(btn, true, 'در حال اعمال…');
     try {
       const res = await api.post('/api/admin/appointments/no-show-past', {});
-      toast(`${fa(res.updated)} نوبت به «عدم مراجعه» تغییر کرد. 🧹`, 'success', 6000);
+      toast(`${fa(res.updated)} نوبت به «عدم مراجعه» تغییر کرد. `, 'success', 6000);
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -847,7 +855,7 @@ export async function renderSettings(host, ctx = {}) {
     setBusy(btn, true, 'در حال بکاپ…');
     try {
       const res = await api.post('/api/admin/backups', {});
-      toast(`بکاپ ساخته شد: ${res.backup?.name || ''} 💾`, 'success', 6000);
+      toast(`بکاپ ساخته شد: ${res.backup?.name || ''} `, 'success', 6000);
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -868,16 +876,16 @@ export async function renderSettings(host, ctx = {}) {
             .filter(Boolean),
         },
       },
-      'تنظیمات مالی ذخیره شد. 💳'
+      'تنظیمات مالی ذخیره شد. '
     )
   );
 
   $('#saveExtra', host)?.addEventListener('click', (event) =>
-    saveSection(event, { kurdish: { enabled: $('#kuEnabled', host).checked } }, 'تنظیمات زبان ذخیره شد. 🌐')
+    saveSection(event, { kurdish: { enabled: $('#kuEnabled', host).checked } }, 'تنظیمات زبان ذخیره شد. ')
   );
 
   $('#saveReviewUrl', host)?.addEventListener('click', (event) =>
-    saveSection(event, { clinic: { googleReviewUrl: $('#clReview', host).value.trim() } }, 'لینک نظر گوگل ذخیره شد. ⭐')
+    saveSection(event, { clinic: { googleReviewUrl: $('#clReview', host).value.trim() } }, 'لینک نظر گوگل ذخیره شد. ')
   );
 
   /* ─── نظرات ─── */

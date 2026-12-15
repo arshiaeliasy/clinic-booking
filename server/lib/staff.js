@@ -122,7 +122,3 @@ export function verifyStaffCredentials(username, password) {
   if (!verifyPassword(String(password || ''), staff.password_hash)) return null;
   return staff;
 }
-
-export function staffCount() {
-  return getDB().prepare('SELECT COUNT(*) AS c FROM staff').get().c;
-}

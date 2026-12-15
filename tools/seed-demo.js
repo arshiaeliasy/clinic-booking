@@ -4,6 +4,7 @@
  * بعد از تست، برای شروع تمیز فایل data/clinic.db را حذف کنید.
  */
 import { openDB, getDB, getSetting } from '../server/db.js';
+import { config } from '../server/config.js';
 import { evaluateDay } from '../server/lib/slots.js';
 import { makeTrackingCode } from '../server/lib/password.js';
 import { addDaysISO } from '../server/lib/jalali.js';
@@ -130,4 +131,8 @@ REVIEWS.forEach((item, index) => {
 });
 
 console.log(`✔ ${created} نوبت نمونه، ${REVIEWS.length} نظر نمونه و ۱ مرخصی ثبت شد.`);
-console.log('  رمز پنل مدیریت: Arshia1385');
+console.log(
+  config.initialAdminPasswordGenerated
+    ? '  رمز پنل مدیریت: رمز تصادفی چاپ‌شده در لاگ اولین اجرای سرور (یا ADMIN_PASSWORD)'
+    : `  رمز پنل مدیریت: ${config.initialAdminPassword}`
+);

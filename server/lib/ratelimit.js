@@ -4,7 +4,7 @@
  */
 import { config } from '../config.js';
 
-const buckets = new Map(); // key -> number[] (timestamp ms)
+const buckets = new Map(); // key -> { hits: number[], windowMs: number }
 
 function prune(list, windowMs, now) {
   let i = 0;
@@ -17,14 +17,15 @@ function prune(list, windowMs, now) {
  */
 export function rateLimit(key, max, windowMs) {
   const now = Date.now();
-  const list = prune(buckets.get(key) || [], windowMs, now);
-  if (list.length >= max) {
-    buckets.set(key, list);
-    return { allowed: false, remaining: 0, retryAfterSec: Math.ceil((windowMs - (now - list[0])) / 1000) };
+  const bucket = buckets.get(key);
+  const hits = prune(bucket?.hits || [], windowMs, now);
+  if (hits.length >= max) {
+    buckets.set(key, { hits, windowMs });
+    return { allowed: false, remaining: 0, retryAfterSec: Math.ceil((windowMs - (now - hits[0])) / 1000) };
   }
-  list.push(now);
-  buckets.set(key, list);
-  return { allowed: true, remaining: max - list.length, retryAfterSec: 0 };
+  hits.push(now);
+  buckets.set(key, { hits, windowMs });
+  return { allowed: true, remaining: max - hits.length, retryAfterSec: 0 };
 }
 
 /** فقط برای تست‌ها */
@@ -32,19 +33,13 @@ export function resetRateLimits() {
   buckets.clear();
 }
 
-/** پاک‌سازی دوره‌ای حافظه */
+/** پاک‌سازی دوره‌ای حافظه — هر سبد با پنجرهٔ زمانی خودش هرس می‌شود */
 export function sweepRateLimits() {
   const now = Date.now();
-  for (const [key, list] of buckets) {
-    const maxWindow = Math.max(
-      config.limits.login.windowMs,
-      config.limits.booking.windowMs,
-      config.limits.track.windowMs,
-      config.limits.review.windowMs
-    );
-    const kept = prune(list, maxWindow, now);
+  for (const [key, bucket] of buckets) {
+    const kept = prune(bucket.hits, bucket.windowMs, now);
     if (!kept.length) buckets.delete(key);
-    else buckets.set(key, kept);
+    else buckets.set(key, { hits: kept, windowMs: bucket.windowMs });
   }
 }
 

@@ -1,8 +1,28 @@
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.resolve(here, '..');
+
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const ENV_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+/** رمز آشکارشده در سورس — فقط برای اجرای محلی/توسعه، هرگز در تولید */
+const DEV_ADMIN_PASSWORD = 'Arshia1385';
+
+/**
+ * رمز تصادفی اولیه برای محیط تولید که ADMIN_PASSWORD نداده است.
+ * پایگاه ۶۴ بدون کاراکترهای مبهم و تضمین‌شده شامل حرف و رقم.
+ */
+function generateAdminPassword() {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const candidate = crypto.randomBytes(12).toString('base64url').slice(0, 14);
+    if (/[A-Za-z]/.test(candidate) && /\d/.test(candidate)) return candidate;
+  }
+  return `Clinic${crypto.randomBytes(6).toString('hex')}`;
+}
+
+const generatedAdminPassword = !ENV_ADMIN_PASSWORD && IS_PRODUCTION ? generateAdminPassword() : '';
 
 export const config = {
   host: process.env.HOST || '127.0.0.1',
@@ -14,10 +34,13 @@ export const config = {
   uploadDir: process.env.UPLOAD_DIR || path.join(ROOT, 'data', 'uploads'),
   /**
    * رمز اولیهٔ پنل مدیریت (فقط وقتی دیتابیس تازه ساخته می‌شود استفاده می‌شود).
-   * ⚠️ این مقدار داخل سورس است؛ اگر مخزن عمومی است، حتماً آن را عوض کنید
-   *    (پنل → تنظیمات مطب → تغییر رمز) یا با متغیر محیطی ADMIN_PASSWORD بدهید.
+   * اولویت: ADMIN_PASSWORD ← رمز تصادفی تولیدشده (تولید) ← رمز توسعه.
+   * در محیط تولید رمز داخل لاگ سرور یک‌بار چاپ می‌شود و کاربر مجبور به
+   * تغییر آن در اولین ورود است.
    */
-  initialAdminPassword: process.env.ADMIN_PASSWORD || 'Arshia1385',
+  initialAdminPassword: ENV_ADMIN_PASSWORD || generatedAdminPassword || DEV_ADMIN_PASSWORD,
+  /** آیا رمز اولیه به‌صورت تصادفی تولید شده است؟ (برای چاپ یک‌بارهٔ آن) */
+  initialAdminPasswordGenerated: Boolean(generatedAdminPassword),
   sessionDays: 7,
   cookieName: 'clinic_sid',
   timezone: 'Asia/Tehran',

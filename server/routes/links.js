@@ -99,7 +99,7 @@ export function registerLinkRoutes(router) {
       return sendHtml(
         res,
         actionResultPage({
-          emoji: '🚫',
+          emoji: '',
           heading: 'این نوبت لغو شده است',
           tone: 'warn',
           message: 'این نوبت قبلاً لغو شده است. برای نوبت جدید در سایت رزرو کنید.',
@@ -140,7 +140,7 @@ export function registerLinkRoutes(router) {
       return sendHtml(
         res,
         actionResultPage({
-          emoji: '⚠️',
+          emoji: '',
           heading: 'این لینک معتبر نیست',
           tone: 'warn',
           message: 'ممکن است لینک منقضی شده باشد. برای لغو، از بخش «نوبت‌های من» استفاده کنید.',
@@ -153,7 +153,7 @@ export function registerLinkRoutes(router) {
       return sendHtml(
         res,
         actionResultPage({
-          emoji: 'ℹ️',
+          emoji: 'ℹ',
           heading: 'این نوبت قبلاً لغو شده است',
           message: 'نوبت شما پیش‌تر لغو شده بود؛ ساعت شما آزاد است.',
           links: [{ label: 'رزرو نوبت جدید', href: '/#booking', primary: true }],
@@ -164,7 +164,7 @@ export function registerLinkRoutes(router) {
       return sendHtml(
         res,
         actionResultPage({
-          emoji: 'ℹ️',
+          emoji: 'ℹ',
           heading: 'این ویزیت انجام شده است',
           tone: 'warn',
           message: 'نوبت‌های انجام‌شده قابل لغو نیستند. برای هماهنگی با مطب تماس بگیرید.',
@@ -184,7 +184,7 @@ export function registerLinkRoutes(router) {
       return sendHtml(
         res,
         actionResultPage({
-          emoji: '⚠️',
+          emoji: '',
           heading: 'لغو انجام نشد',
           tone: 'warn',
           message: 'لینک معتبر نیست یا منقضی شده است.',
@@ -197,7 +197,7 @@ export function registerLinkRoutes(router) {
       return sendHtml(
         res,
         actionResultPage({
-          emoji: 'ℹ️',
+          emoji: 'ℹ',
           heading: 'این نوبت قبلاً لغو شده است',
           message: 'نوبت شما پیش‌تر لغو شده بود.',
           links: [{ label: 'رزرو نوبت جدید', href: '/#booking', primary: true }],
@@ -234,7 +234,7 @@ export function registerLinkRoutes(router) {
     return sendHtml(
       res,
       actionResultPage({
-        emoji: '✅',
+        emoji: '',
         heading: 'نوبت شما لغو شد',
         tone: 'success',
         message: 'این ساعت برای بیماران دیگر آزاد شد. هر زمان خواستید می‌توانید نوبت جدید بگیرید.',
@@ -349,7 +349,7 @@ export function registerLinkRoutes(router) {
       return sendHtml(
         res,
         actionResultPage({
-          emoji: '⚠️',
+          emoji: '',
           heading: 'این لینک معتبر نیست',
           tone: 'warn',
           message: 'لینک فرم پیش از ویزیت منقضی شده است. می‌توانید در مطب فرم را پر کنید.',
@@ -375,7 +375,7 @@ export function registerLinkRoutes(router) {
       return sendHtml(
         res,
         actionResultPage({
-          emoji: '⚠️',
+          emoji: '',
           heading: 'ثبت نشد',
           tone: 'warn',
           message: 'لینک معتبر نیست یا منقضی شده است.',
@@ -408,7 +408,7 @@ export function registerLinkRoutes(router) {
     return sendHtml(
       res,
       actionResultPage({
-        emoji: '📝',
+        emoji: '',
         heading: 'فرم شما ثبت شد',
         tone: 'success',
         message: 'ممنون! پزشک پیش از ویزیت این اطلاعات را می‌بیند و وقت ویزیت کوتاه‌تر می‌شود.',

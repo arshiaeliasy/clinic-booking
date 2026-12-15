@@ -42,16 +42,29 @@ try {
     check('تغییر تم در فایل مستقل کار می‌کند', before !== after, `${before} → ${after}`);
   }
 
-  /* جریان رزرو (کلیک روی روز → ساعت → فرم → ثبت) */
-  const clicked = await page.eval(`(() => {
-    const day = document.querySelector('[data-date]:not([disabled]), .cal-day:not(.disabled), .day:not(.closed)');
-    if (!day) return false;
-    day.click();
-    return true;
-  })()`);
-  await sleep(700);
-  const slots = await page.eval(`document.querySelectorAll('[data-slot], .slot, .time-slot').length`);
-  check('تقویم و ساعت‌ها در فایل مستقل کار می‌کنند', clicked && slots > 0, `روز=${clicked} ساعت=${slots}`);
+  /* جریان رزرو (کلیک روی روز → ساعت → فرم → ثبت)
+     روزِ «امروز» ممکن است ساعت کاری‌اش گذشته باشد؛ پس اولین روزی را می‌گیریم
+     که واقعاً ساعت آزاد تولید می‌کند، نه صرفاً اولین روزِ فعال. */
+  let clicked = false;
+  let slots = 0;
+  let usedDay = '';
+  const dayCount = await page.eval(`document.querySelectorAll('[data-date]:not([disabled]), .cal-day:not(.disabled)').length`);
+  for (let i = 0; i < dayCount && slots === 0; i += 1) {
+    const picked = await page.eval(`(() => {
+      const days = [...document.querySelectorAll('[data-date]:not([disabled]), .cal-day:not(.disabled)')];
+      const day = days[${i}];
+      if (!day) return null;
+      day.scrollIntoView({ block: 'center' });
+      day.click();
+      return day.dataset.date || day.textContent.trim();
+    })()`);
+    if (!picked) break;
+    await sleep(500);
+    clicked = true;
+    usedDay = picked;
+    slots = await page.eval(`document.querySelectorAll('[data-slot], .slot, .time-slot').length`);
+  }
+  check('تقویم و ساعت‌ها در فایل مستقل کار می‌کنند', clicked && slots > 0, `روز=${usedDay} ساعت=${slots} (از ${dayCount} روز فعال)`);
 
   /* حساب بیمار: ورود نمایشی */
   const account = await page.eval(`({

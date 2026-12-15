@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { config } from './config.js';
-import { openDB, closeDB, getSetting } from './db.js';
+import { openDB, closeDB, getSetting, adminPasswordJustGenerated } from './db.js';
 import {
   Router,
   serveStatic,
@@ -324,8 +324,9 @@ async function main() {
   openDB();
 
   // هشدار امنیتی: اگر رمز پیش‌فرض پنل هنوز تغییر نکرده است
+  // (اگر همین حالا رمز تصادفی ساخته شده، پیام دقیق‌ترِ db.js کافی است)
   try {
-    if (getSetting('admin').mustChangePassword) {
+    if (getSetting('admin').mustChangePassword && !adminPasswordJustGenerated) {
       console.warn(
         '\x1b[33m⚠  رمز پیش‌فرض پنل تغییر نکرده است. از پنل → تنظیمات مطب آن را عوض کنید تا سایت امن بماند.\x1b[0m'
       );

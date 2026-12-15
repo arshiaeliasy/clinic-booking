@@ -11,6 +11,20 @@ export function asString(value, maxLength = 500) {
   return typeof value === 'string' ? value.slice(0, maxLength) : '';
 }
 
+/**
+ * عدد صحیح امن در بازهٔ [min, max] — برای limit/offset.
+ * مقادیر غیرعددی، اعشاری، خارج از بازهٔ ایمن SQLite یا بی‌نهایت به min برمی‌گردند
+ * تا هیچ‌وقت مقدار غیرقابل bind به درایور دیتابیس نرسد.
+ */
+export function clampInt(value, min, max) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return min;
+  const int = Math.trunc(n);
+  if (int < min) return min;
+  if (int > max) return max;
+  return int;
+}
+
 export function normalizeName(input) {
   return String(input ?? '')
     .replace(/[\u200b\u200e\u200f]/g, '')

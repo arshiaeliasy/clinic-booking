@@ -7,7 +7,7 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(10px);
   background: var(--nav-bg);
   border-bottom: 1px solid transparent;
   transition: border-color 0.3s, background 0.3s;
@@ -36,18 +36,17 @@
 .brand-mark {
   width: 42px;
   height: 42px;
-  border-radius: 13px;
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, rgba(111, 140, 255, 0.95), rgba(52, 209, 196, 0.85));
-  box-shadow: 0 10px 26px -12px rgba(111, 140, 255, 0.9);
+  background: var(--brand);
   flex: none;
 }
 
 .brand-mark svg {
   width: 24px;
   height: 24px;
-  color: #05101f;
+  color: var(--ink);
 }
 
 .brand-text {
@@ -59,14 +58,14 @@
 
 .brand-name {
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .brand-role {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -81,16 +80,18 @@
 
 .nav-link {
   padding: 8px 13px;
-  border-radius: 9px;
-  font-size: 13.5px;
-  font-weight: 600;
+  border-radius: var(--radius-xs);
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-dim);
-  transition: color 0.2s, background 0.2s;
+  transition:
+    color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
 }
 
 .nav-link:hover {
   color: var(--text);
-  background: rgba(150, 180, 220, 0.08);
+  background: var(--tint-2);
 }
 
 .nav-actions {
@@ -117,14 +118,14 @@
 .mobile-menu a {
   display: block;
   padding: 11px 6px;
-  border-radius: 9px;
+  border-radius: var(--radius-xs);
   color: var(--text-dim);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
 }
 
 .mobile-menu a:hover {
-  background: rgba(150, 180, 220, 0.08);
+  background: var(--tint-2);
   color: var(--text);
 }
 
@@ -133,19 +134,6 @@
   position: relative;
   padding-block: clamp(40px, 6vw, 78px) clamp(30px, 5vw, 64px);
   overflow: hidden;
-}
-
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: -20% -10% auto -10%;
-  height: 620px;
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 54px 54px;
-  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
-  pointer-events: none;
 }
 
 .hero-grid {
@@ -160,13 +148,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 14px;
-  border-radius: 99px;
-  font-size: 12.5px;
-  font-weight: 700;
-  color: #c2d8fb;
-  background: linear-gradient(120deg, rgba(111, 140, 255, 0.16), rgba(52, 209, 196, 0.1));
-  border: 1px solid rgba(111, 140, 255, 0.28);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--brand);
 }
 
 .hero-badge .pulse {
@@ -174,42 +158,32 @@
   height: 7px;
   border-radius: 50%;
   background: var(--success);
-  box-shadow: 0 0 0 0 rgba(79, 208, 164, 0.6);
-  animation: pulse 3.4s infinite;
-}
-
-@keyframes pulse {
-  70% {
-    box-shadow: 0 0 0 9px rgba(79, 208, 164, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(79, 208, 164, 0);
-  }
+  box-shadow: 0 0 0 3px var(--success-soft);
 }
 
 .hero h1 {
-  font-size: clamp(30px, 4.6vw, 50px);
-  margin-block: 18px 6px;
-  letter-spacing: -0.03em;
+  font-size: clamp(32px, 4.4vw, 48px);
+  margin-block: 20px 8px;
+  letter-spacing: 0;
+  line-height: 1.3;
 }
 
-.hero h1 .grad {
-  background: linear-gradient(120deg, #aebeff, #34d1c4 58%, #bcaaf8);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* خط تخصص زیر نام پزشک: همان تیتر، آرام‌تر — بدون گرادیان متن */
+.hero-line-2 {
+  color: var(--text-dim);
+  font-weight: 500;
 }
 
 .hero-specialty {
-  font-size: clamp(15px, 2vw, 18px);
-  color: var(--text-dim);
-  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .hero-lead {
   margin-block: 16px 24px;
   color: var(--text-dim);
-  font-size: 15px;
+  font-size: 16px;
   max-width: 52ch;
 }
 
@@ -232,29 +206,35 @@
   align-items: center;
   gap: 8px;
   margin-top: 18px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
-/* کارت کنار هیرو */
+/* کارت کنار هیرو — «برگهٔ نوبت»: تنها عنصر روشن صفحه، مثل کاغذی که منشی دست بیمار می‌دهد */
 .hero-card {
+  --paper-line: color-mix(in srgb, var(--ink) 12%, transparent);
+  --paper-dim: color-mix(in srgb, var(--ink) 62%, transparent);
   position: relative;
-  padding: 22px;
-  border-radius: 24px;
-  background:
-    radial-gradient(120% 120% at 100% 0%, rgba(111, 140, 255, 0.18), transparent 55%),
-    linear-gradient(180deg, rgba(26, 39, 66, 0.85), rgba(7, 12, 24, 0.92));
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow);
+  padding: 24px;
+  border-radius: var(--radius-panel);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-lift);
   overflow: hidden;
 }
 
 .hero-card::after {
   content: '';
   position: absolute;
-  inset: auto -30% -60% -30%;
-  height: 220px;
-  background: radial-gradient(closest-side, rgba(52, 209, 196, 0.22), transparent);
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 88px;
+  height: 88px;
+  border-inline-start: 1px dashed var(--paper-line);
+  border-block-end: 1px dashed var(--paper-line);
+  border-end-start-radius: var(--radius-panel);
+  background: transparent;
   pointer-events: none;
 }
 
@@ -267,23 +247,23 @@
 
 .hero-card-title {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .hero-card-live {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
-  color: var(--success);
-  font-weight: 700;
+  font-size: 13px;
+  color: var(--paper-dim);
+  font-weight: 500;
 }
 
 .hero-card-live .dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: currentColor;
+  background: var(--accent-on-paper);
 }
 
 .next-days {
@@ -297,16 +277,17 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 14px;
-  border-radius: 14px;
-  background: rgba(13, 23, 40, 0.55);
-  border: 1px solid var(--line);
-  transition: border-color 0.2s, background 0.2s, transform 0.2s var(--ease);
+  border-radius: var(--radius-xs);
+  background: transparent;
+  border: 1px solid var(--paper-line);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    background-color var(--dur-fast) var(--ease);
 }
 
 .next-day:hover {
-  border-color: rgba(111, 140, 255, 0.4);
-  background: rgba(111, 140, 255, 0.08);
-  transform: translateX(-2px);
+  border-color: color-mix(in srgb, var(--ink) 28%, transparent);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
 
 .next-day-main {
@@ -316,13 +297,13 @@
 }
 
 .next-day-date {
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .next-day-sub {
-  font-size: 11.5px;
-  color: var(--muted);
+  font-size: 13px;
+  color: var(--paper-dim);
 }
 
 .next-day-count {
@@ -334,17 +315,17 @@
 
 .next-day-count b {
   font-size: 16px;
-  color: var(--brand-2);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .next-day-count span {
-  font-size: 10.5px;
-  color: var(--muted);
+  font-size: 13px;
+  color: var(--paper-dim);
 }
 
 .next-day.full b {
-  color: var(--muted);
+  color: var(--paper-dim);
 }
 
 .hero-card-foot {
@@ -353,65 +334,55 @@
   gap: 8px;
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px dashed var(--line);
-  font-size: 11.5px;
-  color: var(--muted);
+  border-block-start: 1px dashed var(--paper-line);
+  font-size: 13px;
+  color: var(--paper-dim);
 }
 
+/* خط ضربان: تنها نشانهٔ تصویری برگه، ایستا و کم‌رنگ */
 .ecg {
   width: 100%;
   height: 34px;
   margin-top: 14px;
-  opacity: 0.5;
+  opacity: 0.35;
 }
 
 .ecg path {
-  stroke: rgba(52, 209, 196, 0.55);
+  stroke: var(--ink);
   stroke-width: 1.6;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 220;
-  animation: ecg 6.5s linear infinite;
-}
-
-@keyframes ecg {
-  from {
-    stroke-dashoffset: 220;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
 }
 
 /* ─── نوار آمار ──────────────────────────────────────────────────────── */
 .facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: -6px;
+  gap: 16px;
+  margin-top: 0;
 }
 
 .fact {
   display: flex;
   align-items: center;
-  gap: 13px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: rgba(18, 31, 51, 0.6);
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--surface);
   border: 1px solid var(--line);
 }
 
 .fact-icon {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
   flex: none;
-  background: rgba(111, 140, 255, 0.12);
-  border: 1px solid rgba(111, 140, 255, 0.22);
-  color: #aebeff;
+  background: var(--brand-soft);
+  border: 1px solid transparent;
+  color: var(--brand);
 }
 
 .fact-icon svg {
@@ -427,11 +398,12 @@
 }
 
 .fact-text b {
-  font-size: 13.5px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .fact-text span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -477,7 +449,7 @@
   position: relative;
   padding: 24px;
   border-radius: 22px;
-  background: linear-gradient(160deg, rgba(111, 140, 255, 0.12), rgba(24, 36, 62, 0.7) 45%);
+  background: var(--surface);
   border: 1px solid var(--line-strong);
   overflow: hidden;
 }
@@ -490,7 +462,7 @@
   inset-block-start: -90px;
   inset-inline-end: -70px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(52, 209, 196, 0.28), transparent);
+  background: transparent;
 }
 
 .about-panel h3 {
@@ -499,7 +471,7 @@
 }
 
 .about-panel .small {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -537,7 +509,7 @@
   position: relative;
   padding: 20px 18px;
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(24, 36, 62, 0.68), rgba(10, 17, 30, 0.72));
+  background: var(--surface);
   border: 1px solid var(--line);
   transition:
     transform 0.28s var(--ease),
@@ -550,7 +522,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(120% 100% at 50% 0%, rgba(111, 140, 255, 0.14), transparent 60%);
+  background: transparent;
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -590,7 +562,7 @@
 }
 
 .service p {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.8;
   position: relative;
@@ -609,7 +581,7 @@ a.service {
   align-items: center;
   gap: 5px;
   margin-top: 11px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--brand-2);
   position: relative;
@@ -654,17 +626,21 @@ a.service:hover .service-more {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 12px;
-  font-weight: 800;
-  background: rgba(150, 180, 220, 0.12);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--tint-2);
   color: var(--muted);
   border: 1px solid var(--line);
   flex: none;
-  transition: all 0.25s;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
 .step-label {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -672,21 +648,20 @@ a.service:hover .service-more {
 }
 
 .step.is-active .step-num {
-  background: linear-gradient(135deg, #6f8cff, #3a5fe5);
-  color: #fff;
-  border-color: transparent;
-  box-shadow: 0 6px 18px -8px rgba(111, 140, 255, 0.9);
+  background: var(--brand);
+  color: var(--ink);
+  border-color: var(--brand);
 }
 
 .step.is-active .step-label {
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .step.is-done .step-num {
   background: var(--success-soft);
   color: var(--success);
-  border-color: rgba(79, 208, 164, 0.3);
+  border-color: transparent;
 }
 
 .step-line {
@@ -706,25 +681,28 @@ a.service:hover .service-more {
   display: flex;
   align-items: flex-start;
   gap: 11px;
-  padding: 13px 14px;
-  border-radius: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
-  background: rgba(13, 23, 40, 0.5);
+  background: var(--surface);
   cursor: pointer;
-  transition: all 0.2s var(--ease);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
   text-align: right;
   width: 100%;
 }
 
 .visit-type:hover {
-  border-color: rgba(111, 140, 255, 0.35);
-  background: rgba(111, 140, 255, 0.06);
+  border-color: var(--line-strong);
+  background: var(--tint-1);
 }
 
 .visit-type.is-selected {
-  border-color: rgba(111, 140, 255, 0.6);
-  background: rgba(111, 140, 255, 0.1);
-  box-shadow: inset 0 0 0 1px rgba(111, 140, 255, 0.25);
+  border-color: var(--brand);
+  background: var(--brand-soft);
 }
 
 .visit-type-radio {
@@ -736,7 +714,11 @@ a.service:hover .service-more {
   margin-top: 4px;
   display: grid;
   place-items: center;
-  transition: all 0.2s;
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
 .visit-type.is-selected .visit-type-radio {
@@ -763,7 +745,7 @@ a.service:hover .service-more {
 }
 
 .visit-type-body span {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.6;
 }
@@ -786,7 +768,7 @@ a.service:hover .service-more {
 }
 
 .selected-day .muted {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 /* خلاصهٔ نوبت */
@@ -821,7 +803,7 @@ a.service:hover .service-more {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--text-dim);
   margin-block: 4px 12px;
 }
@@ -847,7 +829,7 @@ a.service:hover .service-more {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: radial-gradient(closest-side, rgba(79, 208, 164, 0.22), transparent);
+  background: var(--success-soft);
   border: 1px solid rgba(79, 208, 164, 0.4);
   color: var(--success);
   animation: pop 0.5s var(--ease);
@@ -879,8 +861,8 @@ a.service:hover .service-more {
 
 .tracking-code {
   font-size: 22px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
+  font-weight: 600;
+  letter-spacing: 0;
   color: #b6e9f4;
   font-variant-numeric: tabular-nums;
   direction: ltr;
@@ -916,7 +898,7 @@ a.service:hover .service-more {
 .footer {
   margin-top: 40px;
   border-top: 1px solid var(--line);
-  background: linear-gradient(180deg, transparent, rgba(8, 14, 26, 0.8));
+  background: var(--bg-2);
   padding-block: 44px 28px;
 }
 
@@ -927,7 +909,7 @@ a.service:hover .service-more {
   margin-bottom: 30px;
 }
 
-.footer h4 {
+.footer .footer-head {
   font-size: 13px;
   color: var(--text);
   margin-bottom: 12px;
@@ -935,7 +917,7 @@ a.service:hover .service-more {
 
 .footer p,
 .footer li {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 2;
 }
@@ -956,7 +938,7 @@ a.service:hover .service-more {
   gap: 12px;
   padding-top: 20px;
   border-top: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
   flex-wrap: wrap;
 }
@@ -1017,133 +999,9 @@ a.service:hover .service-more {
     display: block;
   }
 }
-/* ═══════════════════════════════════════════════════════════════════════
-   اصلاحات تم روشن — صفحهٔ بیماران
-   ═══════════════════════════════════════════════════════════════════════ */
-[data-theme='light'] .brand-mark {
-  box-shadow: 0 10px 26px -14px rgba(58, 95, 229, 0.55);
-}
-[data-theme='light'] .brand-mark svg {
-  color: #ffffff;
-}
-
-[data-theme='light'] .hero-badge {
-  color: #3a5fe5;
-  background: linear-gradient(120deg, rgba(58, 95, 229, 0.12), rgba(14, 124, 134, 0.1));
-  border-color: rgba(58, 95, 229, 0.24);
-}
-
-[data-theme='light'] .hero h1 .grad {
-  background: linear-gradient(120deg, #3a5fe5, #0e7c86 55%, #6d4de0);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
-[data-theme='light'] .hero-card {
-  background:
-    radial-gradient(120% 120% at 100% 0%, rgba(58, 95, 229, 0.12), transparent 55%),
-    linear-gradient(180deg, #ffffff, #f3f8ff);
-  border-color: var(--line-strong);
-}
-
-[data-theme='light'] .next-day {
-  background: var(--tint-1);
-}
-
-[data-theme='light'] .next-day:hover {
-  background: rgba(58, 95, 229, 0.07);
-}
-
-[data-theme='light'] .next-day-count b {
-  color: #0e7c86;
-}
-
-[data-theme='light'] .ecg path {
-  stroke: rgba(14, 124, 134, 0.5);
-}
-
-[data-theme='light'] .fact {
-  background: var(--tint-1);
-}
-
-[data-theme='light'] .fact-icon {
-  background: rgba(58, 95, 229, 0.1);
-  border-color: rgba(58, 95, 229, 0.2);
-  color: #3a5fe5;
-}
-
-[data-theme='light'] .about-panel {
-  background: linear-gradient(160deg, rgba(58, 95, 229, 0.1), rgba(255, 255, 255, 0.85) 45%);
-}
-
-[data-theme='light'] .about-panel::before {
-  background: radial-gradient(closest-side, rgba(14, 124, 134, 0.18), transparent);
-}
-
-[data-theme='light'] .service {
-  background: linear-gradient(180deg, #ffffff, #f7faff);
-  box-shadow: var(--shadow-soft);
-}
-
-[data-theme='light'] .service:hover {
-  border-color: rgba(58, 95, 229, 0.35);
-  box-shadow: 0 20px 44px -30px rgba(58, 95, 229, 0.45);
-}
-
-[data-theme='light'] .service-icon {
-  background: rgba(58, 95, 229, 0.09);
-  border-color: rgba(58, 95, 229, 0.18);
-  color: #3a5fe5;
-}
-
-[data-theme='light'] .visit-type,
-[data-theme='light'] .summary,
-[data-theme='light'] .track-result {
-  background: var(--tint-1);
-}
-
-[data-theme='light'] .visit-type:hover {
-  background: rgba(58, 95, 229, 0.06);
-}
-
-[data-theme='light'] .step-num {
-  background: var(--tint-3);
-}
-
-[data-theme='light'] .tracking-box {
-  background: rgba(14, 124, 134, 0.08);
-  border-color: rgba(14, 124, 134, 0.32);
-}
-
-[data-theme='light'] .tracking-code {
-  color: #0e7c86;
-}
-
-[data-theme='light'] .track-result.has-data {
-  background: #ffffff;
-}
-
-[data-theme='light'] .success-icon {
-  background: radial-gradient(closest-side, rgba(15, 157, 118, 0.16), transparent);
-}
-
-[data-theme='light'] .footer {
-  background: linear-gradient(180deg, transparent, rgba(226, 236, 249, 0.9));
-}
-
-[data-theme='light'] .footer-bottom {
-  color: var(--muted);
-}
-
-[data-theme='light'] .card[style*="background: rgba(13, 23, 40"],
-[data-theme='light'] [style*="background: rgba(13, 23, 40"] {
-  background: var(--tint-1) !important;
-}
-
-[data-theme='light'] .nav-link:hover,
-[data-theme='light'] .mobile-menu a:hover {
-  background: rgba(16, 40, 80, 0.06);
-}
+/* بلوک «اصلاحات تم روشن» حذف شد. هر جزئی که رنگ ثابت داشت به توکن رسید،
+   پس تم روشن بدون هیچ قاعدهٔ جداگانه‌ای درست است. رنگ‌های درون‌خطیِ جاوااسکریپت
+   هم با var(--…) جایگزین شدند تا استثنای «!important» لازم نباشد. */
 
 /* ═══════════════════════════════════════════════════════════════════════
    بخش نقشه، حساب بیمار و اجزای تازه
@@ -1167,7 +1025,7 @@ a.service:hover .service-more {
   background: var(--success-soft);
   border: 1px solid rgba(79, 208, 164, 0.3);
   color: var(--text-dim);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.8;
 }
 
@@ -1184,14 +1042,14 @@ a.service:hover .service-more {
   border-radius: 12px;
   background: var(--warn-soft);
   border: 1px dashed rgba(230, 196, 115, 0.5);
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-dim);
 }
 
 .otp-notice b {
   color: var(--warn);
   font-size: 15px;
-  letter-spacing: 0.22em;
+  letter-spacing: 0;
   direction: ltr;
   display: inline-block;
 }
@@ -1240,14 +1098,14 @@ a.service:hover .service-more {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
 .appt-code {
   direction: ltr;
   display: inline-block;
-  letter-spacing: 0.12em;
+  letter-spacing: 0;
   color: var(--brand-2);
   font-weight: 700;
 }
@@ -1332,7 +1190,7 @@ a.service:hover .service-more {
   border-radius: 12px;
   background: var(--toast-bg);
   border: 1px solid var(--line-strong);
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-dim);
   box-shadow: var(--shadow-sm);
   z-index: 2;
@@ -1378,7 +1236,7 @@ a.service:hover .service-more {
   padding: 12px 4px 2px;
   border-top: 1px dashed var(--line);
   margin-top: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--text-dim);
 }
 
@@ -1397,10 +1255,10 @@ a.service:hover .service-more {
 }
 
 .map-coords {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
 }
 
 .map-info {
@@ -1464,7 +1322,6 @@ a.service:hover .service-more {
 
 .star-glyph.is-on {
   color: var(--gold);
-  text-shadow: 0 0 10px rgba(245, 196, 81, 0.35);
 }
 
 .stars-lg .star-glyph {
@@ -1495,15 +1352,14 @@ a.service:hover .service-more {
 .rating-score b {
   font-size: 46px;
   line-height: 1.05;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-weight: 600;
+  /* عددِ کلیدی صفحه: تک‌اکسنت، بدون گرادیان متن */
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
 }
 
 .rating-count {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -1518,19 +1374,19 @@ a.service:hover .service-more {
   grid-template-columns: 40px 1fr 28px;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-dim);
 }
 
 .rating-bar-label {
   direction: ltr;
   text-align: center;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
 }
 
 .rating-bar-track {
   height: 7px;
-  border-radius: 99px;
+  border-radius: var(--radius-xs);
   background: var(--surface-2);
   overflow: hidden;
 }
@@ -1538,9 +1394,8 @@ a.service:hover .service-more {
 .rating-bar-fill {
   display: block;
   height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, var(--brand-2), var(--brand));
-  transition: width 0.5s var(--ease);
+  border-radius: var(--radius-xs);
+  background: var(--brand);
 }
 
 .rating-bar-value {
@@ -1559,11 +1414,10 @@ a.service:hover .service-more {
 }
 
 .review-item {
-  padding: 16px 18px;
-  border-radius: 16px;
+  padding: 16px;
+  border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--surface);
-  backdrop-filter: blur(10px);
 }
 
 .review-head {
@@ -1580,10 +1434,10 @@ a.service:hover .service-more {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 17px;
-  color: #06121f;
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  color: var(--ink);
+  background: var(--brand);
 }
 
 .review-meta {
@@ -1606,8 +1460,8 @@ a.service:hover .service-more {
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: 99px;
-  font-size: 10.5px;
+  border-radius: var(--radius-xs);
+  font-size: 13px;
   font-weight: 600;
   color: var(--success);
   background: rgba(52, 199, 137, 0.12);
@@ -1627,7 +1481,7 @@ a.service:hover .service-more {
 }
 
 .review-date {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -1656,7 +1510,7 @@ a.service:hover .service-more {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--brand-2);
   margin-bottom: 5px;
 }
@@ -1822,22 +1676,17 @@ a.service:hover .service-more {
   overflow: hidden;
 }
 
-.howto-emoji {
-  font-size: 38px;
-  line-height: 1;
-  display: block;
-  margin-bottom: 10px;
-}
+/* ایموجی جای خود را به آیکون خطی داد؛ این کلاس دیگر استفاده نمی‌شود. */
 
 .howto-step {
   display: inline-block;
-  padding: 3px 10px;
-  border-radius: 99px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--brand-2);
-  background: rgba(52, 209, 196, 0.12);
-  border: 1px solid rgba(52, 209, 196, 0.25);
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border: 1px solid transparent;
   margin-bottom: 10px;
 }
 
@@ -1898,9 +1747,9 @@ a.service:hover .service-more {
   inset-inline: 0;
   inset-block-end: 0;
   padding: 8px 10px;
-  font-size: 11.5px;
-  color: #eaf1fc;
-  background: linear-gradient(180deg, transparent, rgba(5, 11, 22, 0.82));
+  font-size: 13px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
 }
 
 /* ─── ابزارهای مرحلهٔ ۲ (زودترین نوبت / لیست انتظار) ─────────────────── */
@@ -1936,7 +1785,7 @@ a.service:hover .service-more {
   margin: 0 auto 18px;
   padding: 12px 14px;
   border-radius: 13px;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.95;
   text-align: right;
   color: var(--text-dim);
@@ -1975,7 +1824,7 @@ a.service:hover .service-more {
 }
 
 .family-row .fam-meta {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 2px;
 }
@@ -2002,7 +1851,7 @@ a.service:hover .service-more {
   border-radius: 12px;
   border: 1px solid var(--line);
   background: var(--surface);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .attachment-row .att-title {
@@ -2043,7 +1892,7 @@ a.service:hover .service-more {
   height: 8px;
   border-radius: 50%;
   background: var(--success);
-  box-shadow: 0 0 0 0 rgba(79, 208, 164, 0.6);
+  box-shadow: 0 0 0 3px var(--success-soft);
   animation: none;
 }
 
@@ -2075,13 +1924,20 @@ a.service:hover .service-more {
 .trust-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  font-size: 12px;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-xs);
+  font-size: 13px;
   color: var(--text-dim);
   background: var(--tint-1);
   border: 1px solid var(--line);
+}
+
+.trust-chip .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--brand);
+  flex: none;
 }
 
 .hero-stats {
@@ -2092,12 +1948,14 @@ a.service:hover .service-more {
 }
 
 .hero-stat {
-  padding: 13px 12px;
-  border-radius: 15px;
+  padding: 12px;
+  border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--card-bg);
   text-align: center;
-  transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+  transition:
+    border-color var(--dur-fast) var(--ease),
+    transform var(--dur-fast) var(--ease);
 }
 
 .hero-stat:hover {
@@ -2108,7 +1966,7 @@ a.service:hover .service-more {
 .hero-stat .stat-num {
   display: block;
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.2;
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -2116,9 +1974,9 @@ a.service:hover .service-more {
 
 .hero-stat > span {
   display: block;
-  margin-top: 5px;
-  font-size: 11.5px;
-  line-height: 1.7;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.6;
   color: var(--muted);
 }
 
@@ -2130,9 +1988,7 @@ a.service:hover .service-more {
 
 /* ─── بخش «چرا مطب ما؟» ──────────────────────────────────────────────── */
 .why-section {
-  background:
-    radial-gradient(700px 320px at 12% 0%, rgba(111, 140, 255, 0.07), transparent 62%),
-    radial-gradient(600px 300px at 88% 100%, rgba(52, 209, 196, 0.06), transparent 64%);
+  background: transparent;
 }
 
 .why-grid {
@@ -2143,8 +1999,8 @@ a.service:hover .service-more {
 
 .why-card {
   position: relative;
-  padding: 22px 20px;
-  border-radius: 20px;
+  padding: 24px 20px;
+  border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--card-bg);
   overflow: hidden;
@@ -2156,15 +2012,25 @@ a.service:hover .service-more {
   inset-block-start: 0;
   inset-inline: 0;
   height: 3px;
-  background: linear-gradient(90deg, var(--brand), var(--brand-2), transparent);
+  background: var(--brand);
   opacity: 0.75;
 }
 
-.why-emoji {
-  font-size: 34px;
-  line-height: 1;
-  display: block;
-  margin-bottom: 12px;
+/* آیکونِ کارت: یک قاب کوچک، همان زبانِ آیکون در کل سایت */
+.card-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--brand-soft);
+  color: var(--brand);
+  margin-bottom: 14px;
+}
+
+.card-icon .icon {
+  width: 20px;
+  height: 20px;
 }
 
 .why-card h3 {
@@ -2173,8 +2039,8 @@ a.service:hover .service-more {
 }
 
 .why-card p {
-  font-size: 13.5px;
-  line-height: 2.05;
+  font-size: 14px;
+  line-height: 1.8;
   color: var(--text-dim);
 }
 
@@ -2187,6 +2053,155 @@ a.service:hover .service-more {
 @media (max-width: 640px) {
   .why-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ─── بخش‌های فشرده + نوار بیمه ──────────────────────────────────────── */
+.section-tight {
+  padding-block: clamp(34px, 4.4vw, 54px);
+}
+
+.insurance-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ins-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  background: var(--tint-1);
+  border: 1px solid var(--line);
+  transition: border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.ins-chip .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--brand-2);
+  flex: none;
+}
+
+.ins-chip:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+}
+
+/* ─── کارت علائم هشدار ───────────────────────────────────────────────── */
+.urgent-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 3vw, 30px);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 125, 149, 0.34);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.urgent-card::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -70px;
+  inset-inline-start: -50px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: none;
+}
+
+.urgent-head {
+  position: relative;
+  max-width: 620px;
+}
+
+.urgent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid rgba(255, 125, 149, 0.32);
+  border-radius: var(--radius-xs);
+  padding: 5px 12px;
+}
+
+.urgent-badge .icon {
+  color: var(--danger);
+}
+
+.urgent-title {
+  margin-block: 12px 8px;
+  font-size: clamp(20px, 2.4vw, 26px);
+  font-weight: 600;
+  font-family: var(--font-display);
+}
+
+.urgent-sub {
+  font-size: 14px;
+  line-height: 2;
+  color: var(--text-dim);
+}
+
+.urgent-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 22px;
+  margin-top: 20px;
+  list-style: none;
+}
+
+.urgent-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.95;
+  color: var(--text-dim);
+}
+
+.urgent-list li::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 10px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.urgent-actions {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .urgent-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .insurance-strip {
+    gap: 8px;
+  }
+
+  .ins-chip {
+    padding: 9px 13px;
+    font-size: 13px;
   }
 }
 
@@ -2212,12 +2227,14 @@ a.service:hover .service-more {
     border-radius: 16px;
     border: 1px solid var(--line-strong);
     background: var(--nav-bg-strong);
-    backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(10px);
     box-shadow: var(--shadow);
   }
 
   .mobile-cta .btn {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 10px;
     justify-content: center;
   }
 }
@@ -2240,7 +2257,7 @@ a.service:hover .service-more {
   display: grid;
   place-items: center;
   color: #fff;
-  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: var(--shadow);
   transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
 }
 
@@ -2255,16 +2272,61 @@ a.service:hover .service-more {
 }
 
 .fab-wa {
-  background: linear-gradient(135deg, #25d366, #12a150);
+  /* رنگ برند واتس‌اپ — تنها سبزِ مستقل صفحه */
+  background: #25d366;
 }
 
 .fab-call {
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  background: var(--brand);
 }
 
 @media (max-width: 720px) {
   .fab-contact {
     inset-inline-end: 14px;
     inset-block-end: 92px;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   بخش سه‌بعدی هیرو + عمق کارت‌ها
+   بوم WebGL در js/hero-3d.js ساخته می‌شود؛ اینجا فقط جای آن تعیین می‌گردد.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.hero-3d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* محتوای هیرو همیشه روی بوم سه‌بعدی می‌نشیند */
+.hero > .container {
+  position: relative;
+  z-index: 10;
+}
+
+/* ─── تیلت سه‌بعدی کارت‌ها (کلاس با js/core/tilt.js افزوده می‌شود) ───────
+   توجه: چرخش با style درون‌خطی اعمال می‌شود تا بر قاعدهٔ :hover کارت‌ها
+   (مثل .service:hover) غلبه کند. اینجا فقط آماده‌سازی لایه‌بندی است. */
+.fx-tilt {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+/* محتوای کارت روی لایهٔ چرخان بماند */
+.fx-tilt > * {
+  position: relative;
+}
+
+/* روی دستگاه‌های لمسی و کاربران کم‌حرکت، تیلت بی‌اثر است */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .fx-tilt {
+    transform: none !important;
   }
 }

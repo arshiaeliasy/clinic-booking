@@ -756,10 +756,10 @@ async function renderArticlesIndex(req, data) {
 
   const cards = articles
     .map(
-      (a) => `<article class="svc-card fx-lift fx-shine">
+      (a) => `<article class="svc-card fx-lift">
         <h2 class="svc-card-title"><a href="${escapeAttr(a.path)}">${escapeAttr(a.h1)}</a></h2>
         <p>${escapeAttr(a.excerpt)}</p>
-        <div class="doc-meta">⏱️ ${escapeAttr(String(a.readingMinutes))} دقیقه مطالعه</div>
+        <div class="doc-meta">${icon('i-clock', 'icon icon-sm')} ${escapeAttr(String(a.readingMinutes))} دقیقه مطالعه</div>
         <a class="svc-card-more" href="${escapeAttr(a.path)}">خواندن مقاله ${icon('i-arrow-left', 'icon icon-sm')}</a>
       </article>`
     )
@@ -768,7 +768,7 @@ async function renderArticlesIndex(req, data) {
   const body = `<section class="doc-hero">
       <div class="container">
         ${crumbsHtml(crumbs)}
-        <span class="eyebrow">${icon('i-file')} 📚 مقالات آموزشی</span>
+        <span class="eyebrow">${icon('i-file')} مقالات آموزشی</span>
         <h1>مقالات آموزشی برای بیماران</h1>
         <p class="doc-lead">${escapeAttr(description)}</p>
       </div>
@@ -844,10 +844,10 @@ async function renderArticlePage(req, data, article) {
   const body = `<section class="doc-hero">
       <div class="container">
         ${crumbsHtml(crumbs)}
-        <span class="eyebrow">${icon('i-file')} 📚 مقاله آموزشی</span>
+        <span class="eyebrow">${icon('i-file')} مقاله آموزشی</span>
         <h1>${escapeAttr(article.h1)}</h1>
         <p class="doc-lead">${escapeAttr(article.excerpt)}</p>
-        <div class="doc-meta">⏱️ زمان مطالعه: حدود ${escapeAttr(String(article.readingMinutes))} دقیقه</div>
+        <div class="doc-meta">${icon('i-clock', 'icon icon-sm')} زمان مطالعه: حدود ${escapeAttr(String(article.readingMinutes))} دقیقه</div>
         <div class="doc-cta-row">
           <a class="btn btn-primary" href="/#booking">${icon('i-calendar')} رزرو نوبت آنلاین</a>
           <a class="btn" href="/khadamat">${icon('i-stethoscope')} خدمات تخصصی</a>

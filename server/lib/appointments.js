@@ -4,6 +4,7 @@ import { getDB, getSetting, isoNow } from '../db.js';
 import { STATUS_LABELS, ACTIVE_STATUSES } from '../config.js';
 import { WEEKDAYS, formatMinutes, parseISODate, toJalali } from './jalali.js';
 import { dayLabel, weekdayOfISO } from './slots.js';
+import { clampInt } from './validate.js';
 
 const BASE_SELECT = `
   SELECT a.*,
@@ -106,7 +107,7 @@ export function listAppointments({ from, to, status, q, visitType, limit = 200, 
 
   const rows = db
     .prepare(`${BASE_SELECT} ${whereSql} ORDER BY a.appointment_date DESC, a.start_minute DESC LIMIT ? OFFSET ?`)
-    .all(...params, Math.min(Number(limit) || 200, 500), Math.max(0, Number(offset) || 0));
+    .all(...params, clampInt(limit, 1, 500), clampInt(offset, 0, 1e9));
 
   return { total, items: rows.map(serializeAppointment) };
 }
@@ -161,13 +162,6 @@ export function appointmentsForPatient(patientRow) {
     .all(Number(patientRow.id), String(patientRow.mobile || ''))
     .map(serializeAppointment);
   return rows;
-}
-
-export function appointmentsForDate(dateISO) {
-  return getDB()
-    .prepare(`${BASE_SELECT} WHERE a.appointment_date = ? ORDER BY a.start_minute`)
-    .all(dateISO)
-    .map(serializeAppointment);
 }
 
 export function dashboardStats(now) {

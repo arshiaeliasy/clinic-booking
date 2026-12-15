@@ -31,7 +31,13 @@ import {
   serializeAppointment,
 } from '../lib/appointments.js';
 import { createAppointment } from '../lib/booking.js';
-import { validateBookingInput, cleanText, cleanMultiline, asString, normalizeDigits } from '../lib/validate.js';
+import {
+  validateBookingInput,
+  cleanText,
+  cleanMultiline,
+  asString,
+  normalizeDigits,
+} from '../lib/validate.js';
 import { sendSms, smsSettings } from '../lib/sms.js';
 import { notifyNewAppointment } from '../lib/notify.js';
 import { scheduleAfterVisit, cancelQueuedMessages } from '../lib/reminders.js';
@@ -132,6 +138,9 @@ function normalizeClinic(input, prev) {
   }
   if (Array.isArray(input?.credentials)) {
     c.credentials = input.credentials.map((x) => str(x, 100)).filter(Boolean).slice(0, 8);
+  }
+  if (Array.isArray(input?.insurance)) {
+    c.insurance = input.insurance.map((x) => str(x, 60)).filter(Boolean).slice(0, 8);
   }
   return c;
 }
@@ -476,7 +485,7 @@ export function registerAdminRoutes(router) {
   });
 
   router.post('/api/admin/appointments', async (req, res, ctx) => {
-    requireAdmin(ctx);
+    const actor = requireAdmin(ctx, 'manageAppointments');
     const body = await ctx.body();
     const settings = publicSettings();
     const result = validateBookingInput(body, {
@@ -507,6 +516,16 @@ export function registerAdminRoutes(router) {
     });
 
     notifyNewAppointment(appointment).catch((err) => console.error('[پیامک]', err?.message || err));
+
+    logAudit({
+      actor: actor.name,
+      role: actor.role,
+      action: 'appointment.create',
+      entity: 'appointment',
+      entityId: appointment.id,
+      detail: `${appointment.patient?.fullName || '—'} — ${appointment.jalaliLabel || appointment.date} ${appointment.time || ''}`,
+      ip: ctx.ip,
+    });
 
     return { appointment };
   });
@@ -579,11 +598,21 @@ export function registerAdminRoutes(router) {
   });
 
   router.delete('/api/admin/appointments/:id', (req, res, ctx) => {
-    requireAdmin(ctx);
+    const actor = requireAdmin(ctx, 'deleteRecords');
     const id = Number(ctx.params.id);
     if (!Number.isInteger(id)) throw new HttpError(400, 'شناسهٔ نوبت معتبر نیست.');
+    const before = getAppointmentById(id);
     const okDeleted = deleteAppointment(id);
     if (!okDeleted) throw new HttpError(404, 'نوبت پیدا نشد.');
+    logAudit({
+      actor: actor.name,
+      role: actor.role,
+      action: 'appointment.delete',
+      entity: 'appointment',
+      entityId: id,
+      detail: before ? `${before.patient?.fullName || '—'} — ${before.jalaliLabel || before.date} ${before.time || ''}` : '',
+      ip: ctx.ip,
+    });
     return { deleted: true };
   });
 
@@ -611,7 +640,7 @@ export function registerAdminRoutes(router) {
   });
 
   router.post('/api/admin/closures', async (req, res, ctx) => {
-    requireAdmin(ctx);
+    const actor = requireAdmin(ctx, 'manageClosures');
     const body = await ctx.body();
     const date = String(body.date || '');
     if (!parseISODate(date)) throw new HttpError(422, 'تاریخ معتبر نیست.');
@@ -663,6 +692,15 @@ export function registerAdminRoutes(router) {
       isoNow()
     );
 
+    logAudit({
+      actor: actor.name,
+      role: actor.role,
+      action: 'closure.create',
+      entity: 'closure',
+      detail: `${dayLabel(date)} — ${reason}${wholeDay ? ' (تمام‌روز)' : ` (${formatMinutes(startMinute)} تا ${formatMinutes(endMinute)})`}`,
+      ip: ctx.ip,
+    });
+
     return {
       created: true,
       conflictCount,
@@ -674,9 +712,22 @@ export function registerAdminRoutes(router) {
   });
 
   router.delete('/api/admin/closures/:id', (req, res, ctx) => {
-    requireAdmin(ctx);
-    const r = getDB().prepare('DELETE FROM closures WHERE id = ?').run(Number(ctx.params.id));
+    const actor = requireAdmin(ctx, 'manageClosures');
+    const id = Number(ctx.params.id);
+    const before = Number.isInteger(id)
+      ? getDB().prepare('SELECT * FROM closures WHERE id = ?').get(id)
+      : null;
+    const r = getDB().prepare('DELETE FROM closures WHERE id = ?').run(id);
     if (!r.changes) throw new HttpError(404, 'تعطیلی پیدا نشد.');
+    logAudit({
+      actor: actor.name,
+      role: actor.role,
+      action: 'closure.delete',
+      entity: 'closure',
+      entityId: id,
+      detail: before ? `${dayLabel(before.date)} — ${before.reason || ''}` : '',
+      ip: ctx.ip,
+    });
     return { deleted: true };
   });
 
@@ -810,6 +861,15 @@ export function registerAdminRoutes(router) {
       secure: isSecureRequest(req),
     });
 
+    logAudit({
+      actor: session.name,
+      role: session.role,
+      action: 'password.change',
+      entity: 'admin',
+      detail: 'رمز پنل تغییر کرد و همهٔ نشست‌ها باطل شد',
+      ip: ctx.ip,
+    });
+
     return { changed: true, message: 'رمز عبور با موفقیت تغییر کرد.' };
   });
 
@@ -826,7 +886,7 @@ export function registerAdminRoutes(router) {
   });
 
   router.patch('/api/admin/reviews/:id', async (req, res, ctx) => {
-    requireAdmin(ctx);
+    const actor = requireAdmin(ctx, 'manageReviews');
     const id = Number(ctx.params.id);
     if (!Number.isInteger(id)) throw new HttpError(400, 'شناسهٔ نظر معتبر نیست.');
 
@@ -838,14 +898,44 @@ export function registerAdminRoutes(router) {
     const updated = updateReview(id, { status: body.status, reply: body.reply });
     if (!updated) throw new HttpError(404, 'نظر پیدا نشد.');
 
+    if (body.status !== undefined) {
+      logAudit({
+        actor: actor.name,
+        role: actor.role,
+        action: 'review.status',
+        entity: 'review',
+        entityId: id,
+        detail: `وضعیت نظر: ${updated.status}`,
+        ip: ctx.ip,
+      });
+    }
+    if (body.reply !== undefined) {
+      logAudit({
+        actor: actor.name,
+        role: actor.role,
+        action: 'review.reply',
+        entity: 'review',
+        entityId: id,
+        ip: ctx.ip,
+      });
+    }
+
     return { review: serializeReview(updated, { viewer: 'admin', settings: reviewsSettings() }) };
   });
 
   router.delete('/api/admin/reviews/:id', (req, res, ctx) => {
-    requireAdmin(ctx);
+    const actor = requireAdmin(ctx, 'deleteRecords');
     const id = Number(ctx.params.id);
     if (!Number.isInteger(id)) throw new HttpError(400, 'شناسهٔ نظر معتبر نیست.');
     if (!deleteReview(id)) throw new HttpError(404, 'نظر پیدا نشد.');
+    logAudit({
+      actor: actor.name,
+      role: actor.role,
+      action: 'review.delete',
+      entity: 'review',
+      entityId: id,
+      ip: ctx.ip,
+    });
     return { deleted: true };
   });
 
@@ -854,20 +944,31 @@ export function registerAdminRoutes(router) {
     requireAdmin(ctx);
     const q = ctx.query.q ? String(ctx.query.q).slice(0, 60) : '';
     const like = `%${q}%`;
-    const rows = getDB()
+    const whereSql = `WHERE p.first_name LIKE ? OR p.last_name LIKE ? OR p.mobile LIKE ?
+             OR (p.first_name || ' ' || p.last_name) LIKE ? OR p.national_code LIKE ?`;
+    const params = [like, like, like, like, like];
+    const limit = clampInt(ctx.query.limit, 1, 200, 50);
+    const offset = clampInt(ctx.query.offset, 0, 1e9, 0);
+    const db = getDB();
+
+    const total = db.prepare(`SELECT COUNT(*) AS c FROM patients p ${whereSql}`).get(...params).c;
+    const rows = db
       .prepare(
         `SELECT p.*,
                 (SELECT COUNT(*) FROM appointments a WHERE a.patient_id = p.id) AS visits,
                 (SELECT MAX(appointment_date) FROM appointments a WHERE a.patient_id = p.id) AS last_date
            FROM patients p
-          WHERE p.first_name LIKE ? OR p.last_name LIKE ? OR p.mobile LIKE ?
-             OR (p.first_name || ' ' || p.last_name) LIKE ? OR p.national_code LIKE ?
+          ${whereSql}
           ORDER BY last_date DESC, p.id DESC
-          LIMIT 100`
+          LIMIT ? OFFSET ?`
       )
-      .all(like, like, like, like, like);
+      .all(...params, limit, offset);
 
     return {
+      total,
+      limit,
+      offset,
+      hasMore: offset + rows.length < total,
       patients: rows.map((p) => ({
         id: p.id,
         firstName: p.first_name,

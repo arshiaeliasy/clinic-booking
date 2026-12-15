@@ -62,7 +62,7 @@ try {
     rating: document.getElementById('statRating')?.textContent?.trim() || '',
     trust: document.querySelectorAll('.hero-trust .trust-chip').length,
     why: document.querySelectorAll('.why-grid .why-card').length,
-    glow: !!document.querySelector('.hero .fx-hero-glow'),
+    slip: !!document.querySelector('.hero .hero-card'),
     mobileCtaHidden: getComputedStyle(document.getElementById('mobileCta')).display === 'none',
   })`);
   check(
@@ -71,9 +71,9 @@ try {
     JSON.stringify({ stats: heroExtras.stats, freeSlots: heroExtras.freeSlots, rating: heroExtras.rating })
   );
   check(
-    'چیپ‌های اعتماد، بخش «چرا مطب ما» و لایهٔ نور هیرو رندر شده‌اند',
-    heroExtras.trust === 3 && heroExtras.why === 6 && heroExtras.glow && heroExtras.mobileCtaHidden,
-    JSON.stringify({ trust: heroExtras.trust, why: heroExtras.why, glow: heroExtras.glow })
+    'چیپ‌های اعتماد، کارت «برگهٔ نوبت» و بخش «چرا مطب ما» رندر شده‌اند',
+    heroExtras.trust === 3 && heroExtras.why === 6 && heroExtras.slip && heroExtras.mobileCtaHidden,
+    JSON.stringify({ trust: heroExtras.trust, why: heroExtras.why, slip: heroExtras.slip })
   );
 
   await home.screenshot(path.join(SHOTS, '01-home-desktop.png'), { fullPage: true });
@@ -199,7 +199,7 @@ try {
   })`);
   check(
     'نوار اقدام سریع در موبایل نمایش داده می‌شود',
-    mobileBar.display === 'flex' && mobileBar.buttons === 2 && mobileBar.position === 'fixed',
+    mobileBar.display === 'flex' && mobileBar.buttons === 3 && mobileBar.position === 'fixed',
     JSON.stringify(mobileBar)
   );
   await home.screenshot(path.join(SHOTS, '05-home-mobile.png'), { fullPage: true });

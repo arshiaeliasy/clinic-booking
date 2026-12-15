@@ -7,7 +7,7 @@
  *  • اگر شمارهٔ موبایل با نوبتی در مطب مطابقت داشته باشد، نظر برچسب «بیمار تأییدشده» می‌گیرد.
  */
 import { getDB, getSetting, isoNow } from '../db.js';
-import { cleanText, normalizeName } from './validate.js';
+import { cleanText, normalizeName, clampInt } from './validate.js';
 import { normalizePhone } from './patients.js';
 import { toEnglishDigits } from './jalali.js';
 import { dayLabel } from './slots.js';
@@ -186,8 +186,8 @@ export function serializeReview(row, { viewer = 'public', settings = reviewsSett
 
 /** فهرست نظرات تأییدشده برای سایت */
 export function listPublicReviews({ limit = 12, offset = 0 } = {}) {
-  const take = Math.min(50, Math.max(1, Number(limit) || 12));
-  const skip = Math.max(0, Number(offset) || 0);
+  const take = clampInt(limit, 1, 50);
+  const skip = clampInt(offset, 0, 1e9);
   const settings = reviewsSettings();
   const rows = getDB()
     .prepare(
@@ -233,8 +233,8 @@ export function listAdminReviews({ status, q, limit = 60, offset = 0 } = {}) {
     args.push(like, like, like);
   }
   const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const take = Math.min(200, Math.max(1, Number(limit) || 60));
-  const skip = Math.max(0, Number(offset) || 0);
+  const take = clampInt(limit, 1, 200);
+  const skip = clampInt(offset, 0, 1e9);
 
   const rows = db
     .prepare(`SELECT * FROM reviews ${clause} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`)

@@ -68,6 +68,15 @@ async function postJson(url, body, headers = {}) {
   return text;
 }
 
+function parseJson(text) {
+  try {
+    const value = JSON.parse(text);
+    return value && typeof value === 'object' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 async function callProvider(cfg, to, text) {
   const key = String(cfg.apiKey || '').trim();
   const sender = String(cfg.sender || '').trim();
@@ -81,7 +90,11 @@ async function callProvider(cfg, to, text) {
       const body = await res.text();
       if (!res.ok) throw new Error(`کاوه‌نگار HTTP ${res.status}: ${body.slice(0, 120)}`);
       // کاوه‌نگار در پاسخ 200 ممکن است خطای منطقی برگرداند
-      if (/"status"\s*:\s*(4\d\d|5\d\d)/.test(body)) throw new Error(`کاوه‌نگار: ${body.slice(0, 120)}`);
+      const json = parseJson(body);
+      const status = json?.return?.status;
+      if (status !== undefined && Number(status) !== 200) {
+        throw new Error(`کاوه‌نگار ${status}: ${String(json.return?.message || '').slice(0, 140)}`);
+      }
       return body.slice(0, 300);
     }
 
@@ -91,8 +104,10 @@ async function callProvider(cfg, to, text) {
         { lineNumber: sender, messageText: text, mobiles: [to] },
         { 'x-api-key': key }
       );
-      if (/"status"\s*:\s*[1-9]/.test(body) && !/"status"\s*:\s*1\b/.test(body)) {
-        throw new Error(`sms.ir: ${body.slice(0, 120)}`);
+      const json = parseJson(body);
+      // در sms.ir فقط status === ۱ یعنی موفقیت؛ هر عدد دیگری (از جمله ۱۰ تا ۹۹) خطاست
+      if (json && json.status !== undefined && Number(json.status) !== 1) {
+        throw new Error(`sms.ir ${json.status}: ${String(json.message || body).slice(0, 140)}`);
       }
       return body.slice(0, 300);
     }
@@ -103,6 +118,11 @@ async function callProvider(cfg, to, text) {
         to,
         text,
       });
+      const json = parseJson(body);
+      // ملی‌پیامک ممکن است خطای منطقی را با کد HTTP 200 برگرداند
+      if (json && json.RetStatus !== undefined && Number(json.RetStatus) !== 0) {
+        throw new Error(`ملی‌پیامک ${json.RetStatus}: ${String(json.StrRetStatus || '').slice(0, 140)}`);
+      }
       return body.slice(0, 300);
     }
 

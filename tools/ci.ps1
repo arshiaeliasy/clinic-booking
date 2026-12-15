@@ -34,7 +34,9 @@ if ($LASTEXITCODE -ne 0) { exit 1 }
 
 if ($Browser) {
   Write-Host "`n── تست‌های مرورگری ──" -ForegroundColor Cyan
-  foreach ($tool in @('ui-check', 'pages-check', 'flow-check', 'deep-check', 'standalone-check', 'palette-check')) {
+  # empty-state-check عمداً اینجا نیست: به دیتابیس خالی و سرور جداگانه نیاز دارد
+  # (روی همین دیتابیس، npm run demo اجرا شده). جدا اجرا کنید: npm run check:empty
+  foreach ($tool in @('ui-check', 'pages-check', 'flow-check', 'hero3d-check', 'deep-check', 'standalone-check', 'composition-check', 'palette-check')) {
     Write-Host "  › $tool"
     node "tools/$tool.mjs"
     if ($LASTEXITCODE -ne 0) { exit 1 }

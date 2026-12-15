@@ -17,9 +17,10 @@ import {
 } from '../core/ui.js';
 import { createCalendar, isoFromJalali } from '../core/calendar.js';
 import { initTheme } from '../core/theme.js';
-import { initFx, confetti, popEmoji, countUp } from '../core/fx.js';
+import { initFx, confetti, popIn, countUp } from '../core/fx.js';
 import { initAccount, currentPatient } from './account.js';
 import { initReviews } from './reviews.js';
+import { init as initTilt } from '../core/tilt.js';
 import {
   toJalali,
   addDaysISO,
@@ -250,6 +251,36 @@ function fillClinic(payload) {
     );
   }
 
+  // بخش بیمه‌های مورد قبول
+  const insuranceSection = $('#insurance');
+  const strip = $('#insuranceStrip');
+  const plans = (clinic.insurance || []).filter(Boolean);
+  if (insuranceSection && strip) {
+    strip.innerHTML = '';
+    for (const plan of plans) {
+      strip.append(
+        el('span', {
+          class: 'ins-chip reveal',
+          html: `${icon('shield')}<span>${escapeHtml(plan)}</span>`,
+        })
+      );
+    }
+    insuranceSection.classList.toggle('hidden', plans.length === 0);
+  }
+
+  // تماس فوری روی کارت علائم هشدار و دکمهٔ تماس نوار موبایل
+  const tel = String(clinic.phone || '').replace(/[^\d+]/g, '');
+  const urgentCall = $('#urgentCall');
+  if (urgentCall && tel) {
+    urgentCall.href = `tel:${tel}`;
+    urgentCall.setAttribute('aria-label', `تماس فوری با مطب ${clinic.phone}`);
+  }
+  const mobileCall = $('#mobileCall');
+  if (mobileCall && tel) {
+    mobileCall.href = `tel:${tel}`;
+    mobileCall.setAttribute('aria-label', `تماس تلفنی با مطب ${clinic.phone}`);
+  }
+
   const grid = $('#servicesGrid');
   grid.innerHTML = '';
   const servicePageByKey = new Map((payload.servicePages || []).map((p) => [p.key, p]));
@@ -265,8 +296,8 @@ function fillClinic(payload) {
     // اگر صفحهٔ محتوایی برای این خدمت هست، کارت به آن لینک می‌شود (لینک‌سازی داخلی سئو)
     grid.append(
       page
-        ? el('a', { class: 'service reveal', href: page.path, html: inner })
-        : el('article', { class: 'service reveal', html: inner })
+        ? el('a', { class: 'service reveal fx-tilt', href: page.path, html: inner })
+        : el('article', { class: 'service reveal fx-tilt', html: inner })
     );
   }
 
@@ -757,9 +788,9 @@ function showSuccess(appointment, values) {
   document.dispatchEvent(new CustomEvent('appointments:changed'));
   window.scrollTo({ top: $('#bookingCard').offsetTop - 80, behavior: 'smooth' });
 
-  // جشن کوچک ثبت نوبت 🎉
+  // جشن کوچک ثبت نوبت 
   confetti({ count: 46 });
-  popEmoji($('.success-icon'));
+  popIn($('.success-icon'));
 }
 
 function resetBooking() {
@@ -857,12 +888,12 @@ async function gotoEarliestSlot() {
     );
     const day = res.days.find((d) => d.open && !d.isPast && d.counts.free > 0);
     if (!day) {
-      toast('در حال حاضر نوبت آزادی نیست. می‌توانید در لیست انتظار ثبت شوید. ⏳', 'warn', 6000);
+      toast('در حال حاضر نوبت آزادی نیست. می‌توانید در لیست انتظار ثبت شوید.', 'warn', 6000);
       $('#waitlistBtn')?.classList.remove('hidden');
       return;
     }
     selectDate(day.date, { scroll: true });
-    toast(`زودترین نوبت آزاد: ${day.label} 🎯`, 'success', 5000);
+    toast(`زودترین نوبت آزاد: ${day.label} `, 'success', 5000);
   } catch (err) {
     toast(err.message, 'error');
   } finally {
@@ -925,7 +956,7 @@ async function loadGallery() {
     if (!items.length) return;
     grid.innerHTML = items
       .map(
-        (item) => `<figure class="gallery-item fx-shine">
+        (item) => `<figure class="gallery-item">
           <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.title || 'تصویر مطب')}" loading="lazy" />
           <figcaption>${escapeHtml(item.title || '')}</figcaption>
         </figure>`
@@ -979,6 +1010,7 @@ async function init() {
   setupChrome();
   initTheme();
   initFx();
+  initTilt();
 
   try {
     const payload = await api.get('/api/clinic');

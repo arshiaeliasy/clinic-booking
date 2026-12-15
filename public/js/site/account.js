@@ -62,12 +62,12 @@ function appointmentCard(appt, { past = false } = {}) {
             ? `<div class="appt-links">
                  ${
                    links.calendarIcs
-                     ? `<a class="appt-link" href="${escapeHtml(links.calendarIcs)}" download>📅 افزودن به تقویم</a>`
+                     ? `<a class="appt-link" href="${escapeHtml(links.calendarIcs)}" download> افزودن به تقویم</a>`
                      : ''
                  }
                  ${
                    links.intake
-                     ? `<a class="appt-link" href="${escapeHtml(links.intake)}" target="_blank" rel="noopener">📝 فرم پیش از ویزیت</a>`
+                     ? `<a class="appt-link" href="${escapeHtml(links.intake)}" target="_blank" rel="noopener"> فرم پیش از ویزیت</a>`
                      : ''
                  }
                </div>`
@@ -80,7 +80,7 @@ function appointmentCard(appt, { past = false } = {}) {
           <button class="btn btn-sm btn-ghost btn-icon" data-copy="${escapeHtml(appt.trackingCode)}" title="کپی کد رزرو" aria-label="کپی کد رزرو">
             ${icon('copy')}
           </button>
-          ${canMove ? `<button class="btn btn-sm btn-soft" data-move="${escapeHtml(appt.trackingCode)}">🔁 جابه‌جایی</button>` : ''}
+          ${canMove ? `<button class="btn btn-sm btn-soft" data-move="${escapeHtml(appt.trackingCode)}"> جابه‌جایی</button>` : ''}
           ${canCancel ? `<button class="btn btn-sm btn-danger" data-cancel="${escapeHtml(appt.trackingCode)}">لغو</button>` : ''}
         </div>
       </div>
@@ -167,7 +167,7 @@ function openReschedule(code) {
   });
 
   const modal = openModal({
-    title: `🔁 جابه‌جایی نوبت ${code}`,
+    title: ` جابه‌جایی نوبت ${code}`,
     body,
     width: '460px',
     footer: [
@@ -185,7 +185,7 @@ function openReschedule(code) {
               date: picked.date,
               startMinute: picked.start,
             });
-            toast('نوبت شما جابه‌جا شد. ✅', 'success');
+            toast('نوبت شما جابه‌جا شد. ', 'success');
             modal.close();
             await loadAppointments();
           } catch (err) {
@@ -289,7 +289,7 @@ function paintFamily() {
       set('#nationalCode', '');
       const forSelf = document.querySelector('#forSelf');
       if (forSelf) forSelf.checked = true;
-      toast(`اطلاعات ${firstName} در فرم رزرو پر شد. 📝`, 'success');
+      toast(`اطلاعات ${firstName} در فرم رزرو پر شد. `, 'success');
       document.querySelector('#booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
@@ -329,7 +329,7 @@ async function addFamilyMember() {
       const node = document.querySelector(id);
       if (node) node.value = '';
     });
-    toast('عضو خانواده اضافه شد. 👨‍👩‍👧', 'success');
+    toast('عضو خانواده اضافه شد. ', 'success');
     await loadFamily();
   } catch (err) {
     toast(err.message, 'error');
@@ -363,7 +363,7 @@ function paintAttachments() {
         ${
           a.isImage
             ? `<img class="attachment-thumb" src="${escapeHtml(a.url)}" alt="${escapeHtml(a.title)}" loading="lazy" />`
-            : `<span class="attachment-icon" aria-hidden="true">📄</span>`
+            : `<span class="attachment-icon" aria-hidden="true"></span>`
         }
         <div style="flex:1;min-width:0">
           <div class="att-title">${escapeHtml(a.title)}</div>
@@ -409,7 +409,7 @@ async function uploadAttachment() {
     });
     const data = await res.json().catch(() => null);
     if (!res.ok || data?.ok === false) throw new Error(data?.error || 'ارسال فایل ناموفق بود.');
-    toast('فایل ارسال شد. 📎', 'success');
+    toast('فایل ارسال شد. ', 'success');
     if (input) input.value = '';
     const titleNode = document.querySelector('#attachmentTitle');
     if (titleNode) titleNode.value = '';
@@ -544,7 +544,7 @@ export function initAccount({ onLogin } = {}) {
       loadFamily();
       loadAttachments();
       prefillBooking();
-      toast(res.isNew ? '🎉 حساب شما ساخته شد. خوش آمدید!' : '👋 خوش آمدید!', 'success');
+      toast(res.isNew ? 'حساب شما ساخته شد.' : 'وارد شدید.', 'success');
     } catch (err) {
       toast(err.message, 'error');
       $('#accCode').focus();

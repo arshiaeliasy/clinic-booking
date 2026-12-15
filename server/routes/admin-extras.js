@@ -714,7 +714,16 @@ export function registerAdminExtraRoutes(router) {
 
   /* ساخت یک رویداد آزمایشی برای بررسی اعلان زنده */
   router.post('/api/admin/events/test', (req, res, ctx) => {
-    requireActor(ctx, 'seeReports');
+    const actor = requireActor(ctx, 'seeReports');
+    logAudit({
+      actor: actor.name,
+      role: actor.role,
+      action: 'events.test',
+      entity: 'event',
+      entityId: 'test',
+      detail: 'ارسال رویداد آزمایشی',
+      ip: ctx.ip,
+    });
     emitEvent('appointment.created', {
       id: 0,
       trackingCode: 'TEST0000',

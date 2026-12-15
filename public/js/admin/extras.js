@@ -15,9 +15,9 @@ export async function renderWaitlist(host, ctx = {}) {
         <div class="toolbar">
           <div class="segmented" id="wlTabs">
             ${[
-              ['waiting', '⏳ در انتظار'],
-              ['offered', '📨 پیشنهاد شده'],
-              ['claimed', '✅ نوبت گرفت'],
+  ['waiting', 'در انتظار'],
+              ['offered', ' پیشنهاد شده'],
+              ['claimed', ' نوبت گرفت'],
               ['', 'همه'],
             ]
               .map(([v, l]) => `<button type="button" data-status="${v}" class="${(ctx.query?.status || 'waiting') === v ? 'is-active' : ''}">${l} <span class="tab-count" data-count="${v}">۰</span></button>`)
@@ -150,7 +150,7 @@ export async function renderWaitlist(host, ctx = {}) {
             setBusy(btn, true, 'در حال ارسال…');
             try {
               const res = await api.post(`/api/admin/waitlist/${id}/offer`, { date, startMinute: h * 60 + (m || 0) });
-              toast(res.sms?.dev ? 'پیشنهاد ثبت شد (حالت آزمایشی: پیام در تاریخچه).' : 'پیامک پیشنهاد ارسال شد. 📨', 'success');
+              toast(res.sms?.dev ? 'پیشنهاد ثبت شد (حالت آزمایشی: پیام در تاریخچه).' : 'پیامک پیشنهاد ارسال شد. ', 'success');
               modal.close();
               onDone?.();
             } catch (err) {
@@ -375,12 +375,12 @@ export async function renderStaff(host, ctx = {}) {
                             <b>${escapeHtml(s.displayName)}</b>
                             <span class="badge ${s.role === 'doctor' ? 'badge-done' : 'badge-confirmed'}">${escapeHtml(s.roleLabel)}</span>
                             ${s.active ? '' : '<span class="badge badge-no_show">غیرفعال</span>'}
-                            ${s.twoFactorEnabled ? '<span class="badge badge-pending">🔐 دو مرحله‌ای</span>' : ''}
+                            ${s.twoFactorEnabled ? '<span class="badge badge-pending"> دو مرحله‌ای</span>' : ''}
                           </div>
                           <div class="text-xs muted" style="margin-top:4px" dir="ltr">${escapeHtml(s.username)}</div>
                         </div>
                         <div class="row-actions">
-                          <button class="btn btn-sm btn-soft" data-2fa="${s.id}">🔐 کلید ورود</button>
+                          <button class="btn btn-sm btn-soft" data-2fa="${s.id}"> کلید ورود</button>
                           <button class="btn btn-sm btn-ghost" data-toggle="${s.id}" data-active="${s.active ? '1' : '0'}">${s.active ? 'غیرفعال کن' : 'فعال کن'}</button>
                           <button class="btn btn-sm btn-ghost btn-icon" data-del-staff="${s.id}" title="حذف">${icon('trash')}</button>
                         </div>
@@ -398,7 +398,7 @@ export async function renderStaff(host, ctx = {}) {
           try {
             const res = await api.post(`/api/admin/staff/${btn.dataset['2fa']}/2fa`, {});
             openModal({
-              title: '🔐 کلید ورود دومرحله‌ای',
+              title: ' کلید ورود دومرحله‌ای',
               width: '520px',
               body: el('div', {
                 html: `<p class="field-hint">این کلید را در اپ Google Authenticator (یا مشابه) به‌صورت دستی وارد کنید. پس از ذخیره، هنگام ورود این کاربر کد ۶ رقمی هم پرسیده می‌شود.</p>
@@ -471,7 +471,7 @@ export async function renderStaff(host, ctx = {}) {
                 password: body.querySelector('#stPass').value,
                 role: body.querySelector('#stRole').value,
               });
-              toast('کاربر افزوده شد. 👤', 'success');
+              toast('کاربر افزوده شد. ', 'success');
               modal.close();
               onDone();
             } catch (err) {
@@ -533,7 +533,7 @@ export async function renderBackups(host, ctx = {}) {
         setBusy(btn, true, 'در حال بکاپ‌گیری…');
         try {
           await api.post('/api/admin/backups', {});
-          toast('بکاپ گرفته شد. 💾', 'success');
+          toast('بکاپ گرفته شد. ', 'success');
           load();
         } catch (err) {
           toast(err.message, 'error');
@@ -643,7 +643,7 @@ export async function renderGallery(host, ctx = {}) {
           });
           const data = await res.json().catch(() => null);
           if (!res.ok || data?.ok === false) throw new Error(data?.error || 'ارسال تصویر ناموفق بود.');
-          toast('تصویر به گالری اضافه شد. 🖼️', 'success');
+          toast('تصویر به گالری اضافه شد. ', 'success');
           load();
         } catch (err) {
           toast(err.message, 'error');

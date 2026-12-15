@@ -74,7 +74,7 @@
 
 .nav-drop-menu a span {
   display: block;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.7;
 }
@@ -90,21 +90,19 @@
   position: relative;
   padding: 46px 0 34px;
   border-bottom: 1px solid var(--line);
-  background:
-    radial-gradient(700px 320px at 88% -30%, rgba(52, 209, 196, 0.09), transparent 65%),
-    radial-gradient(600px 300px at 6% -20%, rgba(111, 140, 255, 0.11), transparent 68%);
+  background: transparent;
 }
 
 .doc-hero h1 {
   font-size: clamp(23px, 3.4vw, 34px);
-  line-height: 1.5;
+  line-height: 1.35;
   margin: 12px 0 14px;
   max-width: 26ch;
 }
 
 .doc-lead {
-  font-size: 15.5px;
-  line-height: 2.05;
+  font-size: 16px;
+  line-height: 1.8;
   color: var(--text-dim);
   max-width: 74ch;
 }
@@ -117,7 +115,7 @@
 }
 
 .crumbs {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -262,16 +260,16 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--surface-solid);
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--brand);
 }
 
 /* فهرست مطالب */
 .toc {
   padding: 15px 17px;
-  border-radius: 15px;
+  border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--tint-1);
   margin-bottom: 8px;
@@ -375,14 +373,14 @@
 }
 
 .side-card-text {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.95;
   color: var(--muted);
   margin-bottom: 12px;
 }
 
 .side-card .mini-row {
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .side-address {
@@ -444,7 +442,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--brand-2);
   text-decoration: none;
 }
@@ -476,7 +474,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--brand-2);
 }
 
@@ -530,7 +528,7 @@
 }
 
 .about-service span {
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.9;
   color: var(--muted);
 }

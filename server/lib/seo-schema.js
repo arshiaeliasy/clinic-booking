@@ -31,6 +31,15 @@ export function settingsUpdatedAt() {
   return new Date().toISOString().slice(0, 10);
 }
 
+/** شکل‌های رایج نام پزشک: نام کامل، بدون لقب، و «دکتر + فامیل» */
+export function nameVariants(doctorName) {
+  const full = clean(doctorName, 60);
+  if (!full) return [];
+  const words = full.split(' ').filter(Boolean);
+  const family = words.length > 1 ? words[words.length - 1] : '';
+  return [...new Set([full, words.join(' '), family && `دکتر ${family}`].filter(Boolean))];
+}
+
 /* ─── گره‌های schema.org ─────────────────────────────────────────────────── */
 
 export function postalAddress(clinic) {
@@ -64,7 +73,10 @@ export function clinicNode(origin, { clinic, schedule, services, stats, reviews,
     '@type': ['MedicalClinic', 'LocalBusiness'],
     '@id': `${url}#clinic`,
     name: `مطب ${clean(clinic.doctorName, 60)}`,
-    alternateName: [clean(clinic.doctorName, 60), 'مطب دکتر الیاسی'].filter(Boolean),
+    alternateName: [
+      ...nameVariants(clinic.doctorName),
+      ...nameVariants(clinic.doctorName).map((n) => `مطب ${n}`),
+    ],
     description: clean(clinic.about, 900),
     url,
     image: clean(image, 300) || `${origin}/og-image.png`,
@@ -131,7 +143,8 @@ export function physicianNode(origin, clinic) {
     '@type': 'Physician',
     '@id': `${origin}/#physician`,
     name: clean(clinic.doctorName, 60),
-    alternateName: 'دکتر کامران الیاسی',
+    alternateName: nameVariants(clinic.doctorName),
+    jobTitle: `متخصص ${clean(clinic.specialty, 60).replace(/^متخصص\s*/, '')}`,
     medicalSpecialty: 'https://schema.org/Otolaryngologic',
     description: clean(clinic.tagline, 300),
     knowsLanguage: ['fa-IR', 'ku'],
@@ -442,7 +455,7 @@ export function footerHtml({ clinic, schedule, servicePages = [], hoursLabel = '
           <p>${escapeAttr(clinic.tagline)}</p>
         </div>
         <div>
-          <h4>صفحات سایت</h4>
+          <h2 class="footer-head">صفحات سایت</h2>
           <div class="footer-links">
             <a href="/">صفحهٔ اصلی</a>
             <a href="/khadamat">خدمات تخصصی</a>
@@ -454,7 +467,7 @@ export function footerHtml({ clinic, schedule, servicePages = [], hoursLabel = '
           </div>
         </div>
         <div>
-          <h4>خدمات</h4>
+          <h2 class="footer-head">خدمات</h2>
           <div class="footer-links">
             ${servicePages
               .slice(0, 8)
@@ -463,7 +476,7 @@ export function footerHtml({ clinic, schedule, servicePages = [], hoursLabel = '
           </div>
         </div>
         <div>
-          <h4>اطلاعات تماس</h4>
+          <h2 class="footer-head">اطلاعات تماس</h2>
           <ul>
             <li>${escapeAttr(clinic.address)}</li>
             <li>${escapeAttr(daysLabel)}${hoursLabel ? `، ${escapeAttr(hoursLabel)}` : ''}</li>
