@@ -3,13 +3,16 @@
  * کدها هش‌شده ذخیره می‌شوند و پس از ۲ دقیقه یا ۵ تلاش ناموفق باطل می‌شوند.
  */
 import crypto from 'node:crypto';
-import { getDB, getSetting, isoNow } from '../db.js';
+import { getDB, getOtpSecret, isoNow } from '../db.js';
 import { config } from '../config.js';
 import { makeToken } from './password.js';
 import { normalizeDigits } from './validate.js';
 
 const OTP_MAX_ATTEMPTS = 5;
 const OTP_TTL_MS = () => config.otp.ttlSeconds * 1000;
+
+/** توکن نشست فقط به‌صورت هش ذخیره می‌شود؛ لو رفتن دیتابیس/بکاپ به دزدی نشست نمی‌رسد */
+const hashToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
 const OTP_RESEND_MS = () => config.otp.resendSeconds * 1000;
 const SESSION_DAYS = 30;
 
@@ -24,12 +27,9 @@ export function isValidPhone(input) {
   return /^09\d{9}$/.test(normalizePhone(input));
 }
 
-function otpSecret() {
-  return getSetting('security')?.otpSecret || 'clinic-fallback-secret';
-}
-
 function hashCode(phone, code) {
-  return crypto.createHash('sha256').update(`${phone}|${code}|${otpSecret()}`).digest('hex');
+  // کلید از getOtpSecret می‌آید: اگر تنظیمات خالی باشد، خودش می‌سازد و ذخیره می‌کند
+  return crypto.createHash('sha256').update(`${phone}|${code}|${getOtpSecret()}`).digest('hex');
 }
 
 function safeEqualHex(a, b) {
@@ -183,7 +183,7 @@ export function createPatientSession(patientId) {
   const expires = new Date(now.getTime() + SESSION_DAYS * 86400 * 1000);
   getDB()
     .prepare('INSERT INTO patient_sessions (token, patient_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
-    .run(token, Number(patientId), now.toISOString(), expires.toISOString());
+    .run(hashToken(token), Number(patientId), now.toISOString(), expires.toISOString());
   return { token, expires };
 }
 
@@ -195,7 +195,7 @@ export function getPatientBySession(token) {
          FROM patient_sessions s JOIN patients p ON p.id = s.patient_id
         WHERE s.token = ?`
     )
-    .get(String(token));
+    .get(hashToken(token));
   if (!row) return null;
   if (new Date(row.session_expires).getTime() < Date.now()) {
     destroyPatientSession(token);
@@ -206,7 +206,7 @@ export function getPatientBySession(token) {
 
 export function destroyPatientSession(token) {
   if (!token) return;
-  getDB().prepare('DELETE FROM patient_sessions WHERE token = ?').run(token);
+  getDB().prepare('DELETE FROM patient_sessions WHERE token = ?').run(hashToken(token));
 }
 
 export function cleanupPatientSessions() {

@@ -2,7 +2,7 @@
  * بررسی پالت و کنتراست تم اصلی (سرمه‌ای / آبی–فیروزه‌ای) — WCAG AA.
  *   node tools/palette-check.mjs
  */
-import { openPage } from './cdp.mjs';
+import { openPage, pickDayWithSlots } from './cdp.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4321';
 
@@ -162,9 +162,8 @@ check('هیچ متنی حروف‌فاصله ندارد (فارسی می‌شک�
 check('هیچ متنی وزن ۸۰۰ ندارد', contract.weight800 === 0, String(contract.weight800));
 
 /* ─── ۳. رنگ انتخاب‌شده‌ها ─── */
-await page.click('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)');
-await page.waitFor(`document.querySelectorAll('#slotsHost .slot').length > 0`, 6000);
-await page.click('#slotsHost .slot:not(:disabled)');
+  await pickDayWithSlots(page);
+  await page.click('#slotsHost .slot:not(:disabled)');
 const selected = await page.eval(`(() => {
   const day = document.querySelector('.calendar-day.is-selected');
   const slot = document.querySelector('.slot.is-selected');

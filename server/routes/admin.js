@@ -50,8 +50,8 @@ import {
 } from '../lib/reviews.js';
 import { seoReport } from '../lib/seo.js';
 import { requireActor, resolveActor } from '../lib/session.js';
-import { normalizeUsername, verifyStaffCredentials, markStaffLogin, permissionsFor } from '../lib/staff.js';
-import { verifyTotp } from '../lib/totp.js';
+import { normalizeUsername, verifyStaffCredentials, markStaffLogin, markTotpStep, permissionsFor } from '../lib/staff.js';
+import { matchTotpStep } from '../lib/totp.js';
 import { logAudit } from '../lib/audit.js';
 import { PATIENT_COOKIE } from '../lib/patients.js';
 import { tehranNow } from '../lib/time.js';
@@ -368,10 +368,25 @@ export function registerAdminRoutes(router) {
         if (!code) {
           return { authenticated: false, needCode: true, message: 'کد تأیید دو مرحله‌ای را وارد کنید.' };
         }
-        if (!verifyTotp(staff.totp_secret, code)) {
+        const step = matchTotpStep(staff.totp_secret, code);
+        if (step === null) {
           recordFailure(ctx.ip);
           throw new HttpError(401, 'کد تأیید دو مرحله‌ای نادرست است.');
         }
+        // ضد استفادهٔ مجدد (RFC 6238 §5.2): کد مصرف‌شده یا قدیمی‌تر دوباره پذیرفته نمی‌شود
+        if (step <= Number(staff.totp_last_step || 0)) {
+          recordFailure(ctx.ip);
+          logAudit({
+            actor: staff.display_name || staff.username,
+            action: 'login.totp_replay',
+            entity: 'staff',
+            entityId: staff.id,
+            detail: 'کد دومرحله‌ای تکراری',
+            ip: ctx.ip,
+          });
+          throw new HttpError(401, 'این کد قبلاً استفاده شده است؛ کد تازهٔ برنامهٔ Authenticator را وارد کنید.');
+        }
+        markTotpStep(staff.id, step);
       }
       clearFailures(ctx.ip);
       cleanupSessions();

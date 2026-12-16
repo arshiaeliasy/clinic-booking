@@ -209,3 +209,38 @@ export async function openPage(port, { width = 1440, height = 900 } = {}) {
 
   return api;
 }
+
+/**
+ * اولین روزی از تقویم را انتخاب می‌کند که **واقعاً ساعت آزاد دارد**.
+ *
+ * «اولین روز فعال» همیشه ساعت آزاد ندارد: ممکن است ساعت کاری امروز گذشته باشد
+ * یا روزها با نوبت‌های موجود (و دادهٔ انباشتهٔ تست‌های قبلی) پر شده باشند.
+ * این تابع روزها را به ترتیب امتحان می‌کند تا یکی با ساعت آزاد پیدا شود.
+ *
+ * @returns {{date: string|null, slots: number}}
+ */
+export async function pickDayWithSlots(page, { waitMs = 8000 } = {}) {
+  const total = await page.eval(
+    `document.querySelectorAll('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)').length`
+  );
+
+  for (let i = 0; i < total; i += 1) {
+    const picked = await page.eval(`(() => {
+      const days = [...document.querySelectorAll('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)')];
+      const day = days[${i}];
+      if (!day) return null;
+      day.scrollIntoView({ block: 'center' });
+      day.click();
+      return day.dataset.date || null;
+    })()`);
+    if (!picked) break;
+
+    const started = Date.now();
+    while (Date.now() - started < waitMs) {
+      const slots = await page.eval(`document.querySelectorAll('#slotsHost .slot:not(:disabled)').length`);
+      if (slots > 0) return { date: picked, slots };
+      await sleep(120);
+    }
+  }
+  return { date: null, slots: 0 };
+}

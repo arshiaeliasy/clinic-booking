@@ -64,21 +64,35 @@ export function totpCode(secret, timeMs = Date.now(), step = 30, digits = 6) {
 }
 
 /**
+ * کد واردشده با کدام بازهٔ زمانی مطابقت دارد؟ (تحمل یک بازه قبل/بعد)
+ *
+ * خروجی «شمارهٔ بازه» است نه فقط درست/غلط، تا فراخوان بتواند بازهٔ مصرف‌شده را
+ * ثبت کند و همان کد دوباره به کار نرود (RFC 6238 §5.2).
+ *
+ * @returns {number|null} شمارهٔ بازه در صورت تطابق، وگرنه null
+ */
+export function matchTotpStep(secret, code, { window = 1, now = Date.now(), step = 30 } = {}) {
+  const given = String(code || '').replace(/\D/g, '');
+  if (!secret || given.length !== 6) return null;
+  const current = Math.floor(now / 1000 / step);
+  for (let i = -window; i <= window; i += 1) {
+    const counter = current + i;
+    const expected = totpCode(secret, counter * step * 1000, step);
+    if (expected.length === given.length && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(given))) {
+      return counter;
+    }
+  }
+  return null;
+}
+
+/**
  * بررسی کد واردشده با پنجرهٔ زمانی (تحمل یک بازه قبل/بعد).
  * @param {string} secret
  * @param {string} code
  * @param {{window?:number, now?:number}} [opts]
  */
-export function verifyTotp(secret, code, { window = 1, now = Date.now() } = {}) {
-  const given = String(code || '').replace(/\D/g, '');
-  if (!secret || given.length !== 6) return false;
-  for (let i = -window; i <= window; i += 1) {
-    const expected = totpCode(secret, now + i * 30000);
-    if (expected.length === given.length && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(given))) {
-      return true;
-    }
-  }
-  return false;
+export function verifyTotp(secret, code, opts = {}) {
+  return matchTotpStep(secret, code, opts) !== null;
 }
 
 /** آدرس otpauth برای اسکن با اپ Authenticator */

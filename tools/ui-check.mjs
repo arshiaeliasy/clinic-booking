@@ -5,7 +5,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { openPage, sleep } from './cdp.mjs';
+import { openPage, sleep, pickDayWithSlots } from './cdp.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4321';
 const SHOTS = path.resolve('shots');
@@ -94,11 +94,9 @@ try {
   const step2Visible = await home.eval(`!document.querySelector('#panel2').classList.contains('hidden')`);
   check('رفتن به مرحلهٔ ۲ پس از اطلاعات', step2Visible);
 
-  await home.click('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)');
-  await home.waitFor(`document.querySelectorAll('#slotsHost .slot').length > 0`, 6000);
-
-  const freeSlots = await home.eval(`document.querySelectorAll('#slotsHost .slot:not(:disabled)').length`);
-  check('اسلات‌های آزاد نمایش داده شد', freeSlots > 0, `${freeSlots} اسلات`);
+  const dayPick = await pickDayWithSlots(home);
+  const freeSlots = dayPick.slots;
+  check('اسلات‌های آزاد نمایش داده شد', freeSlots > 0, `${freeSlots} اسلات در ${dayPick.date}`);
 
   await home.click('#slotsHost .slot:not(:disabled)');
   await sleep(250);
@@ -438,8 +436,7 @@ try {
   await home.type('#nationalCode', '0012345679');
   await home.click('#toStep2');
   await sleep(400);
-  await home.click('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)');
-  await home.waitFor(`document.querySelectorAll('#slotsHost .slot').length > 0`, 6000);
+  await pickDayWithSlots(home);
   const slotInfo = await home.eval(`(async () => {
     const date = document.querySelector('.calendar-day.is-selected')?.dataset.date;
     const api = await (await fetch('/api/availability?date=' + date)).json();

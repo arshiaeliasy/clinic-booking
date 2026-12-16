@@ -1,9 +1,9 @@
 node_modules/
-data/*.db
-data/*.db-shm
-data/*.db-wal
-data/*.db-journal
-data/*.log
+# دادهٔ واقعی مطب هرگز کامیت نمی‌شود: دیتابیس، فایل‌های WAL، بکاپ‌های خودکار و لاگ پیامک.
+# نکته: الگوهای قبلی (data/*.db) بکاپ‌های داخل data/backups/ را پوشش نمی‌دادند و
+# ممکن بود اطلاعات بیماران اشتباهی وارد مخزن شود.
+data/*
+!data/.gitkeep
 .env
 *.log
 .DS_Store

@@ -1,5 +1,5 @@
 /** بررسی سریع جریان‌های تازه: تم، نقشه، حساب بیمار، رزرو جدید */
-import { openPage, sleep } from './cdp.mjs';
+import { openPage, sleep, pickDayWithSlots } from './cdp.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4321';
 const results = [];
@@ -94,9 +94,8 @@ await page.type('#nationalCode', '0012345679');
   })`);
   check('مرحلهٔ ۲ با خلاصهٔ بیمار', step2.visible && step2.name.includes('زهرا') && step2.age.includes('۳۴'), JSON.stringify(step2));
 
-  await page.click('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)');
-  await page.waitFor(`document.querySelectorAll('#slotsHost .slot:not(:disabled)').length > 0`, 8000);
-  await page.click('#slotsHost .slot:not(:disabled)');
+    await pickDayWithSlots(page);
+    await page.click('#slotsHost .slot:not(:disabled)');
   await sleep(300);
   await page.click('#submitBooking');
   await page.waitFor(`!document.querySelector('#panel3').classList.contains('hidden')`, 10000);

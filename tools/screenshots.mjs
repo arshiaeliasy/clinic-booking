@@ -1,7 +1,7 @@
 /** گرفتن اسکرین‌شات از صفحات اصلی: node tools/screenshots.mjs */
 import fs from 'node:fs';
 import path from 'node:path';
-import { openPage, sleep } from './cdp.mjs';
+import { openPage, sleep, pickDayWithSlots } from './cdp.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4321';
 const OUT = path.resolve('docs/screenshots');
@@ -14,9 +14,8 @@ await page.goto(`${BASE}/`, { settle: 2400 });
 await page.screenshot(path.join(OUT, 'home-desktop.png'), { fullPage: true });
 
 // مسیر رزرو
-await page.click('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)');
-await page.waitFor(`document.querySelectorAll('#slotsHost .slot:not(:disabled)').length > 0`, 6000);
-await page.click('#slotsHost .slot:not(:disabled)');
+  await pickDayWithSlots(page);
+  await page.click('#slotsHost .slot:not(:disabled)');
 await sleep(250);
 await page.screenshot(path.join(OUT, 'booking-calendar.png'));
 

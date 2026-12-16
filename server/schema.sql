@@ -140,6 +140,8 @@ CREATE TABLE IF NOT EXISTS staff (
   role          TEXT    NOT NULL DEFAULT 'nurse' CHECK (role IN ('doctor','nurse')),
   password_hash TEXT    NOT NULL,
   totp_secret   TEXT    NOT NULL DEFAULT '',
+  /* شمارهٔ آخرین بازهٔ زمانیِ کد دومرحله‌ای که مصرف شده — ضد استفادهٔ مجدد همان کد */
+  totp_last_step INTEGER NOT NULL DEFAULT 0,
   active        INTEGER NOT NULL DEFAULT 1,
   last_login_at TEXT,
   created_at    TEXT    NOT NULL

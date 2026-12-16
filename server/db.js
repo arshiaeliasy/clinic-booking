@@ -55,6 +55,9 @@ function migrate(db) {
   if (!hasColumn(db, 'patients', 'age')) {
     db.exec('ALTER TABLE patients ADD COLUMN age INTEGER');
   }
+  if (!hasColumn(db, 'staff', 'totp_last_step')) {
+    db.exec('ALTER TABLE staff ADD COLUMN totp_last_step INTEGER NOT NULL DEFAULT 0');
+  }
   if (!hasColumn(db, 'appointments', 'complaint')) {
     db.exec("ALTER TABLE appointments ADD COLUMN complaint TEXT NOT NULL DEFAULT ''");
   }
@@ -149,6 +152,22 @@ export function setSetting(key, value) {
        ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`
     )
     .run(key, JSON.stringify(value), new Date().toISOString());
+}
+
+/**
+ * کلید امضای توکن‌های پیامکی و هش کدهای ورود.
+ *
+ * اگر در تنظیمات نبود یا خالی/کوتاه بود، همین‌جا یک کلید تصادفی ساخته و ذخیره
+ * می‌شود. این کار جلوی «رازِ پیش‌فرضِ داخل سورس» را می‌گیرد: هیچ حالت خرابی‌ای
+ * نباید توکن قابل‌جعل تولید کند.
+ */
+export function getOtpSecret() {
+  const security = getSetting('security') || {};
+  const current = typeof security.otpSecret === 'string' ? security.otpSecret : '';
+  if (current.length >= 32) return current;
+  const fresh = crypto.randomBytes(24).toString('hex');
+  setSetting('security', { ...security, otpSecret: fresh });
+  return fresh;
 }
 
 /** تنظیمات عمومی برای فرانت‌اند (بدون رمز مدیریت) */

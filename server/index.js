@@ -19,7 +19,7 @@ import { registerLinkRoutes } from './routes/links.js';
 import { renderIndexHtml, renderRobots, renderSitemap } from './lib/seo.js';
 import { renderContentPage, renderNotFound, sitemapEntries, servicePageLinks } from './lib/pages.js';
 import { sweepRateLimits, rateLimit } from './lib/ratelimit.js';
-import { cleanupSessions } from './lib/auth.js';
+import { cleanupSessions, sweepLoginAttempts } from './lib/auth.js';
 import { cleanupPatientSessions, cleanupOtpCodes } from './lib/patients.js';
 import { sweepReminders } from './lib/reminders.js';
 import { runDailyMaintenance } from './lib/maintenance.js';
@@ -74,14 +74,39 @@ const CSP = [
   "object-src 'none'",
 ].join('; ');
 
-function clientIp(req) {
-  // فقط در صورت تنظیم TRUST_PROXY به هدر پروکسی اعتماد می‌کنیم
-  // (در غیر این صورت مهاجم می‌تواند با X-Forwarded-For جعلی محدودیت‌ها را دور بزند).
-  if (config.trustProxy) {
-    const fwd = req.headers['x-forwarded-for'];
-    if (fwd) return String(fwd).split(',')[0].trim().replace(/^::ffff:/, '');
+/** فقط رشته‌ای که شکل IP دارد پذیرفته می‌شود (ورودی نامعتبر نباید وارد لاگ/فهرست مجاز شود) */
+const IP_SHAPE = /^[0-9a-fA-F:.]{3,45}$/;
+function cleanIp(value) {
+  const v = String(value || '').trim().replace(/^::ffff:/, '');
+  return v && IP_SHAPE.test(v) ? v : '';
+}
+
+/**
+ * تشخیص IP کلاینت.
+ *
+ * فقط با TRUST_PROXY به هدرهای پروکسی اعتماد می‌کنیم. آن‌وقت:
+ *  ۱) `X-Real-IP` که Nginx از `$remote_addr` می‌گذارد (قابل جعل نیست)
+ *  ۲) وگرنه **آخرین** مقدار زنجیرهٔ `X-Forwarded-For`.
+ *
+ * چرا آخرین و نه اولین؟ چون Nginx با `$proxy_add_x_forwarded_for` مقدارِ فرستادهٔ
+ * خودِ کلاینت را به ابتدای زنجیره می‌چسباند و مقدار واقعی را به انتها اضافه می‌کند.
+ * اعتماد به مقدار اول یعنی مهاجم با هر درخواست یک IP جعلی می‌فرستد و هم محدودیت نرخ،
+ * هم قفل تلاش ورود و هم فهرست IP مجاز پنل را دور می‌زند.
+ *
+ * @param {object} req
+ * @param {boolean} [trustProxy] پیش‌فرض از config می‌آید؛ پارامتر برای تست‌پذیری است.
+ */
+export function clientIp(req, trustProxy = config.trustProxy) {
+  if (trustProxy) {
+    const real = cleanIp(req.headers?.['x-real-ip']);
+    if (real) return real;
+    const fwd = String(req.headers?.['x-forwarded-for'] || '');
+    if (fwd) {
+      const chain = fwd.split(',').map(cleanIp).filter(Boolean);
+      if (chain.length) return chain[chain.length - 1];
+    }
   }
-  return (req.socket?.remoteAddress || 'unknown').replace(/^::ffff:/, '');
+  return cleanIp(req.socket?.remoteAddress) || 'unknown';
 }
 
 /** حذف دادهٔ حساس از لاگ: کد پیگیری و کوئری‌های حاوی موبایل */
@@ -235,16 +260,25 @@ export function createServer() {
         });
       }
 
-      // محافظت CSRF: اگر Origin ارسال شده، باید هم‌میزبان باشد
-      if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers.origin) {
-        let originHost = '';
-        try {
-          originHost = new URL(req.headers.origin).host;
-        } catch {
-          originHost = '';
-        }
-        if (originHost && originHost !== req.headers.host) {
+      // محافظت CSRF در دو لایه:
+      //  ۱) مرورگرهای امروزی Sec-Fetch-Site می‌فرستند؛ cross-site همیشه رد می‌شود
+      //     (حتی اگر Origin ارسال نشود).
+      //  ۲) اگر Origin آمده باشد، باید هم‌میزبان باشد. کلاینت‌های غیرمرورگری
+      //     (تست‌ها، API) هیچ‌کدام را نمی‌فرستند و از این دو مانع عبور می‌کنند.
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        if (String(req.headers['sec-fetch-site'] || '') === 'cross-site') {
           throw new HttpError(403, 'درخواست از منبعی غیر از همین سایت ارسال شده است.');
+        }
+        if (req.headers.origin) {
+          let originHost = '';
+          try {
+            originHost = new URL(req.headers.origin).host;
+          } catch {
+            originHost = '';
+          }
+          if (originHost && originHost !== req.headers.host) {
+            throw new HttpError(403, 'درخواست از منبعی غیر از همین سایت ارسال شده است.');
+          }
         }
       }
 
@@ -346,6 +380,7 @@ async function main() {
 
   const sweeper = setInterval(() => {
     sweepRateLimits();
+    sweepLoginAttempts();
     try {
       cleanupSessions();
       cleanupPatientSessions();

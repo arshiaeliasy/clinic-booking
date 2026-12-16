@@ -115,10 +115,25 @@ export function markStaffLogin(id) {
   getDB().prepare('UPDATE staff SET last_login_at = ? WHERE id = ?').run(isoNow(), Number(id));
 }
 
+/** ثبت بازهٔ زمانیِ کد دومرحله‌ایِ مصرف‌شده تا همان کد دوباره پذیرفته نشود */
+export function markTotpStep(id, step) {
+  getDB()
+    .prepare('UPDATE staff SET totp_last_step = ? WHERE id = ?')
+    .run(Number(step) || 0, Number(id));
+}
+
+/**
+ * هشِ ساختگی برای یکسان‌سازی زمان پاسخ.
+ * اگر نام کاربری وجود نداشته باشد هم scrypt اجرا می‌شود تا از اختلاف زمانِ
+ * پاسخ نتوان فهمید کدام نام کاربری در سیستم هست (شمارش کاربر).
+ */
+const DUMMY_HASH = hashPassword('timing-equalizer-not-a-real-password');
+
 /** بررسی نام کاربری و رمز منشی/پزشک */
 export function verifyStaffCredentials(username, password) {
   const staff = findStaffByUsername(username);
-  if (!staff || !staff.active) return null;
-  if (!verifyPassword(String(password || ''), staff.password_hash)) return null;
+  const usable = Boolean(staff && staff.active);
+  const ok = verifyPassword(String(password || ''), usable ? staff.password_hash : DUMMY_HASH);
+  if (!usable || !ok) return null;
   return staff;
 }

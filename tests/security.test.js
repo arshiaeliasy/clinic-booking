@@ -23,7 +23,8 @@ const { createServer } = await import('../server/index.js');
 const { closeDB } = await import('../server/db.js');
 const { config } = await import('../server/config.js');
 const { resetRateLimits } = await import('../server/lib/ratelimit.js');
-const { clearFailures } = await import('../server/lib/auth.js');
+const { clearFailures, recordFailure, sweepLoginAttempts, loginAttemptsCount } =
+  await import('../server/lib/auth.js');
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -818,6 +819,124 @@ test('آپلود در پنل بدون ورود ممکن نیست', async () => {
     body: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 1, 2, 3, 4]),
   });
   assert.equal(res.status, 401);
+});
+
+/* ─── اصلاحات امنیتی این دور ─────────────────────────────────────────────── */
+
+test('توکن پیامکی با رازِ پیش‌فرض قدیمی جعل نمی‌شود (خودترمیمی راز)', async () => {
+  const crypto = await import('node:crypto');
+  const { getSetting, setSetting, getOtpSecret } = await import('../server/db.js');
+  const { signToken, verifyToken } = await import('../server/lib/tokens.js');
+
+  // بدترین حالت: ردیف تنظیمات وجود دارد ولی رازش خالی است (دیتابیس قدیمی/ناقص)
+  setSetting('security', { ...(getSetting('security') || {}), otpSecret: '' });
+
+  const healed = getOtpSecret();
+  assert.ok(healed.length >= 32, 'راز باید خودترمیم شود');
+  assert.equal(getSetting('security').otpSecret, healed, 'راز تازه باید ذخیره شود');
+
+  const body = { code: 'ABCDEFGH', act: 'cancel', exp: Math.floor(Date.now() / 1000) + 3600 };
+  const data = Buffer.from(JSON.stringify(body), 'utf8').toString('base64url');
+  const forgedSig = crypto.createHmac('sha256', 'clinic-fallback-secret').update(data).digest('base64url');
+
+  assert.equal(verifyToken(`${data}.${forgedSig}`), null, 'توکن جعلی با راز پیش‌فرض نباید پذیرفته شود');
+  assert.ok(verifyToken(signToken({ code: 'ABCDEFGH', act: 'cancel' })), 'توکن واقعی باید کار کند');
+});
+
+test('درخواست تغییردهنده با Sec-Fetch-Site: cross-site رد می‌شود', async () => {
+  const res = await fetch(`${base}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'cross-site' },
+    body: JSON.stringify({ password: process.env.ADMIN_PASSWORD }),
+  });
+  assert.equal(res.status, 403);
+});
+
+test('توکن نشست پنل در دیتابیس هش می‌شود، نه خام', async () => {
+  const { getDB } = await import('../server/db.js');
+  const res = await fetch(`${base}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: process.env.ADMIN_PASSWORD }),
+  });
+  assert.equal(res.status, 200);
+
+  const raw = (res.headers.get('set-cookie') || '').split(';')[0].split('=')[1];
+  assert.ok(raw && raw.length >= 32, 'کوکی باید توکن داشته باشد');
+
+  const stored = getDB().prepare('SELECT token FROM sessions').all().map((r) => r.token);
+  assert.ok(stored.length > 0);
+  assert.ok(!stored.includes(raw), 'توکن خام نباید در دیتابیس ذخیره شود');
+  assert.ok(
+    stored.some((t) => /^[0-9a-f]{64}$/.test(t)),
+    'توکن نشست باید SHA-256 هش‌شده باشد'
+  );
+});
+
+test('جدول تلاش‌های ورود هرس می‌شود (ضد پرکردن حافظه)', async () => {
+  for (let i = 0; i < 50; i += 1) recordFailure(`10.9.9.${i}`);
+  assert.ok(loginAttemptsCount() >= 50);
+
+  sweepLoginAttempts(Date.now() + 60 * 60 * 1000); // یک ساعت بعد
+  assert.equal(loginAttemptsCount(), 0, 'رکوردهای کهنه باید پاک شوند');
+});
+
+test('IP کلاینت از سمت جعلیِ X-Forwarded-For خوانده نمی‌شود', async () => {
+  const { clientIp } = await import('../server/index.js');
+  const makeReq = (headers, addr = '127.0.0.1') => ({ headers, socket: { remoteAddress: addr } });
+
+  // Nginx مقدار واقعی را به انتهای زنجیره اضافه می‌کند؛ سمت چپ از خود کلاینت است
+  assert.equal(
+    clientIp(makeReq({ 'x-forwarded-for': '1.2.3.4, 9.9.9.9' }), true),
+    '9.9.9.9',
+    'باید آخرین مقدار زنجیره گرفته شود، نه مقدار جعلیِ ابتدای آن'
+  );
+  assert.equal(
+    clientIp(makeReq({ 'x-forwarded-for': '1.2.3.4', 'x-real-ip': '8.8.8.8' }), true),
+    '8.8.8.8',
+    'X-Real-IP اولویت دارد'
+  );
+  assert.equal(clientIp(makeReq({ 'x-forwarded-for': '1.2.3.4' }), false), '127.0.0.1', 'بدون TRUST_PROXY هدر نادیده گرفته می‌شود');
+  assert.equal(
+    clientIp(makeReq({ 'x-forwarded-for': 'not-an-ip, also-bad' }), true),
+    '127.0.0.1',
+    'مقدار بی‌شکل نباید پذیرفته شود'
+  );
+});
+
+test('کد دومرحله‌ای (TOTP) دوباره پذیرفته نمی‌شود', async () => {
+  const { createStaff, findStaffByUsername, updateStaff } = await import('../server/lib/staff.js');
+  const { generateSecret, totpCode } = await import('../server/lib/totp.js');
+
+  clearFailures('127.0.0.1');
+  const secret = generateSecret();
+  const password = 'Replay-Test-1234';
+  const created = createStaff({
+    username: 'replayuser',
+    displayName: 'کاربر تست',
+    role: 'nurse',
+    password,
+  });
+  assert.ok(created?.ok !== false, 'ساخت کاربر تست باید موفق باشد');
+  const staff = findStaffByUsername('replayuser');
+  updateStaff(staff.id, { totpSecret: secret });
+
+  const code = totpCode(secret);
+  const first = await fetch(`${base}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'replayuser', password, code }),
+  });
+  assert.equal(first.status, 200, 'ورود با کد تازه باید موفق باشد');
+
+  const replay = await fetch(`${base}/api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: 'replayuser', password, code }),
+  });
+  assert.equal(replay.status, 401, 'همان کد نباید دوباره پذیرفته شود');
+  const body = await replay.json().catch(() => ({}));
+  assert.match(String(body.error || ''), /قبلاً استفاده/, String(body.error));
 });
 
 test.after(async () => {

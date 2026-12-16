@@ -7,7 +7,7 @@
  * اشکال‌زدایی ۹۲۲۲. اگر روی همین دیتابیس `npm run demo` اجرا شده باشد، این
  * بررسی شکست می‌خورد (چون داده دارد)؛ پس روی یک سرور جداگانه اجرا کنید.
  */
-import { openPage, sleep } from './cdp.mjs';
+import { openPage, sleep, pickDayWithSlots } from './cdp.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4321';
 const results = [];
@@ -67,9 +67,8 @@ try {
   await page.type('#nationalCode', '0012345679');
   await page.click('#toStep2');
   await sleep(500);
-  await page.click('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)');
-  await page.waitFor(`document.querySelectorAll('#slotsHost .slot').length > 0`, 6000);
-  const slots = await page.eval(`document.querySelectorAll('#slotsHost .slot').length`);
+    await pickDayWithSlots(page);
+    const slots = await page.eval(`document.querySelectorAll('#slotsHost .slot').length`);
   check('ساعت‌های آزاد روز اول نمایش داده می‌شود', slots === 12, `${slots} اسلات`);
 
   /* پنل مدیریت روی دیتابیس خالی */

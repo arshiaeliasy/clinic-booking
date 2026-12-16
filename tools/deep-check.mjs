@@ -2,7 +2,7 @@
  * تست عمیق رفتاری — مسیرهایی که سوئیت‌های دیگر پوشش نمی‌دهند.
  *   node tools/deep-check.mjs
  */
-import { openPage, sleep } from './cdp.mjs';
+import { openPage, sleep, pickDayWithSlots } from './cdp.mjs';
 
 const BASE = process.argv[2] || 'http://127.0.0.1:4321';
 const results = [];
@@ -29,10 +29,9 @@ async function toStep2() {
   await sleep(500);
 }
 
-async function pickFirstFreeDay({ withSlot = true } = {}) {
-  await page.click('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)');
-  await page.waitFor(`document.querySelectorAll('#slotsHost .slot:not(:disabled)').length > 0`, 8000);
-  if (withSlot) {
+  async function pickFirstFreeDay({ withSlot = true } = {}) {
+    await pickDayWithSlots(page);
+    if (withSlot) {
     await page.click('#slotsHost .slot:not(:disabled)');
     await sleep(300);
   }

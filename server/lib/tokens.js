@@ -6,10 +6,11 @@
  * (settings.security.otpSecret) امضا می‌شوند؛ پس حدس‌زدنی نیستند و خودشان تاریخ انقضا دارند.
  */
 import crypto from 'node:crypto';
-import { getSetting } from '../db.js';
+import { getOtpSecret } from '../db.js';
 
 function secret() {
-  return getSetting('security')?.otpSecret || 'clinic-fallback-secret';
+  // بدون هیچ رازِ پیش‌فرضِ داخل سورس: اگر تنظیمات خالی باشد، getOtpSecret می‌سازد
+  return getOtpSecret();
 }
 
 /**
