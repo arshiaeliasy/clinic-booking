@@ -201,10 +201,14 @@ export function registerAdminExtraRoutes(router) {
   router.get('/api/admin/backups/:name', (req, res, ctx) => {
     requireActor(ctx, 'runBackup');
     const name = path.basename(String(ctx.params.name || ''));
-    if (!/^clinic-[0-9]{8}-[0-9]{4}\.db$/.test(name)) throw new HttpError(400, 'نام فایل معتبر نیست.');
+    // همان الگویی که هنگام ساخت بکاپ اعمال می‌شود (تاریخ‌دار یا برچسب‌دار)، و
+    // هیچ کاراکتر مسیر یا کوتیشن در آن راه ندارد.
+    if (!/^clinic-[A-Za-z0-9_-]{1,60}\.db$/.test(name)) throw new HttpError(400, 'نام فایل معتبر نیست.');
     const dir = backupDir();
     const full = path.join(dir, name);
-    if (!full.startsWith(dir + path.sep) || !fs.existsSync(full)) throw new HttpError(404, 'فایل بکاپ پیدا نشد.');
+    if (!full.startsWith(dir + path.sep) || !fs.existsSync(full) || !listBackups().some((b) => b.name === name)) {
+      throw new HttpError(404, 'فایل بکاپ پیدا نشد.');
+    }
     const stat = fs.statSync(full);
     res.writeHead(200, {
       'Content-Type': 'application/octet-stream',
