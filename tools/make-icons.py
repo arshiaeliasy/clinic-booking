@@ -15,25 +15,8 @@ from PIL import Image, ImageDraw
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "public")
 
-BRAND_A = (91, 156, 248)   # --brand
-BRAND_B = (82, 200, 222)   # --brand-2
-INK = (5, 16, 31)          # رنگ نشان روی پس‌زمینهٔ گرادیانی
-
-
-def gradient(size):
-    """پس‌زمینهٔ گرادیانی از بالا-راست به پایین-چپ (شبیه نشان سایت)."""
-    img = Image.new("RGB", (size, size), BRAND_A)
-    px = img.load()
-    for y in range(size):
-        for x in range(size):
-            # نسبت ترکیب بر پایهٔ فاصله از گوشهٔ بالا-چپ
-            t = (x + y) / (2 * (size - 1)) if size > 1 else 0
-            px[x, y] = (
-                int(BRAND_A[0] + (BRAND_B[0] - BRAND_A[0]) * t),
-                int(BRAND_A[1] + (BRAND_B[1] - BRAND_A[1]) * t),
-                int(BRAND_A[2] + (BRAND_B[2] - BRAND_A[2]) * t),
-            )
-    return img
+BRAND = (62, 201, 176)     # --brand (فیروزهٔ درمانی، تنها اکسنت)
+INK = (18, 21, 26)         # --ink تیره برای نشان روی اکسنت
 
 
 def rounded_mask(size, radius_ratio=0.22):
@@ -58,7 +41,7 @@ def plus_layer(size):
 
 
 def build(size, rounded=True):
-    base = gradient(size).convert("RGBA")
+    base = Image.new("RGBA", (size, size), BRAND + (255,))
     base.putalpha(rounded_mask(size) if rounded else Image.new("L", (size, size), 255))
     base.alpha_composite(plus_layer(size))
     return base
