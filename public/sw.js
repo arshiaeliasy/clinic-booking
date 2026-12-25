@@ -2,12 +2,12 @@
  * Service Worker — نصب سایت روی صفحهٔ اصلی موبایل و کارکرد آفلاین سبک.
  *  • کد (js/mjs/css): اول شبکه — تا نسخهٔ تازه بلافاصله پس از هر انتشار دیده شود
  *  • فونت و تصویر: cache-first (نام فایل ثابت است و سمت سرور هم طولانی کش می‌شود)
- *  • صفحه‌ها و API: network-first با جایگزین آفلاین
+ *  • صفحه‌ها: network-first با جایگزین آفلاین؛ API و مدیریت عبور می‌کنند
  *
  * توجه: با هر تغییر در فایل‌های استاتیک، VERSION را یک پله بالا ببرید تا
  * کش نسخهٔ قبلی در activate پاک شود.
  */
-const VERSION = 'clinic-v3';
+const VERSION = 'clinic-v4';
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => putIn(STATIC_CACHE, request, response))
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/offline.html')))
+        .catch(() => caches.match(request).then((cached) => cached || offlineError()))
     );
     return;
   }
@@ -85,12 +85,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // صفحه‌ها: اول شبکه، در نبود اینترنت نسخهٔ کش‌شده یا صفحهٔ آفلاین
+  // فقط navigation واقعی می‌تواند صفحهٔ آفلاین HTML بگیرد.
+  const fallback = request.mode === 'navigate'
+    ? caches.match('/offline.html')
+    : offlineError();
   event.respondWith(
     fetch(request)
       .then((response) => putIn(PAGE_CACHE, request, response))
       .catch(() =>
-        caches.match(request).then((cached) => cached || caches.match('/offline.html'))
+        caches.match(request).then((cached) => cached || fallback)
       )
   );
 });
+
+function offlineError() {
+  return new Response('Offline', {
+    status: 503,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+  });
+}

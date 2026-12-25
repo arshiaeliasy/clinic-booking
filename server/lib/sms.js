@@ -2,7 +2,7 @@
  * ارسال پیامک — با چند سرویس‌دهندهٔ ایرانی و حالت «کنسول» برای تست.
  *
  * تنظیمات در جدول settings کلید «sms» ذخیره می‌شود (پنل مدیریت → پیامک).
- * وقتی sms.enabled=false باشد، پیام‌ها فقط در کنسول و فایل data/sms-outbox.log
+ * وقتی sms.enabled=false باشد، پیام‌ها فقط در کنسول و فایل outbox
  * ثبت می‌شوند تا بدون هزینه و کلید API هم بتوانید همه‌چیز را آزمایش کنید.
  */
 import fs from 'node:fs';
@@ -13,6 +13,15 @@ import { normalizeDigits, cleanText, cleanMultiline } from './validate.js';
 
 export function smsSettings() {
   return getSetting('sms');
+}
+
+/**
+ * آزمون محلی صریح هرگز نباید با تنظیم فعالِ ذخیره‌شده در DB پیامک واقعی بفرستد.
+ * NODE_ENV=production از این مسیر مستثناست؛ devCode نیز فقط در همان آزمون محلی
+ * و با smsEnabled()===false نمایش داده می‌شود.
+ */
+function isLocalConsoleTest() {
+  return !config.isProduction && config.exposeTestOtp && process.env.SMS_PROVIDER === 'console';
 }
 
 export function renderTemplate(template, vars = {}) {
@@ -44,10 +53,11 @@ function writeOutbox(entry) {
   }
 
   try {
-    const dir = path.join(config.root, 'data');
+    const file = path.resolve(config.smsOutboxPath);
+    const dir = path.dirname(file);
     fs.mkdirSync(dir, { recursive: true });
     fs.appendFileSync(
-      path.join(dir, 'sms-outbox.log'),
+      file,
       `${isoNow()} | ${entry.status} | ${entry.provider} | ${entry.phone} | ${entry.text.replace(/\n/g, ' / ')}\n`,
       'utf8'
     );
@@ -153,7 +163,7 @@ export async function sendSms({ to, text, purpose = 'general', appointmentId = n
   }
 
   // حالت تست: بدون کلید API، پیام فقط ثبت می‌شود
-  const provider = cfg.enabled ? cfg.provider : 'console';
+  const provider = cfg.enabled && !isLocalConsoleTest() ? cfg.provider : 'console';
   if (provider === 'console' || !cfg.enabled) {
     writeOutbox({ phone, text: message, purpose, provider: 'console', status: 'logged', appointmentId });
     console.log(`\x1b[36m[پیامک/تست]\x1b[0m → ${phone}\n${message}\n`);
@@ -199,5 +209,5 @@ export function buildConfirmLine(vars) {
 /** آیا پیامک واقعی فعال است؟ (در حالت آزمایشی فقط در تاریخچه ثبت می‌شود) */
 export function smsEnabled() {
   const cfg = smsSettings();
-  return Boolean(cfg.enabled);
+  return Boolean(cfg.enabled && !isLocalConsoleTest());
 }

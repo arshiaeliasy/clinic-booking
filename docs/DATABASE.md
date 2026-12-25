@@ -103,7 +103,7 @@ patients ──< appointments >── settings (کلید/مقدار)
 | `error` | TEXT | متن خطای سرویس |
 | `appointment_id` | INTEGER | نوبت مرتبط (اگر باشد) |
 
-همان پیام‌ها در فایل `data/sms-outbox.log` هم ثبت می‌شوند.
+اگر SMS غیرفعال باشد یا provider صریحاً `console` انتخاب شود، provider مؤثر `console` است. در این حالت رکورد با `provider='console'` و `status='logged'` ثبت می‌شود، شماره و متن در stdout چاپ می‌شوند و همان پیام در فایل `data/sms-outbox.log` (یا `SMS_OUTBOX_PATH`) نوشته می‌شود. نتیجهٔ داخلی `{ ok: true, provider: 'console', dev: true }` فقط موفقیت مسیر ثبت آزمایشی را نشان می‌دهد، نه ارسال یا تحویل پیامک. نوشتن رکورد و فایل best-effort است و خطای logging می‌تواند بدون شکست درخواست بلعیده شود؛ بنابراین outbox صف قابل‌اعتماد ارسال مجدد نیست و ممکن است شماره، متن و OTP حساس داشته باشد.
 
 ### `reviews` — نظرات و امتیاز بیماران (نسخهٔ ۳)
 

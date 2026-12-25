@@ -10,7 +10,7 @@ import { getDB, getSetting } from '../db.js';
 import { config } from '../config.js';
 
 export function backupDir() {
-  return path.join(config.root, 'data', 'backups');
+  return path.resolve(config.backupDir);
 }
 
 function stamp(date = new Date()) {

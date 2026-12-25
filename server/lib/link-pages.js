@@ -82,6 +82,24 @@ export function confirmResultPage({ ok, appointment, message }) {
   });
 }
 
+/** صفحهٔ خواندنی تأیید حضور؛ تغییر وضعیت فقط با ارسال صریح فرم انجام می‌شود. */
+export function confirmAskPage({ appointment, token, code }) {
+  return shell({
+    title: 'تأیید حضور در نوبت',
+    emoji: '',
+    heading: 'حضور خود را تأیید می‌کنید؟',
+    body: `<p>با تأیید حضور، نوبت شما نهایی می‌شود. لطفاً در ساعت مقرر در مطب حاضر باشید.</p>
+      ${row('بیمار', appointment.patient)}
+      ${row('روز', appointment.jalali)}
+      ${row('ساعت', appointment.time)}
+      ${row('کد رزرو', appointment.trackingCode)}
+      <form method="POST" action="/api/appointments/${escapeAttr(code)}/confirm-form" class="actions">
+        <input type="hidden" name="t" value="${escapeAttr(token)}" />
+        <button class="btn btn-primary btn-block" type="submit">بله، حضور من را تأیید کن</button>
+      </form>`,
+  });
+}
+
 /** صفحهٔ پرسش «لغو می‌کنید؟» — لغو فقط با دکمه انجام می‌شود */
 export function cancelAskPage({ appointment, token, code }) {
   return shell({
@@ -93,7 +111,7 @@ export function cancelAskPage({ appointment, token, code }) {
       ${row('بیمار', appointment.patient)}
       ${row('روز', appointment.jalali)}
       ${row('ساعت', appointment.time)}
-      <form method="POST" action="/api/appointments/${escapeAttr(code)}/cancel" class="actions">
+      <form method="POST" action="/api/appointments/${escapeAttr(code)}/cancel-form" class="actions">
         <input type="hidden" name="t" value="${escapeAttr(token)}" />
         <button class="btn btn-danger btn-block" type="submit">بله، نوبت را لغو کن</button>
       </form>
@@ -172,5 +190,23 @@ export function waitlistResultPage({ ok, appointment, message }) {
         <a class="btn btn-primary btn-block" href="/#account">مشاهدهٔ نوبت‌های من</a>
         <a class="btn btn-block" href="/tamas">آدرس و مسیریابی مطب</a>
       </div>`,
+  });
+}
+
+/** پیش‌نمایش پیشنهاد لیست انتظار؛ رزرو واقعی فقط با POST انجام می‌شود. */
+export function waitlistAskPage({ appointment, token }) {
+  return shell({
+    title: 'پذیرفتن نوبت آزادشده',
+    emoji: '',
+    heading: 'این نوبت آزادشده را می‌پذیرید؟',
+    body: `<p>برای ثبت قطعی نوبت به نام خود، دکمهٔ پذیرفتن را بزنید. باز کردن این صفحه به‌تنهایی نوبتی رزرو نمی‌کند.</p>
+      ${row('بیمار', appointment.patient)}
+      ${row('روز', appointment.jalali)}
+      ${row('ساعت', appointment.time)}
+      <form method="POST" action="/api/waitlist/claim-form" class="actions">
+        <input type="hidden" name="t" value="${escapeAttr(token)}" />
+        <button class="btn btn-primary btn-block" type="submit">بله، این نوبت را برای من ثبت کن</button>
+      </form>
+      <div class="actions"><a class="btn btn-block" href="/#booking">مشاهدهٔ نوبت‌های دیگر</a></div>`,
   });
 }

@@ -2,9 +2,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { openPage, sleep, pickDayWithSlots } from './cdp.mjs';
+import { requireIsolatedBrowserTarget } from './isolated-test-guard.mjs';
 
-const BASE = process.argv[2] || 'http://127.0.0.1:4321';
-const OUT = path.resolve('docs/screenshots');
+const { base: BASE, shots: OUT } = requireIsolatedBrowserTarget(process.argv[2], { adminPassword: true });
 fs.mkdirSync(OUT, { recursive: true });
 
 const page = await openPage(9222, { width: 1440, height: 1000 });
@@ -14,8 +14,8 @@ await page.goto(`${BASE}/`, { settle: 2400 });
 await page.screenshot(path.join(OUT, 'home-desktop.png'), { fullPage: true });
 
 // مسیر رزرو
-  await pickDayWithSlots(page);
-  await page.click('#slotsHost .slot:not(:disabled)');
+await pickDayWithSlots(page);
+await page.click('#slotsHost .slot:not(:disabled)');
 await sleep(250);
 await page.screenshot(path.join(OUT, 'booking-calendar.png'));
 
@@ -87,7 +87,7 @@ await page.send('Network.clearBrowserCookies');
 await page.goto(`${BASE}/admin`, { settle: 800 });
 await page.screenshot(path.join(OUT, 'admin-login.png'));
 
-await page.type('#password', process.env.ADMIN_PASSWORD || 'Arshia1385');
+await page.type('#password', process.env.ADMIN_PASSWORD);
 await page.click('#loginBtn');
 await page.waitFor(`document.querySelectorAll('#statHost .stat').length === 4`, 8000);
 await sleep(900);
@@ -162,4 +162,4 @@ await page.eval(`document.documentElement.setAttribute('data-theme', 'dark')`);
 await sleep(400);
 
 await page.close();
-console.log(`✔ اسکرین‌شات‌ها در ${OUT} ذخیره شد.`);
+console.log(`✔ اسکرین‌شات‌های اجرای ایزوله در ${OUT} ثبت شد و همراه fixture حذف می‌شوند.`);

@@ -97,6 +97,14 @@ export async function openPage(port, { width = 1440, height = 900 } = {}) {
   await send('Log.enable');
   await send('Network.enable');
   await send('Network.setCacheDisabled', { cacheDisabled: true });
+  // سایت یک Service Worker دارد (public/sw.js) که صفحه‌ها را کش می‌کند.
+  // در تست، پاسخِ کش‌شده می‌تواند وضعیت قدیمی (مثلاً فهرست نظرات خالی) را برگرداند
+  // و نتیجه را تصادفی کند. با این تنظیم، SW کاملاً دور زده می‌شود.
+  try {
+    await send('Network.setBypassServiceWorker', { bypass: true });
+  } catch {
+    /* نسخه‌های قدیمی CDP این فرمان را ندارند */
+  }
   await send('Emulation.setDeviceMetricsOverride', {
     width,
     height,
@@ -219,28 +227,69 @@ export async function openPage(port, { width = 1440, height = 900 } = {}) {
  *
  * @returns {{date: string|null, slots: number}}
  */
-export async function pickDayWithSlots(page, { waitMs = 8000 } = {}) {
-  const total = await page.eval(
-    `document.querySelectorAll('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)').length`
-  );
+export async function pickDayWithSlots(page, { maxDays = 60, candidates = 8 } = {}) {
+  // ۱) فهرست روزهایی که از نظر API ساعت آزاد دارند، از نزدیک به دور.
+  //    (ماه جاری ممکن است کامل پر باشد؛ روز آزاد می‌تواند در ماه بعد باشد.)
+  const freeDays = await page.eval(`(async () => {
+    const pad = (n) => String(n).padStart(2, '0');
+    const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const out = [];
+    const start = new Date();
+    for (let i = 0; i < ${Number(maxDays)}; i += 1) {
+      const d = new Date(start.getTime() + i * 86400000);
+      try {
+        const res = await fetch('/api/availability?date=' + iso(d));
+        if (!res.ok) continue;
+        const j = await res.json();
+        const slots = (j.day && j.day.slots) || [];
+        const free = slots.filter((s) => s.status === 'free').length;
+        if (free > 0) out.push({ date: iso(d), free });
+      } catch {
+        /* روز بعد */
+      }
+    }
+    return out;
+  })()`);
+  if (!freeDays.length) return { date: null, slots: 0, tried: 0 };
 
-  for (let i = 0; i < total; i += 1) {
-    const picked = await page.eval(`(() => {
-      const days = [...document.querySelectorAll('.calendar-day[data-date]:not(.is-disabled):not(.is-closed)')];
-      const day = days[${i}];
-      if (!day) return null;
+  // ۲) کاندیدها را یکی‌یکی امتحان می‌کنیم. «ساعت آزاد» با «ساعت قابل انتخاب»
+  //    یکی نیست: در ویزیت چنداسلاتی روزی که فقط یک ساعت آزاد دارد هیچ دکمهٔ فعالی
+  //    ندارد. پس تا پیدا شدن روزی با دکمهٔ فعال ادامه می‌دهیم.
+  const list = freeDays.slice(0, candidates);
+  for (let idx = 0; idx < list.length; idx += 1) {
+    const target = list[idx].date;
+
+    // تا رسیدن به ماهِ آن روز جلو می‌رویم
+    let reachable = false;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      reachable = await page.eval(`!!document.querySelector('.calendar-day[data-date="${target}"]')`);
+      if (reachable) break;
+      const advanced = await page.eval(`(() => {
+        const btn = document.querySelector('[aria-label="ماه بعد"]');
+        if (!btn || btn.disabled) return false;
+        btn.click();
+        return true;
+      })()`);
+      if (!advanced) break;
+      await sleep(500);
+    }
+    if (!reachable) continue;
+
+    const clicked = await page.eval(`(() => {
+      const day = document.querySelector('.calendar-day[data-date="${target}"]:not(.is-disabled):not(.is-closed)');
+      if (!day) return false;
       day.scrollIntoView({ block: 'center' });
       day.click();
-      return day.dataset.date || null;
+      return true;
     })()`);
-    if (!picked) break;
+    if (!clicked) continue;
 
     const started = Date.now();
-    while (Date.now() - started < waitMs) {
+    while (Date.now() - started < 6000) {
       const slots = await page.eval(`document.querySelectorAll('#slotsHost .slot:not(:disabled)').length`);
-      if (slots > 0) return { date: picked, slots };
+      if (slots > 0) return { date: target, slots, tried: idx + 1 };
       await sleep(120);
     }
   }
-  return { date: null, slots: 0 };
+  return { date: null, slots: 0, tried: list.length };
 }

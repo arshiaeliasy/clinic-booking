@@ -20,6 +20,9 @@ process.env.OTP_RESEND_SECONDS = '0';
 process.env.OTP_PHONE_MAX = '500';
 process.env.OTP_IP_MAX = '500';
 process.env.OTP_VERIFY_MAX = '500';
+process.env.CLINIC_TEST_MODE = '1';
+process.env.BACKUP_DIR = path.join(tmpDir, 'durable', 'backups');
+process.env.SMS_OUTBOX_PATH = path.join(tmpDir, 'durable', 'logs', 'sms-outbox.log');
 
 const { createServer } = await import('../server/index.js');
 const { closeDB, getDB, getSetting, setSetting } = await import('../server/db.js');
@@ -34,6 +37,7 @@ const { buildReport } = await import('../server/lib/reports.js');
 const { detectType } = await import('../server/lib/uploads.js');
 const { tehranNow } = await import('../server/lib/time.js');
 const { addDaysISO } = await import('../server/lib/jalali.js');
+const { icsStamp } = await import('../server/lib/ics.js');
 
 const server = createServer();
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -43,14 +47,17 @@ let adminCookie = '';
 let patientCookie = '';
 
 async function call(pathname, { method = 'GET', body, cookie, headers = {}, raw } = {}) {
+  const isForm = String(headers['Content-Type'] || headers['content-type'] || '').includes(
+    'application/x-www-form-urlencoded'
+  );
   const res = await fetch(base + pathname, {
     method,
     headers: {
-      ...(body || raw ? { 'Content-Type': 'application/json' } : {}),
+      ...((body || raw !== undefined) && !isForm ? { 'Content-Type': 'application/json' } : {}),
       ...(cookie ? { Cookie: cookie } : {}),
       ...headers,
     },
-    body: raw !== undefined ? raw : body ? JSON.stringify(body) : undefined,
+    body: raw !== undefined ? raw : isForm && body ? new URLSearchParams(body).toString() : body ? JSON.stringify(body) : undefined,
     redirect: 'manual',
   });
   const text = await res.text();
@@ -61,6 +68,18 @@ async function call(pathname, { method = 'GET', body, cookie, headers = {}, raw 
     data = { raw: text };
   }
   return { status: res.status, data, text, setCookie: res.headers.get('set-cookie'), headers: res.headers };
+}
+
+function form(token, fields = {}) {
+  return {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: { t: token, ...fields },
+  };
+}
+
+function linkToken(url) {
+  return new URL(url, base).searchParams.get('t') || '';
 }
 
 async function freeSlot(date) {
@@ -209,24 +228,39 @@ test('رزرو نوبت لینک‌های تقویم، تأیید و فرم پی
 });
 
 test('فایل تقویم معتبر و با زمان درست ساخته می‌شود', async () => {
-  const res = await call(booking.links.calendarIcs);
+  const res = await call(linkPath(booking.links.calendarIcs));
   assert.equal(res.status, 200);
   assert.match(res.headers.get('content-type') || '', /text\/calendar/);
   assert.ok(res.text.includes('BEGIN:VCALENDAR'));
   assert.ok(res.text.includes(`UID:${booking.trackingCode}@clinic-booking`));
-  assert.match(res.text, /DTSTART:\d{8}T\d{6}Z/);
+  assert.ok(res.text.includes(`DTSTART:${icsStamp(booking.date, booking.start)}`));
+  assert.ok(res.text.includes(`DTEND:${icsStamp(booking.date, booking.start, booking.durationMin || 20)}`));
+  assert.match(res.text, /DTSTAMP:\d{8}T\d{6}Z/);
+  assert.equal(res.text.includes('\r\n'), true, 'تقویم باید خطوط CRLF داشته باشد');
   assert.match(res.text, /BEGIN:VALARM/);
 
   const noToken = await call(`/api/appointments/${booking.trackingCode}/calendar.ics`);
   assert.equal(noToken.status, 404, 'بدون توکن یا موبایل نباید فایل تقویم بدهد');
   const withMobile = await call(
-    `/api/appointments/${booking.trackingCode}/calendar.ics?mobile=${booking.mobile.slice(-4)}`
+    `/api/appointments/${booking.trackingCode}/calendar.ics?mobile=${encodeURIComponent(booking.mobile)}`
   );
   assert.equal(withMobile.status, 200);
+  const shortMobile = await call(
+    `/api/appointments/${booking.trackingCode}/calendar.ics?mobile=${booking.mobile.slice(-4)}`
+  );
+  assert.equal(shortMobile.status, 404, 'چهار رقم آخر موبایل نباید دسترسی به تقویم بدهد');
 });
 
-test('لینک تأیید حضور نوبت را تأیید می‌کند', async () => {
-  const res = await call(booking.links.confirm);
+test('پیش‌واکشی تأیید فقط نمایش است و تأیید با POST ثبت می‌شود', async () => {
+  const preview = await call(linkPath(booking.links.confirm));
+  assert.equal(preview.status, 200);
+  assert.ok(preview.text.includes('تأیید حضور'));
+  assert.equal(
+    getDB().prepare('SELECT status, confirmed_at FROM appointments WHERE tracking_code = ?').get(booking.trackingCode).status,
+    'pending',
+    'GET نباید وضعیت را تغییر دهد'
+  );
+  const res = await call(`/api/appointments/${booking.trackingCode}/confirm-form`, form(linkToken(booking.links.confirm)));
   assert.equal(res.status, 200);
   assert.ok(res.text.includes('حضور شما تأیید شد'));
   const row = getDB().prepare('SELECT status, confirmed_at FROM appointments WHERE tracking_code = ?').get(booking.trackingCode);
@@ -241,15 +275,13 @@ test('لینک نامعتبر برای تأیید، صفحهٔ خطا می‌د�
 });
 
 test('فرم پیش از ویزیت ذخیره می‌شود', async () => {
-  const form = await call(booking.links.intake);
-  assert.equal(form.status, 200);
-  assert.ok(form.text.includes('فرم پیش از ویزیت'));
+  const preview = await call(booking.links.intake);
+  assert.equal(preview.status, 200);
+  assert.ok(preview.text.includes('فرم پیش از ویزیت'));
 
   const token = booking.links.intake.split('t=')[1];
   const posted = await call(`/api/appointments/${booking.trackingCode}/intake-form`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    raw: `t=${encodeURIComponent(token)}&complaint=${encodeURIComponent('گرفتگی بینی')}&duration=${encodeURIComponent('دو هفته')}&meds=${encodeURIComponent('هیچ')}&allergies=&history=&smoker=on`,
+    ...form(token, { complaint: 'گرفتگی بینی', duration: 'دو هفته', meds: 'هیچ', allergies: '', history: '', smoker: 'on' }),
   });
   assert.equal(posted.status, 200);
   assert.ok(posted.text.includes('فرم شما ثبت شد'));
@@ -268,7 +300,7 @@ test('بیمار می‌تواند نوبتش را جابه‌جا کند و س�
 
   const res = await call(`/api/appointments/${booking.trackingCode}/reschedule`, {
     method: 'POST',
-    body: { mobile: booking.mobile.slice(-4), date: newDate, startMinute: slot.start },
+    body: { mobile: booking.mobile, date: newDate, startMinute: slot.start },
   });
   assert.equal(res.status, 200, JSON.stringify(res.data));
   assert.equal(res.data.appointment.date, newDate);
@@ -294,7 +326,7 @@ test('محدودیت تعداد جابه‌جایی اعمال می‌شود', a
   const open = await findOpenDay(9);
   const res = await call(`/api/appointments/${booking.trackingCode}/reschedule`, {
     method: 'POST',
-    body: { mobile: booking.mobile.slice(-4), date: open.date, startMinute: open.slot.start },
+    body: { mobile: booking.mobile, date: open.date, startMinute: open.slot.start },
   });
   assert.equal(res.status, 409);
   setSetting('booking', { ...getSetting('booking'), maxReschedules: 2 });
@@ -352,13 +384,21 @@ test('ساعت آزاد لیست انتظار واقعاً به بیمار بع�
   assert.equal(offer.status, 200, JSON.stringify(offer.data));
 
   // لغو نوبت موجود → ساعت آزاد می‌شود
-  const cancel = await call(`/api/appointments/${created.data.appointment.trackingCode}/cancel`, {
+  const shortMobile = await call(`/api/appointments/${created.data.appointment.trackingCode}/cancel`, {
     method: 'POST',
     body: { mobile: '6677' },
   });
+  assert.equal(shortMobile.status, 404, 'موبایل کوتاه نباید هویت بیمار را احراز کند');
+  const cancel = await call(`/api/appointments/${created.data.appointment.trackingCode}/cancel`, {
+    method: 'POST',
+    body: { mobile: created.data.appointment.mobile },
+  });
   assert.equal(cancel.status, 200);
 
-  const claim = await call(linkPath(offer.data.link));
+  const preview = await call(linkPath(offer.data.link));
+  assert.equal(preview.status, 200, preview.text.slice(0, 200));
+  assert.equal(getDB().prepare('SELECT status FROM waitlist WHERE id = ?').get(entry.id).status, 'offered');
+  const claim = await call('/api/waitlist/claim-form', form(linkToken(offer.data.link)));
   assert.equal(claim.status, 200, claim.text.slice(0, 200));
   assert.ok(claim.text.includes('ثبت شد'));
 

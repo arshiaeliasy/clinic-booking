@@ -3,13 +3,13 @@
  *   npm run check:empty
  *   node tools/empty-state-check.mjs [http://127.0.0.1:4321]
  *
- * پیش‌نیاز: سروری که روی دیتابیس خالی/تازه بالا آمده باشد و Chrome با پورت
- * اشکال‌زدایی ۹۲۲۲. اگر روی همین دیتابیس `npm run demo` اجرا شده باشد، این
- * بررسی شکست می‌خورد (چون داده دارد)؛ پس روی یک سرور جداگانه اجرا کنید.
+ * اجرا فقط با runner ایزوله؛ سرور و دیتابیس موقت را خودش می‌سازد و حذف می‌کند.
+ * پیش‌نیاز: Chrome با پورت اشکال‌زدایی ۹۲۲۲.
  */
 import { openPage, sleep, pickDayWithSlots } from './cdp.mjs';
+import { requireIsolatedBrowserTarget } from './isolated-test-guard.mjs';
 
-const BASE = process.argv[2] || 'http://127.0.0.1:4321';
+const { base: BASE } = requireIsolatedBrowserTarget(process.argv[2], { adminPassword: true });
 const results = [];
 const check = (name, ok, detail = '') => {
   results.push({ name, ok, detail });
@@ -67,14 +67,14 @@ try {
   await page.type('#nationalCode', '0012345679');
   await page.click('#toStep2');
   await sleep(500);
-    await pickDayWithSlots(page);
-    const slots = await page.eval(`document.querySelectorAll('#slotsHost .slot').length`);
+  await pickDayWithSlots(page);
+  const slots = await page.eval(`document.querySelectorAll('#slotsHost .slot').length`);
   check('ساعت‌های آزاد روز اول نمایش داده می‌شود', slots === 12, `${slots} اسلات`);
 
   /* پنل مدیریت روی دیتابیس خالی */
   await page.send('Network.clearBrowserCookies');
   await page.goto(`${BASE}/admin`, { settle: 800 });
-  await page.type('#password', process.env.ADMIN_PASSWORD || 'Arshia1385');
+  await page.type('#password', process.env.ADMIN_PASSWORD);
   await page.click('#loginBtn');
   await page.waitFor(`document.querySelectorAll('#statHost .stat').length === 4`, 8000);
   await sleep(800);

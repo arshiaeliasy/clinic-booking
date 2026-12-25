@@ -3,8 +3,10 @@
  *   node tools/palette-check.mjs
  */
 import { openPage, pickDayWithSlots } from './cdp.mjs';
+import path from 'node:path';
+import { requireIsolatedBrowserTarget } from './isolated-test-guard.mjs';
 
-const BASE = process.argv[2] || 'http://127.0.0.1:4321';
+const { base: BASE, shots: SHOTS } = requireIsolatedBrowserTarget(process.argv[2], { adminPassword: true });
 
 const lum = ({ r, g, b }) => {
   const f = (v) => {
@@ -81,7 +83,6 @@ const elements = await page.eval(`(() => {
   const color = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).color : null; };
   const bgImage = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el).backgroundImage : null; };
   return {
-    eyebrow: color('.eyebrow'),
     chipIcon: color('.chip .icon'),
     credIcon: color('.cred .icon'),
     btnPrimaryBg: bgImage('.btn-primary'),
@@ -102,7 +103,6 @@ const elements = await page.eval(`(() => {
   };
 })()`);
 
-check('برچسب بخش فیروزه‌ای است', elements.eyebrow === 'rgb(62, 201, 176)', elements.eyebrow);
 check('آیکون اطلاعات فیروزه‌ای است', elements.chipIcon === 'rgb(62, 201, 176)', elements.chipIcon);
 check('آیکون سوابق سبز موفقیت است', elements.credIcon === 'rgb(78, 207, 160)', elements.credIcon);
 check('دکمهٔ اصلی یک سطحِ یکدست است، نه گرادیان', elements.btnPrimaryBg === 'none', (elements.btnPrimaryBg || '').slice(0, 60));
@@ -137,6 +137,11 @@ const contract = await page.eval(`(() => {
     return [r, g, b].map((v) => Math.round(v / 24)).join(',');
   };
   let hueGradients = 0, emojiNodes = 0, tracking = 0, weight800 = 0;
+  // قرارداد بازطراحی («پروندهٔ مطب»): بدون برچسب بالای تیتر، بدون شمارهٔ تزئینی،
+  // بدون تیلت هووری کارت‌ها، و سلسله‌مراتب از اندازه/رنگ — نه وزن سنگین.
+  const weightHistogram = {};
+  let heavyText = 0, smallText = 0, tiltCards = 0;
+  for (const el of document.querySelectorAll('.fx-tilt')) tiltCards += 1;
   for (const el of document.querySelectorAll('body *')) {
     const cs = getComputedStyle(el);
     const bi = cs.backgroundImage || '';
@@ -151,15 +156,56 @@ const contract = await page.eval(`(() => {
       if (text.trim()) {
         if (Math.abs(parseFloat(cs.letterSpacing)) > 0.05) tracking += 1;
         if (parseInt(cs.fontWeight, 10) >= 800) weight800 += 1;
+        const weight = parseInt(cs.fontWeight, 10);
+        weightHistogram[weight] = (weightHistogram[weight] || 0) + 1;
+        // متنِ درشتِ صفحهٔ بیمار (تیترها، آمار، شمارهٔ گام) نباید از ۶۰۰ سنگین‌تر شود
+        if (weight > 600 && parseFloat(cs.fontSize) >= 16 && el.offsetParent) heavyText += 1;
+        if (parseFloat(cs.fontSize) < 12 && el.offsetParent) smallText += 1;
       }
     }
   }
-  return { hueGradients, emojiNodes, tracking, weight800 };
+  return {
+    hueGradients, emojiNodes, tracking, weight800, weightHistogram, heavyText, smallText, tiltCards,
+    eyebrows: document.querySelectorAll('.eyebrow, .eyebrow-index, .card-index').length,
+    tiltScript: [...document.scripts].some((s) => /core\\/tilt\\.js/.test(s.src)),
+  };
 })()`);
 check('هیچ گرادیان چندرنگی در صفحه نیست', contract.hueGradients === 0, String(contract.hueGradients));
 check('هیچ ایموجی‌ای در رابط کاربری نیست', contract.emojiNodes === 0, String(contract.emojiNodes));
 check('هیچ متنی حروف‌فاصله ندارد (فارسی می‌شکند)', contract.tracking === 0, String(contract.tracking));
 check('هیچ متنی وزن ۸۰۰ ندارد', contract.weight800 === 0, String(contract.weight800));
+check('هیچ برچسب یا شمارهٔ بالای تیتر بخش‌ها نمانده', contract.eyebrows === 0, String(contract.eyebrows));
+check('هیچ کارتی با تیلت هووری سه‌بعدی نمانده', contract.tiltCards === 0 && contract.tiltScript === false, `${contract.tiltCards} کارت / اسکریپت=${contract.tiltScript}`);
+check('سلسله‌مراتب از وزن ۷۰۰ استفاده نمی‌کند (متن درشت ≤ ۶۰۰)', contract.heavyText === 0, `${contract.heavyText} متن؛ هیستوگرام=${JSON.stringify(contract.weightHistogram)}`);
+check('هیچ متنِ کوچک‌تر از ۱۲px در دید نیست', contract.smallText === 0, String(contract.smallText));
+
+/* ─── ۲ج. پالت قدیمی نباید هیچ‌جا رندر شود ───
+   هر رنگ سخت‌شده‌ای که از نسخهٔ قبل مانده باشد (نیلی 111,140,255، نیلی تیره
+   58,95,229، فیروزهٔ قدیم 52,209,196، بنفش 167,139,250) یعنی سیستم طراحی
+   دو اکسنت دارد. این آزمون همان انحراف را می‌گیرد. */
+const legacy = await page.eval(`(() => {
+  const OLD = [[111,140,255],[58,95,229],[52,209,196],[167,139,250],[174,190,255],[188,170,248]];
+  const near = (c) => OLD.some(([r,g,b]) => Math.abs(c[0]-r) <= 6 && Math.abs(c[1]-g) <= 6 && Math.abs(c[2]-b) <= 6);
+  const parse = (s) => { const m = /rgba?\\(([^)]+)\\)/.exec(s || ''); if (!m) return null;
+    const p = m[1].split(',').map(Number); return [p[0], p[1], p[2], p[3] ?? 1]; };
+  const hits = new Set();
+  for (const el of document.querySelectorAll('body *')) {
+    const cs = getComputedStyle(el);
+    const tag = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') +
+      (el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\\s+/)[0] : '');
+    for (const m of (cs.backgroundImage || '').matchAll(/rgba?\\([^)]*\\)/g)) {
+      const c = parse(m[0]); if (c && c[3] > 0.02 && near(c)) hits.add('گرادیان ' + tag);
+    }
+    for (const [prop, min] of [['backgroundColor', 0.02], ['color', 0.02], ['borderTopColor', 0.05]]) {
+      const c = parse(cs[prop]); if (c && c[3] > min && near(c)) hits.add(prop + ' ' + tag);
+    }
+    for (const m of (cs.boxShadow || '').matchAll(/rgba?\\([^)]*\\)/g)) {
+      const c = parse(m[0]); if (c && c[3] > 0.05 && near(c)) hits.add('سایه ' + tag);
+    }
+  }
+  return [...hits];
+})()`);
+check('هیچ رنگی از پالت قدیمی رندر نمی‌شود', legacy.length === 0, legacy.slice(0, 5).join(' , '));
 
 /* ─── ۳. رنگ انتخاب‌شده‌ها ─── */
   await pickDayWithSlots(page);
@@ -258,7 +304,7 @@ await new Promise((r) => setTimeout(r, 700));
 await sweep('ورود پنل — تم تاریک');
 
 // داشبورد پنل پس از ورود
-await page.type('#password', process.env.ADMIN_PASSWORD || 'Arshia1385');
+await page.type('#password', process.env.ADMIN_PASSWORD);
 await page.click('#loginBtn');
 await page.waitFor(`document.querySelectorAll('#statHost .stat').length === 4`, 8000);
 await new Promise((r) => setTimeout(r, 900));
@@ -279,7 +325,7 @@ await page.goto(`${BASE}/`, { settle: 1800 });
 await page.eval(`document.documentElement.setAttribute('data-theme', 'light')`);
 await new Promise((r) => setTimeout(r, 600));
 await sweep('صفحهٔ اصلی — تم روشن');
-await page.screenshot('docs/screenshots/home-light.png', { fullPage: true });
+await page.screenshot(path.join(SHOTS, 'home-light.png'), { fullPage: true });
 
 /* ─── صفحه‌های محتوایی (سئو) در هر دو تم ─── */
 for (const [path, label] of [

@@ -104,7 +104,7 @@ function paintAppointments() {
         .join('')
     : `<div class="empty" style="padding: 22px 8px">
          ${icon('calendar')}
-         <div style="color: var(--text); font-weight: 700; margin-bottom: 4px">نوبت فعالی ندارید</div>
+          <div class="empty-title">نوبت فعالی ندارید</div>
          <a href="#booking" class="text-xs" style="color: var(--brand-2)">همین حالا نوبت بگیرید</a>
        </div>`;
 

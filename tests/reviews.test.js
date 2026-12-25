@@ -225,7 +225,11 @@ test('وضعیت نامعتبر و شناسهٔ ناموجود مدیریت', as
 test('نظر با موبایل دارای نوبت، برچسب «بیمار تأییدشده» می‌گیرد', async () => {
   resetRateLimits();
   const mobile = '09121110000';
-  const free = await call('/api/availability?from=2026-12-05&to=2026-12-25');
+  const tehranISO = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(date);
+  const now = new Date();
+  const from = tehranISO(now);
+  const to = tehranISO(new Date(now.getTime() + 20 * 86400000));
+  const free = await call(`/api/availability?from=${from}&to=${to}`);
   const day = free.data.days.find((d) => d.open && d.counts.free > 0);
   const slot = day.slots.find((s) => s.available);
 

@@ -65,7 +65,7 @@ export function buildIcs(appt) {
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${appt.trackingCode}@clinic-booking`,
-    `DTSTAMP:${icsStamp(new Date().toISOString().slice(0, 10), new Date().getUTCHours() * 60)}`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')}`,
     `DTSTART:${icsStamp(appt.date, appt.startMinute)}`,
     `DTEND:${icsStamp(appt.date, appt.startMinute, appt.durationMin || 20)}`,
     `SUMMARY:${escapeText(title)}`,

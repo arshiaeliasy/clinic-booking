@@ -14,7 +14,7 @@ function paintChrome(theme) {
     btn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#eef3fb' : '#060c17');
+  if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f1ea' : '#0b0d10');
   document.documentElement.style.colorScheme = theme;
 }
 

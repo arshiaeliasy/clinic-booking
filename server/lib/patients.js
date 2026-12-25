@@ -27,6 +27,14 @@ export function isValidPhone(input) {
   return /^09\d{9}$/.test(normalizePhone(input));
 }
 
+// بازیابی نوبت فقط با تطابق کامل انجام می‌شود؛ پیشوند/پسوند یا چسباندن
+// دو شماره ممکن است نوبت شخص دیگر را افشا یا تغییر دهد.
+export function mobileIdentityMatches(stored, supplied) {
+  const expected = normalizePhone(stored);
+  const actual = normalizePhone(supplied);
+  return isValidPhone(expected) && isValidPhone(actual) && expected === actual;
+}
+
 function hashCode(phone, code) {
   // کلید از getOtpSecret می‌آید: اگر تنظیمات خالی باشد، خودش می‌سازد و ذخیره می‌کند
   return crypto.createHash('sha256').update(`${phone}|${code}|${getOtpSecret()}`).digest('hex');

@@ -30,6 +30,12 @@ export const config = {
   root: ROOT,
   publicDir: path.join(ROOT, 'public'),
   dbPath: process.env.CLINIC_DB || path.join(ROOT, 'data', 'clinic.db'),
+  isProduction: IS_PRODUCTION,
+  /** بازگرداندن کد OTP فقط با انتخاب صریح در آزمون/توسعه؛ هرگز در production */
+  exposeTestOtp: !IS_PRODUCTION && process.env.CLINIC_TEST_MODE === '1',
+  /** مسیرهای قابل انتقال به دیسک دائمی در میزبانی */
+  backupDir: process.env.BACKUP_DIR || path.join(ROOT, 'data', 'backups'),
+  smsOutboxPath: process.env.SMS_OUTBOX_PATH || path.join(ROOT, 'data', 'sms-outbox.log'),
   /** پوشهٔ پیوست‌ها (بیرون از public تا مستقیم قابل دانلود نباشد) */
   uploadDir: process.env.UPLOAD_DIR || path.join(ROOT, 'data', 'uploads'),
   /**

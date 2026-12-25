@@ -324,13 +324,13 @@ body.admin-body {
 }
 
 .week-day:hover {
-  border-color: rgba(111, 140, 255, 0.35);
+  border-color: var(--brand-ring);
   transform: translateY(-1px);
 }
 
 .week-day.is-selected {
-  border-color: rgba(111, 140, 255, 0.6);
-  background: rgba(111, 140, 255, 0.12);
+  border-color: var(--brand);
+  background: var(--brand-soft);
 }
 
 .week-day.is-closed {
@@ -369,12 +369,12 @@ body.admin-body {
   padding: 9px 12px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: rgba(10, 17, 30, 0.5);
+  background: var(--neutral-soft);
   transition: border-color 0.18s, background 0.18s;
 }
 
 .tl-row:hover {
-  border-color: rgba(150, 180, 220, 0.28);
+  border-color: var(--line-strong);
 }
 
 .tl-row.is-booked {
@@ -409,7 +409,7 @@ body.admin-body {
 
 .tl-name {
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -459,7 +459,7 @@ body.admin-body {
 .board-col {
   border-radius: 14px;
   border: 1px solid var(--line);
-  background: rgba(10, 17, 30, 0.45);
+  background: var(--neutral-soft);
   padding: 10px;
   min-height: 180px;
 }
@@ -487,18 +487,18 @@ body.admin-body {
   width: 100%;
   text-align: right;
   padding: 7px 8px;
-  border-radius: 9px;
-  background: rgba(111, 140, 255, 0.1);
-  border: 1px solid rgba(111, 140, 255, 0.18);
-  margin-bottom: 6px;
+    border-radius: 9px;
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-ring);
+    margin-bottom: 6px;
   font-size: 13px;
   cursor: pointer;
   transition: background 0.15s;
 }
 
-.board-item:hover {
-  background: rgba(111, 140, 255, 0.2);
-}
+  .board-item:hover {
+    background: var(--brand-ring);
+  }
 
 .board-item b {
   display: block;
@@ -529,9 +529,9 @@ body.admin-body {
 }
 
 .cal-admin .calendar-day .cell-count {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--brand-2);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .cal-admin .calendar-day.is-selected .cell-count {
@@ -598,22 +598,22 @@ body.admin-body {
   border-bottom: 0;
 }
 
-.patient-row:hover {
-  background: rgba(111, 140, 255, 0.05);
-}
+  .patient-row:hover {
+    background: var(--tint-1);
+  }
 
 .avatar {
   width: 38px;
-  height: 38px;
-  border-radius: 11px;
-  display: grid;
-  place-items: center;
-  font-weight: 600;
-  font-size: 13px;
-  flex: none;
-  background: rgba(111, 140, 255, 0.14);
-  border: 1px solid rgba(111, 140, 255, 0.22);
-  color: #b4cefb;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    font-size: 13px;
+    flex: none;
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-ring);
+    color: var(--brand);
 }
 
 /* ─── تنظیمات ─────────────────────────────────────────────────────────── */
@@ -646,11 +646,11 @@ body.admin-body {
     transform var(--dur-fast) var(--ease);
 }
 
-.day-chip.is-on {
-  background: rgba(111, 140, 255, 0.16);
-  border-color: rgba(111, 140, 255, 0.45);
-  color: #d5e3fc;
-}
+  .day-chip.is-on {
+    background: var(--brand-soft);
+    border-color: var(--brand-ring);
+    color: var(--brand);
+  }
 
 .tag-list {
   display: flex;
@@ -735,7 +735,7 @@ body.admin-body {
   padding: 1px 7px;
   border-radius: var(--radius-xs);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   background: var(--tint-2);
   color: var(--text-dim);
 }

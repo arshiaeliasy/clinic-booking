@@ -18,6 +18,7 @@ process.env.ADMIN_PASSWORD = 'SecretPass123';
 process.env.RATE_BOOK_LIMIT = '1000';
 process.env.RATE_TRACK_LIMIT = '1000';
 process.env.RATE_API_LIMIT = '100000';
+process.env.CLINIC_TEST_MODE = '1';
 
 const { createServer } = await import('../server/index.js');
 const { closeDB } = await import('../server/db.js');
@@ -67,9 +68,17 @@ const validPatient = () => ({
 });
 
 async function firstFreeSlot() {
-  const res = await req('/api/availability?from=2026-12-05&to=2026-12-20');
+  // بازهٔ پویا به وقت تهران؛ تاریخ ثابت با گذر زمان همهٔ روزها را گذشته می‌کند.
+  const tehranISO = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(date);
+  const now = new Date();
+  const from = tehranISO(now);
+  const to = tehranISO(new Date(now.getTime() + 15 * 86400000));
+  const res = await req(`/api/availability?from=${from}&to=${to}`);
+  assert.equal(res.status, 200, JSON.stringify(res.data));
   const day = res.data.days.find((d) => d.open && d.counts.free > 0);
+  assert.ok(day, 'باید حداقل یک روز باز با اسلات آزاد وجود داشته باشد');
   const slot = day.slots.find((s) => s.available);
+  assert.ok(slot, 'روز باز باید حداقل یک اسلات قابل رزرو داشته باشد');
   return { date: day.date, startMinute: slot.start };
 }
 
@@ -379,8 +388,13 @@ test('API عمومی اطلاعات بیمار را لو نمی‌دهد', async
   assert.equal(wrongMobile.status, 404);
   assert.equal(noMobile.data.error, wrongMobile.data.error, 'پیام خطا نباید وجود کد را لو بدهد');
 
-  // موبایل صحیح → موفق
-  const ok = await req(`/api/appointments/${code}?mobile=${patient.mobile.slice(-4)}`);
+  // چهار رقم آخر به‌تنهایی احراز هویت نیست و نباید کد را قابل استخراج کند.
+  const suffixMobile = await req(`/api/appointments/${code}?mobile=${patient.mobile.slice(-4)}`);
+  assert.equal(suffixMobile.status, 404);
+  assert.equal(noMobile.data.error, suffixMobile.data.error, 'چهار رقم آخر نباید پاسخ متفاوتی بسازد');
+
+  // موبایل کامل صحیح → موفق
+  const ok = await req(`/api/appointments/${code}?mobile=${patient.mobile}`);
   assert.equal(ok.status, 200);
   assert.equal(ok.data.appointment.trackingCode, code);
 
@@ -400,7 +414,11 @@ test('robots.txt مسیرهای مدیریتی را می‌بندد', async () =
 
 /* ═══ ۹. یکپارچگی داده ═══ */
 test('رزرو هم‌زمان: فقط به تعداد اسلات‌ها موفقیت', async () => {
-  const res = await req('/api/availability?from=2026-12-21&to=2026-12-30');
+  const tehranISO = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(date);
+  const now = new Date();
+  const from = tehranISO(new Date(now.getTime() + 5 * 86400000));
+  const to = tehranISO(new Date(now.getTime() + 14 * 86400000));
+  const res = await req(`/api/availability?from=${from}&to=${to}`);
   const day = res.data.days.find((d) => d.open && d.counts.free >= 3);
   const slots = day.slots.filter((s) => s.available).slice(0, 3);
 

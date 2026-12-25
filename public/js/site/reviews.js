@@ -20,6 +20,13 @@ const state = {
 };
 
 const STARS = [5, 4, 3, 2, 1];
+const REVIEW_FIELDS = {
+  rating: '#starPicker',
+  name: '#rvName',
+  mobile: '#rvMobile',
+  body: '#rvBody',
+};
+let reviewFocusTimer = null;
 
 export const starsHtml = (rating, { size = 'sm' } = {}) =>
   `<span class="stars stars-${size}" role="img" aria-label="امتیاز ${fa(rating)} از ۵">${[1, 2, 3, 4, 5]
@@ -101,7 +108,7 @@ function renderList() {
     host.innerHTML = `
       <div class="empty">
         ${icon('quote')}
-        <div style="color:var(--text);font-weight:700;margin-bottom:4px">هنوز نظری منتشر نشده است</div>
+        <div class="empty-title">هنوز نظری منتشر نشده است</div>
         <div class="text-xs">اولین نفری باشید که تجربهٔ خود را می‌نویسد.</div>
       </div>`;
   } else {
@@ -142,10 +149,12 @@ async function loadReviews({ reset = false } = {}) {
 
 /* ─── فرم ثبت نظر ─────────────────────────────────────────────────────── */
 function paintStars(value) {
+  const tabStop = value || 1;
   for (const btn of document.querySelectorAll('#starPicker .star')) {
     const n = Number(btn.dataset.star);
     btn.classList.toggle('is-on', n <= value);
     btn.setAttribute('aria-checked', String(n === value));
+    btn.tabIndex = n === tabStop ? 0 : -1;
   }
   const label = document.querySelector('#starPicker');
   if (label) label.dataset.value = String(value);
@@ -153,25 +162,90 @@ function paintStars(value) {
 
 function openForm(scroll = true) {
   $('#reviewFormCard').classList.remove('hidden');
-  if (scroll) $('#reviewFormCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  setTimeout(() => $('#rvName')?.focus(), 250);
+  clearTimeout(reviewFocusTimer);
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (scroll) {
+    const behavior = reducedMotion ? 'auto' : 'smooth';
+    $('#reviewFormCard').scrollIntoView({ behavior, block: 'center' });
+  }
+  if (reducedMotion || !scroll) $('#rvName')?.focus({ preventScroll: true });
+  else reviewFocusTimer = setTimeout(() => $('#rvName')?.focus({ preventScroll: true }), 250);
 }
 
 function closeForm() {
+  clearTimeout(reviewFocusTimer);
   $('#reviewFormCard').classList.add('hidden');
   $('#reviewFormCard')?.reset();
+  state.rating = 0;
+  paintStars(0);
+  clearErrors();
+  $('#writeReview')?.focus({ preventScroll: true });
 }
 
 function setError(name, message) {
-  const node = document.querySelector(`[data-error="${name}"]`);
+  const node = Array.from(document.querySelectorAll('#reviewFormCard [data-error]')).find(
+    (item) => item.dataset.error === name
+  );
   if (!node) return;
   node.closest('.field')?.classList.add('has-error');
   node.textContent = message;
+  document.querySelector(REVIEW_FIELDS[name])?.setAttribute('aria-invalid', 'true');
 }
 
 function clearErrors() {
   document.querySelectorAll('#reviewFormCard .field.has-error').forEach((f) => f.classList.remove('has-error'));
-  document.querySelectorAll('#reviewFormCard .field-error').forEach((n) => (n.textContent = ''));
+  document.querySelectorAll('#reviewFormCard .field-error:not(#reviewError)').forEach((n) => (n.textContent = ''));
+  Object.values(REVIEW_FIELDS).forEach((selector) => document.querySelector(selector)?.removeAttribute('aria-invalid'));
+  const summary = $('#reviewError');
+  if (summary) {
+    summary.textContent = '';
+    summary.classList.add('hidden');
+  }
+}
+
+function clearFieldError(name) {
+  const field = document.querySelector(REVIEW_FIELDS[name]);
+  if (name === 'rating' && !state.rating) return;
+  if (name === 'name' && field.value.trim().length < 2) return;
+  if (name === 'mobile') {
+    const mobile = en(field.value).replace(/[\s-]/g, '');
+    if (mobile && !/^09\d{9}$/.test(mobile)) return;
+  }
+  if (name === 'body' && field.value.trim().length < (state.minLength || 10)) return;
+  const node = Array.from(document.querySelectorAll('#reviewFormCard [data-error]')).find(
+    (item) => item.dataset.error === name
+  );
+  if (node) {
+    node.textContent = '';
+    node.closest('.field')?.classList.remove('has-error');
+  }
+  document.querySelector(REVIEW_FIELDS[name])?.removeAttribute('aria-invalid');
+  if (!document.querySelector('#reviewFormCard .field.has-error')) {
+    const summary = $('#reviewError');
+    if (summary) {
+      summary.textContent = '';
+      summary.classList.add('hidden');
+    }
+  }
+}
+
+function showReviewError(message, focus = true) {
+  const summary = $('#reviewError');
+  if (!summary) return;
+  summary.textContent = message;
+  summary.classList.remove('hidden');
+  if (focus) summary.focus({ preventScroll: true });
+}
+
+function focusFirstError(errors) {
+  const name = Object.keys(REVIEW_FIELDS).find((field) => errors[field]);
+  if (!name) {
+    showReviewError('اطلاعات نظر کامل نیست.');
+    return;
+  }
+  let target = document.querySelector(REVIEW_FIELDS[name]);
+  if (name === 'rating') target = target?.querySelector('.star[tabindex="0"], .star');
+  target?.focus({ preventScroll: true });
 }
 
 async function submitReview(event) {
@@ -192,6 +266,8 @@ async function submitReview(event) {
 
   if (Object.keys(errors).length) {
     for (const [k, v] of Object.entries(errors)) setError(k, v);
+    showReviewError('لطفاً خطاهای فرم را برطرف کنید.', false);
+    focusFirstError(errors);
     toast('لطفاً خطاهای فرم را برطرف کنید.', 'warn');
     return;
   }
@@ -209,8 +285,6 @@ async function submitReview(event) {
     });
     toast(res.message, 'success', 7000);
     closeForm();
-    state.rating = 0;
-    paintStars(0);
     if (res.pending) {
       // نظر در انتظار تأیید است و در فهرست عمومی دیده نمی‌شود
       const host = $('#reviewsList');
@@ -226,8 +300,11 @@ async function submitReview(event) {
   } catch (err) {
     if (err.status === 422 && err.details) {
       for (const [field, message] of Object.entries(err.details)) setError(field, message);
+      showReviewError('اطلاعات نظر کامل نیست.', false);
+      focusFirstError(err.details);
       toast('اطلاعات نظر کامل نیست.', 'warn');
     } else {
+      showReviewError(err.message);
       toast(err.message, 'error', 6000);
     }
   } finally {
@@ -248,23 +325,38 @@ export function initReviews(settings = {}) {
   $('#writeReview')?.addEventListener('click', () => openForm());
   $('#cancelReview')?.addEventListener('click', closeForm);
   $('#reviewFormCard')?.addEventListener('submit', submitReview);
+  for (const [name, selector] of Object.entries(REVIEW_FIELDS)) {
+    if (name === 'rating') continue;
+    document.querySelector(selector)?.addEventListener('input', () => clearFieldError(name));
+  }
   $('#loadMoreReviews')?.addEventListener('click', () => loadReviews());
 
   const picker = $('#starPicker');
   if (picker) {
+    const selectRating = (value, focus = false) => {
+      state.rating = Math.min(5, Math.max(1, value));
+      paintStars(state.rating);
+      clearFieldError('rating');
+      if (focus) picker.querySelector(`[data-star="${state.rating}"]`)?.focus({ preventScroll: true });
+    };
     picker.addEventListener('click', (event) => {
       const btn = event.target.closest('.star');
       if (!btn) return;
-      state.rating = Number(btn.dataset.star);
-      paintStars(state.rating);
+      selectRating(Number(btn.dataset.star), true);
     });
-    // پیمایش با کلیدهای جهت‌دار برای دسترس‌پذیری
+    // جهت بصری ستاره‌ها LTR است؛ کلیدهای عمودی نیز همان افزایش/کاهش را دارند.
     picker.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      if (event.key === 'Home' || event.key === 'End') {
+        event.preventDefault();
+        selectRating(event.key === 'Home' ? 1 : 5, true);
+        return;
+      }
+      const moves = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 };
+      if (!(event.key in moves)) return;
       event.preventDefault();
-      const step = event.key === 'ArrowRight' ? 1 : -1;
-      state.rating = Math.min(5, Math.max(1, (state.rating || 0) + step));
-      paintStars(state.rating);
+      const current = Number(event.target.closest('.star')?.dataset.star) || state.rating || 1;
+      const next = ((current - 1 + moves[event.key] + 5) % 5) + 1;
+      selectRating(next, true);
     });
   }
 

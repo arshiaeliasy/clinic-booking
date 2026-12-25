@@ -73,12 +73,61 @@ export function toast(message, type = 'success', timeout = 4200) {
 }
 
 /* ─── مودال ───────────────────────────────────────────────────────────── */
+const modalStack = [];
+let modalId = 0;
+
+function focusableNodes(root) {
+  return $$(
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    root
+  ).filter((node) => !node.closest('[hidden], .hidden, [aria-hidden="true"], [inert]') && node.getClientRects().length);
+}
+
+function canRestoreFocus(node) {
+  return Boolean(
+    node?.isConnected &&
+      !node.disabled &&
+      !node.closest?.('[hidden], .hidden, [aria-hidden="true"], [inert]') &&
+      node.getClientRects?.().length &&
+      node.matches?.('a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]')
+  );
+}
+
+function trapFocus(event, box) {
+  const nodes = focusableNodes(box);
+  if (!nodes.length) {
+    event.preventDefault();
+    box.tabIndex = -1;
+    box.focus({ preventScroll: true });
+    return;
+  }
+  const first = nodes[0];
+  const last = nodes[nodes.length - 1];
+  const outside = document.activeElement === box || !box.contains(document.activeElement);
+  if (event.shiftKey && (document.activeElement === first || outside)) {
+    event.preventDefault();
+    last.focus({ preventScroll: true });
+  } else if (!event.shiftKey && (document.activeElement === last || outside)) {
+    event.preventDefault();
+    first.focus({ preventScroll: true });
+  }
+}
+
 export function openModal({ title, body, footer, width = '560px', onClose } = {}) {
+  const previousFocus = document.activeElement;
   const backdrop = el('div', { class: 'modal-backdrop' });
   const box = el('div', { class: 'modal', style: `width:min(${width}, 100%)`, role: 'dialog', 'aria-modal': 'true' });
+  const titleNode = el('div', { class: 'card-title', text: title || '' });
+  const id = `modal-${++modalId}`;
+  if (title) {
+    titleNode.id = `${id}-title`;
+    box.setAttribute('aria-labelledby', titleNode.id);
+  } else {
+    box.setAttribute('aria-label', 'گفتگو');
+  }
 
   const head = el('div', { class: 'modal-head' }, [
-    el('div', { class: 'card-title', text: title || '' }),
+    titleNode,
     el('button', { class: 'btn btn-ghost btn-icon', 'aria-label': 'بستن', html: icon('close'), onClick: close }),
   ]);
 
@@ -94,13 +143,50 @@ export function openModal({ title, body, footer, width = '560px', onClose } = {}
   }
   backdrop.append(box);
 
+  let closed = false;
+  const entry = { backdrop, box };
+
+  function focusFirst() {
+    const control = focusableNodes(bodyNode).find((node) => node.matches('input, select, textarea'));
+    const target = control || focusableNodes(box)[0] || box;
+    if (target === box) box.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+
   function close() {
+    if (closed) return;
+    closed = true;
+    const index = modalStack.indexOf(entry);
+    if (index >= 0) modalStack.splice(index, 1);
     backdrop.remove();
     document.removeEventListener('keydown', onKey);
+    document.removeEventListener('focusin', onFocusIn);
     onClose?.();
+    if (canRestoreFocus(previousFocus)) {
+      previousFocus.focus({ preventScroll: true });
+      return;
+    }
+    const parent = modalStack.at(-1);
+    if (parent) {
+      const target = focusableNodes(parent.box)[0] || parent.box;
+      if (target === parent.box) parent.box.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    }
+  }
+
+  function onFocusIn(e) {
+    if (closed || modalStack.at(-1) !== entry || box.contains(e.target)) return;
+    const target = focusableNodes(box)[0] || box;
+    if (target === box) box.tabIndex = -1;
+    target.focus({ preventScroll: true });
   }
 
   function onKey(e) {
+    if (modalStack.at(-1) !== entry) return;
+    if (e.key === 'Tab') {
+      trapFocus(e, box);
+      return;
+    }
     if (e.key === 'Escape') close();
   }
 
@@ -108,7 +194,10 @@ export function openModal({ title, body, footer, width = '560px', onClose } = {}
     if (e.target === backdrop) close();
   });
   document.addEventListener('keydown', onKey);
+  document.addEventListener('focusin', onFocusIn);
   document.body.append(backdrop);
+  modalStack.push(entry);
+  focusFirst();
 
   return { close, box, body: bodyNode };
 }

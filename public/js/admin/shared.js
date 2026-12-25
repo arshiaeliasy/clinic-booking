@@ -282,10 +282,24 @@ export async function openBookingModal({ date, startMinute, onSaved } = {}) {
     el('button', { class: 'btn btn-ghost', text: 'انصراف', onClick: () => modal.close() }),
   ];
 
-  const modal = openModal({ title: 'ثبت نوبت دستی', body, footer, width: '720px' });
-
   const slotSelect = body.querySelector('#mSlot');
   const hint = body.querySelector('#mSlotHint');
+  let modalOpen = true;
+  let slotRequestVersion = 0;
+  let slotLoad = null;
+
+  const modal = openModal({
+    title: 'ثبت نوبت دستی',
+    body,
+    footer,
+    width: '720px',
+    onClose: () => {
+      modalOpen = false;
+      slotRequestVersion += 1;
+      slotLoad = null;
+      slotSelect.disabled = true;
+    },
+  });
 
   const j = jalaliOf(selectedDate);
   const calendar = createCalendar(body.querySelector('#modalCalendar'), {
@@ -304,38 +318,65 @@ export async function openBookingModal({ date, startMinute, onSaved } = {}) {
   });
 
   async function loadSlots(iso) {
+    if (slotLoad?.iso === iso) return slotLoad.promise;
+    const requestVersion = ++slotRequestVersion;
+
+    dayData = null;
+    selectedStart = null;
+    slotSelect.value = '';
+    slotSelect.disabled = true;
     slotSelect.innerHTML = '<option value="">در حال بارگذاری…</option>';
     hint.textContent = '';
-    try {
-      const res = await api.get(`/api/admin/availability${query({ from: iso, to: iso })}`);
-      const day = res.days[0];
-      dayData = day;
-      const free = day.slots.filter((s) => s.status === 'free');
-      if (!day.open) {
-        slotSelect.innerHTML = '<option value="">مطب تعطیل است</option>';
-        hint.textContent = day.closedReason || 'این روز تعطیل است.';
-        return;
+    const promise = (async () => {
+      try {
+        const res = await api.get(`/api/admin/availability${query({ from: iso, to: iso })}`);
+        if (!modalOpen || requestVersion !== slotRequestVersion || selectedDate !== iso) return;
+        if (!Array.isArray(res?.days)) throw new Error('پاسخ ساعت‌های روز معتبر نیست.');
+        const day = res.days.find((entry) => entry?.date === iso && Array.isArray(entry.slots));
+        if (!day) throw new Error('پاسخ ساعت‌های روز معتبر نیست.');
+        dayData = day;
+        const free = day.slots.filter((s) => s.status === 'free');
+        if (!day.open) {
+          slotSelect.innerHTML = '<option value="">مطب تعطیل است</option>';
+          hint.textContent = day.closedReason || 'این روز تعطیل است.';
+          return;
+        }
+        if (!free.length) {
+          slotSelect.innerHTML = '<option value="">ساعت آزادی نیست</option>';
+          hint.textContent = 'برای این روز ساعت آزادی باقی نمانده است.';
+          return;
+        }
+        slotSelect.innerHTML =
+          '<option value="">انتخاب ساعت…</option>' +
+          free.map((s) => `<option value="${s.start}">${fa(s.time)}</option>`).join('');
+        if (selectedStart != null) slotSelect.value = String(selectedStart);
+        hint.textContent = `${fa(free.length)} ساعت آزاد در ${escapeHtml(day.label)}`;
+      } catch (err) {
+        if (!modalOpen || requestVersion !== slotRequestVersion || selectedDate !== iso) return;
+        slotSelect.innerHTML = '<option value="">خطا در دریافت ساعت‌ها</option>';
+        hint.textContent = err.message;
+      } finally {
+        if (modalOpen && requestVersion === slotRequestVersion && selectedDate === iso) {
+          slotSelect.disabled = false;
+          if (slotLoad?.promise === promise) slotLoad = null;
+        }
       }
-      if (!free.length) {
-        slotSelect.innerHTML = '<option value="">ساعت آزادی نیست</option>';
-        hint.textContent = 'برای این روز ساعت آزادی باقی نمانده است.';
-        return;
-      }
-      slotSelect.innerHTML =
-        '<option value="">انتخاب ساعت…</option>' +
-        free.map((s) => `<option value="${s.start}">${fa(s.time)}</option>`).join('');
-      if (selectedStart != null) slotSelect.value = String(selectedStart);
-      hint.textContent = `${fa(free.length)} ساعت آزاد در ${escapeHtml(day.label)}`;
-    } catch (err) {
-      slotSelect.innerHTML = '<option value="">خطا در دریافت ساعت‌ها</option>';
-      hint.textContent = err.message;
-    }
+    })();
+    slotLoad = { iso, promise };
+    return promise;
   }
 
   await loadSlots(selectedDate);
 
   modal.box.querySelector('#mSubmit').addEventListener('click', async (event) => {
+    if (!modalOpen) return;
     const btn = event.currentTarget;
+    const start = slotSelect.value ? Number(slotSelect.value) : null;
+    const selectable = dayData?.date === selectedDate && dayData.slots.some((slot) => slot.status === 'free' && slot.start === start);
+    if (!selectable) {
+      toast(slotSelect.disabled ? 'لطفاً تا دریافت ساعت‌های روز صبر کنید.' : 'ساعت نوبت را انتخاب کنید.', 'warn');
+      return;
+    }
     const payload = {
       firstName: body.querySelector('#mFirst').value.trim(),
       lastName: body.querySelector('#mLast').value.trim(),
@@ -348,7 +389,7 @@ export async function openBookingModal({ date, startMinute, onSaved } = {}) {
       note: body.querySelector('#mNote').value.trim(),
       forSelf: true,
       date: selectedDate,
-      startMinute: slotSelect.value ? Number(slotSelect.value) : null,
+      startMinute: start,
     };
 
     if (!payload.startMinute && payload.startMinute !== 0) {
@@ -376,7 +417,7 @@ export async function openBookingModal({ date, startMinute, onSaved } = {}) {
       } else {
         toast(err.message, 'error');
       }
-      if (err.status === 409) loadSlots(selectedDate);
+      if (modalOpen && err.status === 409) loadSlots(selectedDate);
     } finally {
       setBusy(btn, false);
     }

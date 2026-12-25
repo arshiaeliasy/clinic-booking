@@ -5,18 +5,19 @@
  *
  * اطلاعات از دیتابیس خوانده می‌شود و با Chrome headless (پورت ۹۲۲۲) رندر می‌شود
  * تا متن فارسی با اتصال درست حروف و نیم‌فاصله نمایش داده شود.
+ * پالت تصویر همان پالت «مرکب و کاغذ» سایت است (یک اکسنت فیروزه‌ای، بدون گرادیان چندرنگ).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { openDB, getSetting, closeDB } from '../server/db.js';
-import { openPage, sleep } from './cdp.mjs';
+import { openPage } from './cdp.mjs';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
 const OUT = path.resolve('public', 'og-image.png');
 
 function fontDataUrl(file) {
-  const buf = fs.readFileSync(path.join('public', 'fonts', 'vazirmatn', file));
+  const buf = fs.readFileSync(path.join('public', 'fonts', 'estedad', file));
   return `data:font/woff2;base64,${buf.toString('base64')}`;
 }
 
@@ -41,42 +42,44 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8" />
 <style>
-  @font-face { font-family: Vazirmatn; font-weight: 400; src: url(${fontDataUrl('vazirmatn-arabic-400-normal.woff2')}) format('woff2'); }
-  @font-face { font-family: Vazirmatn; font-weight: 800; src: url(${fontDataUrl('vazirmatn-arabic-800-normal.woff2')}) format('woff2'); }
+  @font-face {
+    font-family: Estedad;
+    font-weight: 100 900;
+    src: url(${fontDataUrl('estedad-variable.woff2')}) format('woff2');
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden;
-    font-family: Vazirmatn, Tahoma, sans-serif;
-    background: radial-gradient(900px 520px at 88% -6%, rgba(82,200,222,.20), transparent 62%),
-                radial-gradient(760px 480px at 6% 8%, rgba(91,156,248,.24), transparent 64%),
-                linear-gradient(180deg, #0b1424, #070c18 55%);
-    color: #dfe8f5; padding: 62px 68px; display: flex; flex-direction: column;
+    font-family: Estedad, Tahoma, sans-serif;
+    background: radial-gradient(760px 460px at 90% -10%, rgba(62, 201, 176, 0.16), transparent 65%), #0b0d10;
+    color: #e9ecf1; padding: 62px 72px; display: flex; flex-direction: column;
+    border: 1px solid #21262f;
   }
-  .top { display: flex; align-items: center; gap: 20px; }
+  .top { display: flex; align-items: center; gap: 22px; }
   .mark {
-    width: 84px; height: 84px; border-radius: 26px; flex: none;
-    background: linear-gradient(135deg, #5b9cf8, #52c8de);
-    display: grid; place-items: center; box-shadow: 0 18px 40px -18px rgba(91,156,248,.9);
+    width: 86px; height: 86px; border-radius: 22px; flex: none;
+    background: #3ec9b0;
+    display: grid; place-items: center;
   }
-  .mark svg { width: 46px; height: 46px; }
-  h1 { font-size: 62px; line-height: 1.25; font-weight: 800; letter-spacing: -0.5px; }
-  .spec { font-size: 30px; color: #8fdcec; font-weight: 800; margin-top: 8px; }
-  .lead { font-size: 25px; line-height: 1.75; color: #a8bad3; margin-top: 26px; max-width: 900px; }
+  .mark svg { width: 44px; height: 44px; }
+  h1 { font-size: 58px; line-height: 1.3; font-weight: 700; }
+  .spec { font-size: 29px; color: #3ec9b0; font-weight: 600; margin-top: 6px; }
+  .lead { font-size: 25px; line-height: 1.8; color: #a7b0bd; margin-top: 28px; max-width: 940px; font-weight: 400; text-wrap: balance; }
   .spacer { flex: 1; }
   .bottom { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .chip {
     display: inline-flex; align-items: center; gap: 9px;
-    padding: 13px 22px; border-radius: 999px; font-size: 23px; font-weight: 700;
-    border: 1px solid rgba(150,180,220,.28); background: rgba(150,180,220,.08); color: #dfe8f5;
+    padding: 13px 24px; border-radius: 999px; font-size: 22px; font-weight: 500;
+    border: 1px solid #2a303a; background: #14171d; color: #e9ecf1;
   }
-  .chip.primary { background: linear-gradient(135deg,#5b9cf8,#52c8de); color: #05101f; border-color: transparent; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: #4fd0a4; }
+  .chip.primary { background: #f3f1ea; color: #0b0d10; border-color: transparent; font-weight: 700; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #3ec9b0; }
 </style>
 </head>
 <body>
   <div class="top">
     <span class="mark">
-      <svg viewBox="0 0 24 24" fill="none" stroke="#05101f" stroke-width="2.6" stroke-linecap="round">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0b0d10" stroke-width="2.6" stroke-linecap="round">
         <path d="M12 4v16M4 12h16" />
       </svg>
     </span>

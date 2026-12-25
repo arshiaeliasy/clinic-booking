@@ -1,4 +1,6 @@
 import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
 import { config } from './config.js';
 import { openDB, closeDB, getSetting, adminPasswordJustGenerated } from './db.js';
 import {
@@ -276,7 +278,17 @@ export function createServer() {
           } catch {
             originHost = '';
           }
-          if (originHost && originHost !== req.headers.host) {
+          if (!originHost || originHost !== req.headers.host) {
+            throw new HttpError(403, 'درخواست از منبعی غیر از همین سایت ارسال شده است.');
+          }
+        } else if (req.headers.referer) {
+          let refererHost = '';
+          try {
+            refererHost = new URL(req.headers.referer).host;
+          } catch {
+            refererHost = '';
+          }
+          if (!refererHost || refererHost !== req.headers.host) {
             throw new HttpError(403, 'درخواست از منبعی غیر از همین سایت ارسال شده است.');
           }
         }
@@ -354,7 +366,22 @@ function listen(server, port, host, attempts = 10) {
   });
 }
 
+/** Canonical evidence path, including a not-yet-created file below an existing parent. */
+function readinessPath(file) {
+  const absolute = path.resolve(file);
+  try {
+    return fs.realpathSync(absolute);
+  } catch (err) {
+    if (err?.code !== 'ENOENT') throw err;
+    return path.join(fs.realpathSync(path.dirname(absolute)), path.basename(absolute));
+  }
+}
+
 async function main() {
+  const readyFile = process.env.CLINIC_READY_FILE ? path.resolve(process.env.CLINIC_READY_FILE) : '';
+  const isolationToken = process.env.CLINIC_ISOLATION_TOKEN || '';
+  if (readyFile && !isolationToken) throw new Error('CLINIC_READY_FILE requires CLINIC_ISOLATION_TOKEN');
+
   openDB();
 
   // هشدار امنیتی: اگر رمز پیش‌فرض پنل هنوز تغییر نکرده است
@@ -371,6 +398,60 @@ async function main() {
 
   const server = createServer();
   const actualPort = await listen(server, config.port, config.host);
+
+  // فقط runner صریح آزمون این گواهی را دریافت می‌کند. مسیر جایگزین و
+  // rename اتمیک باعث می‌شود خواننده هرگز JSON نیمه‌کاره نبیند.
+  const cleanupReadyFile = () => {
+    if (!readyFile) return;
+    try {
+      const current = JSON.parse(fs.readFileSync(readyFile, 'utf8'));
+      if (current.token === isolationToken && current.pid === process.pid) fs.unlinkSync(readyFile);
+    } catch (err) {
+      if (err?.code !== 'ENOENT') console.error('[ready-file cleanup]', err?.message || err);
+    }
+  };
+  if (readyFile) {
+    const address = server.address();
+    if (!address || typeof address === 'string') throw new Error('Cannot determine the listening address');
+    const origin = `http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${actualPort}`;
+    const readyTemp = `${readyFile}.${process.pid}.tmp`;
+    try {
+      fs.writeFileSync(
+        readyTemp,
+        `${JSON.stringify({
+          token: isolationToken,
+          pid: process.pid,
+          root: fs.realpathSync(path.dirname(readyFile)),
+          origin,
+          url: origin,
+          port: address.port,
+          paths: {
+            CLINIC_DB: path.resolve(config.dbPath),
+            UPLOAD_DIR: path.resolve(config.uploadDir),
+            BACKUP_DIR: path.resolve(config.backupDir),
+            SMS_OUTBOX_PATH: path.resolve(config.smsOutboxPath),
+          },
+          realpaths: {
+            CLINIC_DB: readinessPath(config.dbPath),
+            UPLOAD_DIR: readinessPath(config.uploadDir),
+            BACKUP_DIR: readinessPath(config.backupDir),
+            SMS_OUTBOX_PATH: readinessPath(config.smsOutboxPath),
+          },
+        })}\n`,
+        { encoding: 'utf8', flag: 'wx', mode: 0o600 }
+      );
+      fs.renameSync(readyTemp, readyFile);
+    } catch (err) {
+      try {
+        fs.unlinkSync(readyTemp);
+      } catch {
+        /* temp may not have been created */
+      }
+      server.close(() => closeDB());
+      throw err;
+    }
+    process.once('exit', cleanupReadyFile);
+  }
 
   // زمان‌بند دوره‌ای: یادآوری پیامکی (هر ۵ دقیقه) و نگه‌داری روزانه
   const reminderTimer = setInterval(() => {
@@ -405,6 +486,7 @@ async function main() {
   const shutdown = () => {
     console.log('\nدر حال خاموش‌کردن سرور…');
     server.close(() => {
+      cleanupReadyFile();
       closeDB();
       process.exit(0);
     });

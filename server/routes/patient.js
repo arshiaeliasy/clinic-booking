@@ -3,7 +3,7 @@ import { getSetting, getDB, isoNow } from '../db.js';
 import { config } from '../config.js';
 import { HttpError, setCookie, clearCookie, isSecureRequest, readRawBody } from '../lib/http.js';
 import { rateLimit } from '../lib/ratelimit.js';
-import { sendSms, buildMessage, smsSettings } from '../lib/sms.js';
+import { sendSms, buildMessage, smsEnabled } from '../lib/sms.js';
 import { appointmentTokens } from '../lib/tokens.js';
 import { familyMembers, addFamilyLink, removeFamilyLink, attachmentsFor } from '../lib/family.js';
 import { saveUpload, deleteUpload, safeDecode, MAX_UPLOAD_BYTES } from '../lib/uploads.js';
@@ -73,16 +73,23 @@ export function registerPatientRoutes(router) {
       throw new HttpError(429, 'کد قبلی هنوز معتبر است. حدود یک دقیقه صبر کنید.');
     }
 
+    const realSmsEnabled = smsEnabled();
+    if (config.isProduction && !realSmsEnabled) {
+      throw new HttpError(503, 'ورود با پیامک موقتاً در دسترس نیست. لطفاً با مطب تماس بگیرید.');
+    }
+
     const { code, ttl, resendAfter } = issueOtp(mobile);
     const clinic = getSetting('clinic');
-    const smsCfg = smsSettings();
 
     const text = buildMessage('otp', { doctor: clinic.doctorName, code });
     const sent = await sendSms({ to: mobile, text, purpose: 'otp' });
 
+    if (config.isProduction && !sent.ok) {
+      throw new HttpError(503, 'ارسال پیامک انجام نشد. لطفاً کمی بعد دوباره تلاش کنید یا با مطب تماس بگیرید.');
+    }
+
     const payload = { sent: true, ttl, resendAfter, smsSent: sent.ok && !sent.dev };
-    // در حالت تست (بدون سرویس پیامک)، کد برای آزمایش نمایش داده می‌شود
-    if (!smsCfg.enabled) payload.devCode = code;
+    if (config.exposeTestOtp && !realSmsEnabled) payload.devCode = code;
 
     return payload;
   });

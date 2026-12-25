@@ -21,7 +21,11 @@ jobs:
         run: node --version
 
       - name: اجرای تست‌ها
-        run: npm test
+        run: |
+          set -e
+          npm test
+          # این آزمون فرزند spawn می‌کند و فقط در CI (بدون محدودیت sandbox) اجرا می‌شود
+          node tests/readiness-startup.test.js
 
       - name: ماتریس سلامت (صفحه‌ها و APIها)
         run: npm run smoke

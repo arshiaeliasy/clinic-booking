@@ -20,10 +20,13 @@ import { cleanText, normalizeDigits, normalizeName } from '../lib/validate.js';
 import { readFormBody } from '../lib/http.js';
 import { formatMinutes, toPersianDigits } from '../lib/jalali.js';
 import { tehranNow } from '../lib/time.js';
+import { mobileIdentityMatches } from '../lib/patients.js';
 import {
+  confirmAskPage,
   confirmResultPage,
   cancelAskPage,
   actionResultPage,
+  waitlistAskPage,
   waitlistResultPage,
   intakeFormPage,
 } from '../lib/link-pages.js';
@@ -33,6 +36,7 @@ function sendHtml(res, html, status = 200) {
     'Content-Type': 'text/html; charset=utf-8',
     'Content-Length': Buffer.byteLength(html),
     'Cache-Control': 'no-store',
+    'X-Robots-Tag': 'noindex, nofollow',
   });
   res.end(html);
   return undefined;
@@ -43,6 +47,7 @@ function sendText(res, body, type, filename) {
     'Content-Type': type,
     'Content-Length': Buffer.byteLength(body),
     'Cache-Control': 'no-store',
+    'X-Robots-Tag': 'noindex, nofollow',
     ...(filename ? { 'Content-Disposition': `attachment; filename="${filename}"` } : {}),
   });
   res.end(body);
@@ -95,16 +100,50 @@ export function registerLinkRoutes(router) {
         400
       );
     }
-    if (row.status === 'cancelled') {
+    if (row.status === 'cancelled' || row.status === 'done' || row.status === 'no_show') {
       return sendHtml(
         res,
         actionResultPage({
           emoji: '',
-          heading: 'این نوبت لغو شده است',
+          heading: row.status === 'cancelled' ? 'این نوبت لغو شده است' : 'این نوبت دیگر قابل تأیید نیست',
           tone: 'warn',
-          message: 'این نوبت قبلاً لغو شده است. برای نوبت جدید در سایت رزرو کنید.',
+          message: 'این نوبت فعال نیست. برای نوبت جدید در سایت رزرو کنید یا با مطب تماس بگیرید.',
           links: [{ label: 'رزرو نوبت جدید', href: '/#booking', primary: true }],
         })
+      );
+    }
+    if (row.confirmed_at || row.status === 'confirmed') {
+      return sendHtml(res, confirmResultPage({ ok: true, appointment: apptView(row) }));
+    }
+
+    // GET ممکن است توسط پیام‌رسان یا مرورگر پیش‌واکشی شود؛ هیچ نوشتنی انجام نمی‌دهد.
+    return sendHtml(res, confirmAskPage({ appointment: apptView(row), token, code: row.tracking_code }));
+  });
+
+  router.post('/api/appointments/:code/confirm-form', async (req, res, ctx) => {
+    const row = rawAppointment(ctx.params.code);
+    const form = await readFormBody(req);
+    if (!row || !checkAppointmentToken(ctx.params.code, 'confirm', form.t || '')) {
+      return sendHtml(
+        res,
+        confirmResultPage({
+          ok: false,
+          message: 'این لینک معتبر نیست یا منقضی شده است. برای پیگیری به بخش «نوبت‌های من» بروید.',
+        }),
+        400
+      );
+    }
+    if (row.status === 'cancelled' || row.status === 'done' || row.status === 'no_show') {
+      return sendHtml(
+        res,
+        actionResultPage({
+          emoji: '',
+          heading: 'این نوبت دیگر قابل تأیید نیست',
+          tone: 'warn',
+          message: 'وضعیت این نوبت تغییر کرده است. برای هماهنگی با مطب تماس بگیرید.',
+          links: [{ label: 'صفحهٔ اصلی', href: '/', primary: true }],
+        }),
+        409
       );
     }
 
@@ -135,8 +174,7 @@ export function registerLinkRoutes(router) {
   router.get('/api/appointments/:code/cancel', (req, res, ctx) => {
     const row = rawAppointment(ctx.params.code);
     const token = ctx.query.t || '';
-    const body = verifyToken(token);
-    if (!row || !body || body.act !== 'cancel') {
+    if (!row || !checkAppointmentToken(ctx.params.code, 'cancel', token)) {
       return sendHtml(
         res,
         actionResultPage({
@@ -179,8 +217,7 @@ export function registerLinkRoutes(router) {
   router.post('/api/appointments/:code/cancel-form', async (req, res, ctx) => {
     const row = rawAppointment(ctx.params.code);
     const form = await readFormBody(req);
-    const body = verifyToken(form.t || '');
-    if (!row || !body || body.act !== 'cancel') {
+    if (!row || !checkAppointmentToken(ctx.params.code, 'cancel', form.t || '')) {
       return sendHtml(
         res,
         actionResultPage({
@@ -258,7 +295,7 @@ export function registerLinkRoutes(router) {
     }
     const id = Number(String(body.code || '').replace(/^W/, ''));
     const entry = getDB().prepare('SELECT * FROM waitlist WHERE id = ?').get(id);
-    if (!entry || entry.status === 'claimed' || entry.status === 'cancelled') {
+    if (!entry || entry.status !== 'offered') {
       return sendHtml(res, waitlistResultPage({ ok: false, message: 'این پیشنهاد دیگر معتبر نیست.' }), 409);
     }
 
@@ -275,7 +312,58 @@ export function registerLinkRoutes(router) {
     const free = day.open ? checkSlotFree(day, startMinute, duration) : { ok: false };
 
     if (!free.ok) {
-      getDB().prepare("UPDATE waitlist SET status = 'expired' WHERE id = ?").run(id);
+      // پیش‌نمایش هم نباید پیشنهاد را مصرف یا منقضی کند.
+      return sendHtml(
+        res,
+        waitlistResultPage({ ok: false, message: 'متأسفانه این ساعت به بیمار دیگری داده شد.' }),
+        409
+      );
+    }
+
+    return sendHtml(
+      res,
+      waitlistAskPage({
+        token: ctx.query.t,
+        appointment: {
+          patient: normalizeName(entry.patient_name),
+          jalali: dayLabel(date),
+          time: toPersianDigits(formatMinutes(startMinute)),
+        },
+      })
+    );
+  });
+
+  router.post('/api/waitlist/claim-form', async (req, res, ctx) => {
+    const form = await readFormBody(req);
+    const body = verifyToken(form.t || '');
+    if (!body || body.act !== 'waitlist') {
+      return sendHtml(
+        res,
+        waitlistResultPage({ ok: false, message: 'این لینک معتبر نیست یا منقضی شده است.' }),
+        400
+      );
+    }
+    const id = Number(String(body.code || '').replace(/^W/, ''));
+    const entry = getDB().prepare('SELECT * FROM waitlist WHERE id = ?').get(id);
+    if (!entry || entry.status !== 'offered') {
+      return sendHtml(res, waitlistResultPage({ ok: false, message: 'این پیشنهاد دیگر معتبر نیست.' }), 409);
+    }
+
+    const date = entry.offered_date;
+    const startMinute = Number(entry.offered_start);
+    if (!date || !Number.isInteger(startMinute)) {
+      return sendHtml(res, waitlistResultPage({ ok: false, message: 'اطلاعات این پیشنهاد کامل نیست.' }), 409);
+    }
+
+    const now = tehranNow();
+    const day = evaluateDay(date, now);
+    const visitType = entry.visit_type || (getSetting('visitTypes')[0]?.key ?? 'first');
+    const duration =
+      (getSetting('visitTypes').find((t) => t.key === visitType)?.slots || 1) *
+      (getSetting('schedule').slotMinutes || 20);
+    const free = day.open ? checkSlotFree(day, startMinute, duration) : { ok: false };
+    if (!free.ok) {
+      getDB().prepare("UPDATE waitlist SET status = 'expired' WHERE id = ? AND status = 'offered'").run(id);
       return sendHtml(
         res,
         waitlistResultPage({ ok: false, message: 'متأسفانه این ساعت به بیمار دیگری داده شد.' }),
@@ -305,7 +393,7 @@ export function registerLinkRoutes(router) {
       );
     } catch (err) {
       if (err instanceof HttpError && err.status === 409) {
-        getDB().prepare("UPDATE waitlist SET status = 'expired' WHERE id = ?").run(id);
+        getDB().prepare("UPDATE waitlist SET status = 'expired' WHERE id = ? AND status = 'offered'").run(id);
       }
       return sendHtml(
         res,
@@ -315,7 +403,7 @@ export function registerLinkRoutes(router) {
     }
 
     getDB()
-      .prepare("UPDATE waitlist SET status = 'claimed', offered_at = ? WHERE id = ?")
+      .prepare("UPDATE waitlist SET status = 'claimed', offered_at = ? WHERE id = ? AND status = 'offered'")
       .run(isoNow(), id);
     logAudit({
       actor: name,
@@ -344,8 +432,7 @@ export function registerLinkRoutes(router) {
   /* ─── فرم پیش از ویزیت ───────────────────────────────────────────────── */
   router.get('/api/appointments/:code/intake', (req, res, ctx) => {
     const row = rawAppointment(ctx.params.code);
-    const body = verifyToken(ctx.query.t || '');
-    if (!row || !body || body.act !== 'intake') {
+    if (!row || !checkAppointmentToken(ctx.params.code, 'intake', ctx.query.t || '')) {
       return sendHtml(
         res,
         actionResultPage({
@@ -370,8 +457,7 @@ export function registerLinkRoutes(router) {
   router.post('/api/appointments/:code/intake-form', async (req, res, ctx) => {
     const row = rawAppointment(ctx.params.code);
     const form = await readFormBody(req, 32 * 1024);
-    const body = verifyToken(form.t || '');
-    if (!row || !body || body.act !== 'intake') {
+    if (!row || !checkAppointmentToken(ctx.params.code, 'intake', form.t || '')) {
       return sendHtml(
         res,
         actionResultPage({
@@ -385,8 +471,22 @@ export function registerLinkRoutes(router) {
       );
     }
 
+    const complaint = cleanText(form.complaint, 300);
+    if (!complaint) {
+      return sendHtml(
+        res,
+        actionResultPage({
+          emoji: '',
+          heading: 'فرم پیش از ویزیت ثبت نشد',
+          tone: 'warn',
+          message: 'لطفاً مشکل اصلی خود را بنویسید و فرم را دوباره از همان لینک ارسال کنید.',
+        }),
+        400
+      );
+    }
+
     const intake = {
-      complaint: cleanText(form.complaint, 300),
+      complaint,
       duration: cleanText(form.duration, 60),
       meds: cleanText(form.meds, 300),
       allergies: cleanText(form.allergies, 200),
@@ -425,8 +525,8 @@ export function registerLinkRoutes(router) {
     const row = rawAppointment(ctx.params.code);
     const body = verifyToken(ctx.query.t || '');
     const tokenOk = Boolean(body && body.act === 'calendar' && String(body.code).toUpperCase() === String(ctx.params.code).toUpperCase());
-    const mobile = normalizeDigits(ctx.query.mobile || '').replace(/\D/g, '');
-    const mobileOk = mobile.length >= 4 && String(row?.mobile || '').endsWith(mobile);
+    const mobile = normalizeDigits(ctx.query.mobile || '');
+    const mobileOk = mobileIdentityMatches(row?.mobile, mobile) || mobileIdentityMatches(row?.booker_mobile, mobile);
 
     if (!row || (!tokenOk && !mobileOk)) {
       throw new HttpError(404, 'نوبت پیدا نشد.');

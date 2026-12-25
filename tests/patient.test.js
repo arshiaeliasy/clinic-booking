@@ -19,6 +19,7 @@ process.env.OTP_RESEND_SECONDS = '0';
 process.env.OTP_PHONE_MAX = '500';
 process.env.OTP_IP_MAX = '500';
 process.env.OTP_VERIFY_MAX = '500';
+process.env.CLINIC_TEST_MODE = '1';
 
 const { createServer } = await import('../server/index.js');
 const { closeDB, getDB, setSetting, getSetting } = await import('../server/db.js');
@@ -52,11 +53,29 @@ async function call(pathname, { method = 'GET', body, cookie, raw } = {}) {
   return { status: res.status, data, setCookie };
 }
 
-async function firstFreeSlot() {
-  const res = await call('/api/availability?from=2026-12-05&to=2026-12-25');
-  const day = res.data.days.find((d) => d.open && d.counts.free > 0);
-  const slot = day.slots.find((s) => s.available);
-  return { date: day.date, startMinute: slot.start };
+function tehranISO(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(date);
+}
+
+async function firstFreeSlot(offsetMinutes = 0) {
+  const now = new Date();
+  const from = tehranISO(now);
+  const to = tehranISO(new Date(now.getTime() + 25 * 86400000));
+  const res = await call(`/api/availability?from=${from}&to=${to}`);
+  for (const day of res.data.days) {
+    if (!day.open) continue;
+    for (const slot of day.slots) {
+      if (!slot.available) continue;
+      // اگر قرار است چند دقیقه بعد از این اسلات رزرو شود، آن اسلات هم باید در
+      // همان روز موجود و آزاد باشد (وگرنه ساعت در انتهای روز کاری بیرون می‌افتد).
+      if (offsetMinutes > 0) {
+        const shifted = day.slots.find((s) => s.start === slot.start + offsetMinutes);
+        if (!shifted || !shifted.available) continue;
+      }
+      return { date: day.date, startMinute: slot.start };
+    }
+  }
+  throw new Error('هیچ اسلات آزادی در بازهٔ جست‌وجو پیدا نشد');
 }
 
 /* ═══ ۱. درخواست کد ═══ */
@@ -180,7 +199,7 @@ test('رزرو با فیلدهای نام/موبایل/سن/مشکل/کد ملی
 });
 
 test('فیلدهای اجباری جدید اعتبارسنجی می‌شوند', async () => {
-  const slot = await firstFreeSlot();
+  const slot = await firstFreeSlot(20);
   const base = { firstName: 'زهرا', mobile: MOBILE, visitType: 'first', forSelf: true, nationalCode: '0012345679', ...slot };
 
   const noAge = await call('/api/appointments', { method: 'POST', body: { ...base, complaint: 'سردرد' } });

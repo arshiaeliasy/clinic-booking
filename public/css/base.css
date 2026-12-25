@@ -117,7 +117,7 @@
   --neutral-soft: rgba(233, 236, 241, 0.07);
 
   /* ── سطوح معنایی: یک شیبِ تُنِ درون یک نوترال، بی‌هیچ لکهٔ رنگی ── */
-  --body-bg: linear-gradient(180deg, var(--bg-2), var(--bg) 42%);
+  --body-bg: var(--bg);
   --card-bg: var(--surface);
   --panel-bg: var(--surface);
   --input-bg: #0f1318;
@@ -133,16 +133,16 @@
   --shadow-soft: 0 16px 34px -30px rgba(0, 0, 0, 0.75);
   --skeleton: linear-gradient(90deg, rgba(233, 236, 241, 0.05), rgba(233, 236, 241, 0.1), rgba(233, 236, 241, 0.05));
 
-  /* ── گردی: کنترل ۱۰، کارت ۱۴، پنل ۲۰ (ریاضیِ تودرتو) ── */
-  --radius: 14px;
-  --radius-sm: 10px;
-  --radius-xs: 8px;
-  --radius-panel: 20px;
+  /* ── گردی: کنترل ۶، کارت ۸، پنل ۱۲ — گوشه‌های جمع‌وجور و کاغذی ── */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --radius-panel: 16px;
 
-  --shadow-sm: 0 4px 12px -8px rgba(0, 0, 0, 0.6);
-  --shadow: 0 18px 44px -36px rgba(0, 0, 0, 0.85);
-  --shadow-lift: 0 26px 60px -34px rgba(0, 0, 0, 0.75);
-  --shadow-glow: 0 0 0 1px var(--line-strong), 0 12px 30px -26px rgba(0, 0, 0, 0.8);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 20px 40px -32px rgba(0, 0, 0, 0.9);
+  --shadow-lift: 0 30px 60px -34px rgba(0, 0, 0, 0.85);
+  --shadow-glow: 0 0 0 1px var(--line-strong);
 
   --font: 'Estedad', 'Vazirmatn', 'Vazir', 'IRANSansX', 'IRANSans', 'Sahel', 'Segoe UI', Tahoma, system-ui, sans-serif;
   --font-display: 'Estedad', 'Vazirmatn', 'Vazir', 'IRANSansX', 'Segoe UI', Tahoma, system-ui, sans-serif;
@@ -156,13 +156,13 @@
   color-scheme: light;
 
   --bg: #f4f1ea;
-  --bg-2: #faf8f3;
-  --surface: #ffffff;
-  --surface-solid: #ffffff;
-  --surface-2: #f7f5ef;
-  --surface-3: #eeeae1;
-  --line: rgba(21, 26, 31, 0.1);
-  --line-strong: rgba(21, 26, 31, 0.2);
+  --bg-2: #f8f5ee;
+  --surface: #fffdf8;
+  --surface-solid: #fffdf8;
+  --surface-2: #f5f1e8;
+  --surface-3: #ebe5d9;
+  --line: rgba(21, 26, 31, 0.12);
+  --line-strong: rgba(21, 26, 31, 0.24);
 
   --text: #151a1f;
   --text-dim: #46505c;
@@ -189,7 +189,7 @@
   --danger-soft: rgba(176, 58, 82, 0.09);
   --neutral-soft: rgba(21, 26, 31, 0.06);
 
-  --body-bg: linear-gradient(180deg, var(--bg-2), var(--bg) 42%);
+  --body-bg: var(--bg);
   --card-bg: var(--surface);
   --panel-bg: var(--surface);
   --input-bg: #ffffff;
@@ -205,9 +205,9 @@
   --shadow-soft: 0 16px 34px -30px rgba(21, 26, 31, 0.3);
   --skeleton: linear-gradient(90deg, rgba(21, 26, 31, 0.05), rgba(21, 26, 31, 0.1), rgba(21, 26, 31, 0.05));
 
-  --shadow-sm: 0 2px 8px -6px rgba(21, 26, 31, 0.3);
-  --shadow: 0 14px 36px -32px rgba(21, 26, 31, 0.4);
-  --shadow-lift: 0 22px 48px -30px rgba(21, 26, 31, 0.45);
+  --shadow-sm: 0 1px 2px rgba(21, 26, 31, 0.14);
+  --shadow: 0 18px 34px -30px rgba(21, 26, 31, 0.42);
+  --shadow-lift: 0 28px 52px -32px rgba(21, 26, 31, 0.46);
   --shadow-glow: 0 0 0 1px var(--line-strong);
 }
 
@@ -233,7 +233,6 @@ body {
   background-attachment: scroll;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 
 h1,
@@ -286,10 +285,19 @@ svg {
 /* ── اندازهٔ پیش‌فرض آیکون‌ها ──
    بدون این قاعده، هر <svg class="icon"> درون‌خطی به اندازهٔ پیش‌فرض ۳۰۰×۱۵۰
    مرورگر کشیده می‌شود. اندازه‌های خاص هر بخش در فایل‌های بعدی می‌آیند. */
-.icon {
+.icon,
+.icon-moon,
+.icon-sun {
   width: 18px;
   height: 18px;
   flex: none;
+  /* آیکون‌های اسپرایت فقط مسیر خطی دارند؛ بدون این قواعد با رنگ مشکیِ توپُر
+     رسم می‌شدند. رنگ از color عنصر ارث می‌برد. */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .icon-sm {
@@ -374,21 +382,6 @@ ul {
   max-width: 640px;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--brand);
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  width: fit-content;
-}
-
 .section-title {
   font-size: clamp(24px, 3.4vw, 34px);
 }
@@ -400,6 +393,12 @@ ul {
 
 .muted {
   color: var(--muted);
+}
+
+/* تأکید درون‌متن با ۶۰۰ کافی است؛ سلسله‌مراتب از اندازه و رنگ می‌آید، نه وزن سنگین */
+b,
+strong {
+  font-weight: 600;
 }
 
 .dim {
@@ -455,6 +454,7 @@ ul {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 44px;
   padding: 12px 20px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--btn-line);
@@ -546,6 +546,8 @@ ul {
 }
 
 .btn-icon {
+  width: 44px;
+  height: 44px;
   padding: 8px;
   border-radius: var(--radius-xs);
   line-height: 0;
@@ -567,7 +569,7 @@ ul {
 .field > label,
 .field-label {
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-dim);
 }
 
@@ -641,6 +643,22 @@ ul {
   display: block;
 }
 
+.form-error {
+  display: block;
+  margin: 0 20px 18px;
+  padding: 11px 13px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger);
+  line-height: 1.8;
+}
+
+.form-error:focus {
+  outline: 2px solid var(--danger);
+  outline-offset: 3px;
+}
+
 .field-hint {
   font-size: 13px;
   color: var(--muted);
@@ -661,6 +679,7 @@ ul {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   cursor: pointer;
   font-size: 14px;
   color: var(--text-dim);
@@ -847,7 +866,7 @@ ul {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(3, 7, 15, 0.72);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
   backdrop-filter: blur(6px);
   display: grid;
   place-items: center;
@@ -1088,9 +1107,9 @@ table.data {
 table.data th {
   text-align: right;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--muted);
-  background: rgba(150, 180, 220, 0.06);
+  background: var(--neutral-soft);
   padding: 11px 14px;
   white-space: nowrap;
   position: sticky;
@@ -1109,13 +1128,13 @@ table.data tbody tr {
   transition: background 0.18s;
 }
 
-table.data tbody tr:hover {
-  background: rgba(111, 140, 255, 0.05);
-}
+  table.data tbody tr:hover {
+    background: var(--tint-1);
+  }
 
 table.data .cell-strong {
   color: var(--text);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .row-actions {
@@ -1136,6 +1155,12 @@ table.data .cell-strong {
   height: 40px;
   margin: 0 auto 12px;
   opacity: 0.5;
+}
+
+.empty-title {
+  margin-bottom: 4px;
+  color: var(--text);
+  font-weight: 600;
 }
 
 .skeleton {
@@ -1288,8 +1313,8 @@ table.data .cell-strong {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: var(--radius-xs);
   border: 1px solid var(--line);

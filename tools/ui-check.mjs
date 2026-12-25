@@ -6,9 +6,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { openPage, sleep, pickDayWithSlots } from './cdp.mjs';
+import { requireIsolatedBrowserTarget } from './isolated-test-guard.mjs';
 
-const BASE = process.argv[2] || 'http://127.0.0.1:4321';
-const SHOTS = path.resolve('shots');
+const { base: BASE, shots: SHOTS } = requireIsolatedBrowserTarget(process.argv[2], { adminPassword: true });
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const results = [];
@@ -37,8 +37,6 @@ try {
   check('تقویم شمسی پر شد', counts.calendarDays >= 28, `${counts.calendarDays} روز`);
   check('کارت نوبت‌های آزاد پر شد', counts.nextDays === 3, `${counts.nextDays} روز`);
   check('انواع ویزیت ساخته شد', counts.visitTypes === 3);
-  check('ساعات کاری با ارقام فارسی', true);
-
   const hours = await home.eval(`document.querySelector('#factHours').textContent`);
   check('ارقام فارسی در ساعت کاری', /[۰-۹]/.test(hours) && !/[0-9]/.test(hours), hours);
 
@@ -112,8 +110,19 @@ try {
 
   /* ─── پیگیری نوبت ─── */
   await home.type('#trackCode', code);
-  await home.type('#trackMobile', mobile.slice(-4));
+  await home.type('#trackMobile', mobile);
   await home.click('#trackForm button[type="submit"]');
+  await sleep(200);
+  const trackValidation = await home.eval(`({
+    field: document.querySelector('#trackMobile')?.getAttribute('aria-invalid') === 'true',
+    fieldMessage: document.querySelector('[data-error="trackMobile"]')?.textContent?.trim() || '',
+    summary: document.querySelector('#trackError')?.classList.contains('hidden') === false,
+  })`);
+  check(
+    'پیگیری با موبایل کامل بدون خطای اعتبارسنجی ارسال می‌شود',
+    !trackValidation.field && !trackValidation.fieldMessage && !trackValidation.summary,
+    trackValidation.summary ? 'خطای اعتبارسنجی فرم پیگیری' : trackValidation.fieldMessage
+  );
   await home.waitFor(`document.querySelector('#trackResult').classList.contains('has-data')`, 6000);
   const trackText = await home.eval(`document.querySelector('#trackResult').textContent`);
   check('پیگیری نوبت با کد', trackText.includes('علی آزمایشی'), trackText.slice(0, 60));
@@ -134,26 +143,26 @@ try {
 
   /* ─── نظرات و ستاره‌دهی ─── */
   await home.eval(`document.querySelector('#reviews').scrollIntoView()`);
-  await sleep(400);
-  const reviewUi = await home.eval(`({
-    items: document.querySelectorAll('#reviewsList .review-item').length,
-    average: document.querySelector('#ratingAverage')?.textContent || '',
-    bars: document.querySelectorAll('.rating-bar').length,
+  // فهرست نظرات غیرهمگام بارگذاری می‌شود؛ به‌جای انتظار ثابت، تا رندر شدنش صبر می‌کنیم
+  // (با رشد تعداد نظرات، ۴۰۰ms ثابت شکننده می‌شد).
+  try {
+    await home.waitFor(`document.querySelectorAll('#reviewsList .review-item').length > 0`, 8000);
+  } catch {
+    /* در ادامه با پیام واضح گزارش می‌شود */
+  }
+  await sleep(300);
+  // دیتابیس آزمون خالی است: میانگین و نشان هیرو را «پس از» تأیید نظر در پنل می‌سنجم
+  // (بخش «نمایش عمومی نظرات تأییدشده» در ادامهٔ همین پرونده).
+  const reviewEmpty = await home.eval(`({
     stars: document.querySelectorAll('#starPicker .star').length,
-    heroRating: !document.querySelector('#heroRating')?.classList.contains('hidden'),
     faq: document.querySelectorAll('#faqList .faq-item').length,
+    empty: !!document.querySelector('#reviewsList .empty, #reviewsList .empty-title'),
   })`);
   check(
-    'بخش نظرات با میانگین، نمودار و پرسش‌های متداول رندر شد',
-    reviewUi.items >= 1 && reviewUi.bars === 5 && reviewUi.stars === 5 && reviewUi.faq >= 3,
-    JSON.stringify(reviewUi)
+    'بخش نظرات با ستاره‌دهی و پرسش‌های متداول رندر شد',
+    reviewEmpty.stars === 5 && reviewEmpty.faq >= 3,
+    JSON.stringify(reviewEmpty)
   );
-  check(
-    'میانگین امتیاز با ارقام فارسی نمایش داده می‌شود',
-    /[۰-۹]/.test(reviewUi.average) && !/[0-9]/.test(reviewUi.average),
-    reviewUi.average
-  );
-  check('نشان امتیاز بیماران در هیرو دیده می‌شود', reviewUi.heroRating);
 
   await home.click('#writeReview');
   await sleep(300);
@@ -217,7 +226,7 @@ try {
   check('صفحهٔ ورود نمایش داده شد', loginVisible);
   await home.screenshot(path.join(SHOTS, '06-admin-login.png'));
 
-  await home.type('#password', process.env.ADMIN_PASSWORD || 'Arshia1385');
+  await home.type('#password', process.env.ADMIN_PASSWORD);
   await home.click('#loginBtn');
   await home.waitFor(`!document.querySelector('#adminApp').classList.contains('hidden')`, 8000);
   await sleep(1200);
@@ -378,6 +387,35 @@ try {
   );
   check('تأیید نظر از پنل انجام می‌شود', approved >= 1, `${approved} نظر منتشرشده`);
 
+  /* ─── نمایش عمومی نظرات تأییدشده ─── */
+  await home.goto(`${BASE}/`, { settle: 2000 });
+  try {
+    await home.waitFor(`document.querySelectorAll('#reviewsList .review-item').length > 0`, 8000);
+  } catch {
+    /* در ادامه با پیام واضح گزارش می‌شود */
+  }
+  await sleep(300);
+  const reviewUi = await home.eval(`({
+    items: document.querySelectorAll('#reviewsList .review-item').length,
+    average: document.querySelector('#ratingAverage')?.textContent || '',
+    bars: document.querySelectorAll('.rating-bar').length,
+    heroRating: !document.querySelector('#heroRating')?.classList.contains('hidden'),
+  })`);
+  check(
+    'نظر تأییدشده با نمودار توزیع ستاره در سایت منتشر می‌شود',
+    reviewUi.items >= 1 && reviewUi.bars === 5,
+    JSON.stringify(reviewUi)
+  );
+  check(
+    'میانگین امتیاز با ارقام فارسی نمایش داده می‌شود',
+    /[۰-۹]/.test(reviewUi.average) && !/[0-9]/.test(reviewUi.average),
+    reviewUi.average
+  );
+  check('نشان امتیاز بیماران در هیرو دیده می‌شود', reviewUi.heroRating);
+  // برگشت به پنل برای ادامهٔ آزمون‌ها
+  await home.goto(`${BASE}/admin`, { settle: 900 });
+  await home.waitFor(`!document.querySelector('#adminApp')?.classList.contains('hidden')`, 8000);
+
   /* ─── کارت سئو در تنظیمات ─── */
   await home.click('[data-view="settings"]');
   await home.waitFor(`!!document.querySelector('#seoCard')`, 6000);
@@ -436,7 +474,10 @@ try {
   await home.type('#nationalCode', '0012345679');
   await home.click('#toStep2');
   await sleep(400);
-  await pickDayWithSlots(home);
+  const picked = await pickDayWithSlots(home);
+  if (!picked.date) {
+    check('روزی با ساعت قابل انتخاب برای ویزیت چنداسلاتی پیدا شد', false, JSON.stringify(picked));
+  }
   const slotInfo = await home.eval(`(async () => {
     const date = document.querySelector('.calendar-day.is-selected')?.dataset.date;
     const api = await (await fetch('/api/availability?date=' + date)).json();
@@ -466,8 +507,13 @@ try {
   await home.goto(`${BASE}/admin`, { settle: 900 });
   const xssNote = '<img src=x onerror="window.__xss=1"><script>window.__xss2=1</script>';
   const xssResult = await home.eval(`(async () => {
-    const av = await (await fetch('/api/admin/availability?from=2026-12-05&to=2026-12-25')).json();
+    const probe = await (await fetch('/api/availability?date=2000-01-01')).json();
+    const start = probe.now.iso;
+    const endD = new Date(start + 'T12:00:00Z');
+    endD.setUTCDate(endD.getUTCDate() + 40);
+    const av = await (await fetch('/api/admin/availability?from=' + start + '&to=' + endD.toISOString().slice(0, 10))).json();
     const day = av.days.find(d => d.open && d.counts.free > 0);
+    if (!day) return { status: 0, error: 'هیچ روز آزادی در ۴۰ روز آینده نیست' };
     const slot = day.slots.find(s => s.status === 'free');
     const res = await fetch('/api/admin/appointments', {
       method: 'POST',
@@ -568,7 +614,7 @@ try {
   );
   check('بدون خطای جاوااسکریپت', realErrors.length === 0, realErrors.slice(0, 3).join(' | '));
 } catch (err) {
-  check('اجرای تست بدون خطا', false, err.message);
+  check('اجرای تست بدون خطا', false, err.stack || err.message);
   await home.screenshot(path.join(SHOTS, '99-failure.png')).catch(() => {});
 } finally {
   await home.close();

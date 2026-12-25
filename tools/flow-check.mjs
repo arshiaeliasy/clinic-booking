@@ -1,7 +1,8 @@
 /** بررسی سریع جریان‌های تازه: تم، نقشه، حساب بیمار، رزرو جدید */
 import { openPage, sleep, pickDayWithSlots } from './cdp.mjs';
+import { requireIsolatedBrowserTarget } from './isolated-test-guard.mjs';
 
-const BASE = process.argv[2] || 'http://127.0.0.1:4321';
+const { base: BASE } = requireIsolatedBrowserTarget(process.argv[2]);
 const results = [];
 const check = (name, ok, detail = '') => {
   results.push({ name, ok });

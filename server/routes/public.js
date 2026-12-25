@@ -6,7 +6,7 @@ import { createAppointment } from '../lib/booking.js';
 import { validateBookingInput, normalizeName, cleanText } from '../lib/validate.js';
 import { getAppointmentByCode, setAppointmentStatus, serializeAppointment } from '../lib/appointments.js';
 import { checkBookingLimit, checkTrackLimit, checkReviewLimit } from '../lib/ratelimit.js';
-import { getPatientBySession, serializePatient, normalizePhone, PATIENT_COOKIE } from '../lib/patients.js';
+import { getPatientBySession, serializePatient, normalizePhone, mobileIdentityMatches, PATIENT_COOKIE } from '../lib/patients.js';
 import { notifyNewAppointment } from '../lib/notify.js';
 import { sendSms, buildMessage } from '../lib/sms.js';
 import { servicePageLinks } from '../lib/pages.js';
@@ -37,18 +37,8 @@ function hoursLabel(schedule) {
  return `${fmt(schedule.startMinute)} تا ${fmt(schedule.endMinute)}`;
 }
 
-/**
- * تطبیق شمارهٔ موبایل: حداقل ۴ رقم.
- * برای جلوگیری از افشای وجود یک کد پیگیری، خطای «کد نامعتبر» و «موبایل ناهمخوان»
- * یکسان برگردانده می‌شود.
- */
-function mobileMatches(stored, input) {
- const digits = String(input || '').replace(/\D/g, '');
- if (!digits || digits.length < 4) return false;
- const value = String(stored || '').replace(/\D/g, '');
- if (!value) return false;
- return value.endsWith(digits) || value.startsWith(digits);
-}
+// برای جلوگیری از افشای وجود کد پیگیری، همهٔ تطابق‌های ناموفق یک خطا می‌گیرند.
+const mobileMatches = mobileIdentityMatches;
 
 const NOT_FOUND_MESSAGE = 'نوبتی با این کد پیگیری و شمارهٔ موبایل پیدا نشد.';
 

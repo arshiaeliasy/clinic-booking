@@ -10,6 +10,7 @@ process.env.ADMIN_PASSWORD = 'SecretPass123';
 process.env.RATE_BOOK_LIMIT = '1000';
 process.env.RATE_TRACK_LIMIT = '1000';
 process.env.RATE_API_LIMIT = '100000';
+process.env.CLINIC_TEST_MODE = '1';
 
 const { createServer } = await import('../server/index.js');
 const { closeDB } = await import('../server/db.js');
@@ -75,11 +76,17 @@ test('دسترس‌پذیری روزها', async () => {
   assert.equal(res.status, 200);
   assert.ok(Array.isArray(res.data.day.slots));
 
-  const range = await api('/api/availability?from=2026-12-05&to=2026-12-20');
+  // بازهٔ پویا از امروز (به وقت تهران) تا ۱۵ روز بعد؛ تست نباید به تاریخ اجرا وابسته باشد.
+  const tehranISO = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(date);
+  const now = new Date();
+  const from = tehranISO(now);
+  const to = tehranISO(new Date(now.getTime() + 15 * 86400000));
+  const range = await api(`/api/availability?from=${from}&to=${to}`);
   assert.equal(range.status, 200);
   assert.equal(range.data.days.length, 16);
 
-  const open = range.data.days.find((d) => d.open && d.counts.free > 0);
+  // روزی انتخاب می‌شود که دست‌کم دو اسلات آزاد داشته باشد (برای تست رزرو هم‌زمان).
+  const open = range.data.days.find((d) => d.open && d.counts.free >= 2);
   assert.ok(open, 'باید حداقل یک روز باز با اسلات آزاد وجود داشته باشد');
   freeDay = open;
   freeSlot = open.slots.find((s) => s.available);
@@ -110,7 +117,11 @@ test('رزرو موفق و کد پیگیری', async () => {
   assert.equal(res.data.appointment.trackingCode.length, 8);
   freeDay.trackingCode = res.data.appointment.trackingCode;
 
-  const track = await api(`/api/appointments/${res.data.appointment.trackingCode}?mobile=0912`);
+  const shortTrack = await api(`/api/appointments/${res.data.appointment.trackingCode}?mobile=0912`);
+  assert.equal(shortTrack.status, 404, 'چهار رقم آخر موبایل احراز هویت کافی نیست');
+  assert.equal(shortTrack.data.appointment, undefined);
+
+  const track = await api(`/api/appointments/${res.data.appointment.trackingCode}?mobile=${patient.mobile}`);
   assert.equal(track.status, 200);
   assert.equal(track.data.appointment.time, freeSlot.time);
 });

@@ -20,7 +20,6 @@ import { initTheme } from '../core/theme.js';
 import { initFx, confetti, popIn, countUp } from '../core/fx.js';
 import { initAccount, currentPatient } from './account.js';
 import { initReviews } from './reviews.js';
-import { init as initTilt } from '../core/tilt.js';
 import {
   toJalali,
   addDaysISO,
@@ -59,6 +58,14 @@ const SERVICE_ICONS = {
 };
 
 const pad = (n) => String(n).padStart(2, '0');
+
+function scrollBehavior() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+}
+
+function scrollIntoView(node, block = 'center') {
+  node?.scrollIntoView({ behavior: scrollBehavior(), block });
+}
 
 function isoToJalali(iso) {
   const [y, m, d] = iso.split('-').map(Number);
@@ -296,8 +303,8 @@ function fillClinic(payload) {
     // اگر صفحهٔ محتوایی برای این خدمت هست، کارت به آن لینک می‌شود (لینک‌سازی داخلی سئو)
     grid.append(
       page
-        ? el('a', { class: 'service reveal fx-tilt', href: page.path, html: inner })
-        : el('article', { class: 'service reveal fx-tilt', html: inner })
+        ? el('a', { class: 'service reveal', href: page.path, html: inner })
+        : el('article', { class: 'service reveal', html: inner })
     );
   }
 
@@ -421,38 +428,75 @@ function setupCalendar() {
   loadMonth(j.jy, j.jm);
 }
 
+let dayRequestVersion = 0;
+let monthRequestVersion = 0;
+let dayLoad = null;
+const monthLoads = new Map();
+
 async function loadMonth(jy, jm) {
+  const key = `${jy}-${jm}`;
+  if (monthLoads.has(key)) return monthLoads.get(key);
+  const requestVersion = ++monthRequestVersion;
+
   const first = isoFromJalali(jy, jm, 1);
   const last = isoFromJalali(jy, jm, jalaliMonthLength(jy, jm));
   const from = first < state.today ? state.today : first;
   const to = last > state.maxDate ? state.maxDate : last;
 
-  const map = new Map();
-  if (from <= to) {
+  const promise = (async () => {
+    const map = new Map();
     try {
-      const res = await api.get(`/api/availability${query({ from, to })}`);
-      for (const day of res.days) map.set(day.date, day);
+      if (from <= to) {
+        const res = await api.get(`/api/availability${query({ from, to })}`);
+        if (requestVersion !== monthRequestVersion) return;
+        for (const day of res.days) map.set(day.date, day);
+      }
     } catch {
+      if (requestVersion !== monthRequestVersion) return;
       toast('دریافت تقویم نوبت‌ها ناموفق بود.', 'error');
     }
-  }
-  if (state.calendar.getState().jy === jy && state.calendar.getState().jm === jm) {
-    state.calendar.setData(map);
-  }
-  if (state.selectedDate && map.has(state.selectedDate)) applyDay(map.get(state.selectedDate));
+    if (requestVersion !== monthRequestVersion) return;
+    if (state.calendar.getState().jy === jy && state.calendar.getState().jm === jm) {
+      state.calendar.setData(map);
+    }
+    if (state.selectedDate && state.day?.date === state.selectedDate && map.has(state.selectedDate)) {
+      applyDay(map.get(state.selectedDate));
+    }
+  })().finally(() => {
+    if (monthLoads.get(key) === promise) monthLoads.delete(key);
+  });
+  monthLoads.set(key, promise);
+  return promise;
 }
 
 async function loadDay(iso) {
   state.selectedDate = iso;
+  if (dayLoad?.iso === iso) return dayLoad.promise;
+  const requestVersion = ++dayRequestVersion;
+
+  // اسلات روز قبلی تا رسیدن پاسخ روز تازه قابل انتخاب نیست.
+  state.day = null;
+  state.selectedSlot = null;
+  renderSlots();
+  updateSummary();
   $('#slotTitle').textContent = 'در حال بارگذاری…';
-  try {
-    const res = await api.get(`/api/availability${query({ date: iso })}`);
-    applyDay(res.day);
-  } catch (err) {
-    toast(err.message, 'error');
-  } finally {
-    $('#slotTitle').textContent = 'ساعت‌های آزاد';
-  }
+  const promise = (async () => {
+    try {
+      const res = await api.get(`/api/availability${query({ date: iso })}`);
+      if (requestVersion !== dayRequestVersion || state.selectedDate !== iso) return;
+      applyDay(res.day);
+    } catch (err) {
+      if (requestVersion !== dayRequestVersion || state.selectedDate !== iso) return;
+      toast(err.message, 'error');
+    } finally {
+      if (requestVersion === dayRequestVersion && state.selectedDate === iso) {
+        $('#slotTitle').textContent = 'ساعت‌های آزاد';
+        if (dayLoad?.promise === promise) dayLoad = null;
+      }
+    }
+  })();
+  dayLoad = { iso, promise };
+  return promise;
 }
 
 function applyDay(day) {
@@ -470,8 +514,7 @@ function selectDate(iso, { scroll = false } = {}) {
   state.calendar?.setSelected(iso);
   loadDay(iso);
   if (scroll) {
-    const target = $('#bookingCard');
-    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    scrollIntoView($('#bookingCard'), 'start');
   }
 }
 
@@ -503,7 +546,7 @@ function renderSlots() {
     host.innerHTML = `
       <div class="empty">
         ${icon('alert')}
-        <div style="color:var(--text);font-weight:700;margin-bottom:4px">این روز تعطیل است</div>
+        <div class="empty-title">این روز تعطیل است</div>
         <div class="text-xs">${escapeHtml(day.closedReason || 'مطب در این روز باز نیست')}</div>
       </div>`;
     return;
@@ -517,7 +560,7 @@ function renderSlots() {
     host.innerHTML = `
       <div class="empty">
         ${icon('clock')}
-        <div style="color:var(--text);font-weight:700;margin-bottom:4px">نوبت آزادی برای این روز نیست</div>
+        <div class="empty-title">نوبت آزادی برای این روز نیست</div>
         <div class="text-xs">${day.counts.booked > 0 ? 'همهٔ ساعت‌ها تکمیل شده‌اند.' : 'ساعت‌های این روز گذشته است.'}</div>
       </div>`;
     return;
@@ -585,10 +628,17 @@ function goStep(step) {
     const n = Number(s.dataset.step);
     s.classList.toggle('is-active', n === step);
     s.classList.toggle('is-done', n < step);
+    if (n === step) s.setAttribute('aria-current', 'step');
+    else s.removeAttribute('aria-current');
   });
   $('#panel1').classList.toggle('hidden', step !== 1);
   $('#panel2').classList.toggle('hidden', step !== 2);
   $('#panel3').classList.toggle('hidden', step !== 3);
+  const panel = $(`#panel${step}`);
+  if (panel) {
+    panel.tabIndex = -1;
+    panel.focus({ preventScroll: true });
+  }
   if (step === 1) updateSummary();
 }
 
@@ -624,11 +674,59 @@ function setFieldError(name, message) {
   if (!wrap) return;
   wrap.classList.add('has-error');
   const msg = wrap.querySelector(`[data-error="${name}"]`);
-  if (msg) msg.textContent = message;
+  if (!msg) return;
+  msg.id ||= `error-${name}`;
+  msg.textContent = message;
+  const input = wrap.querySelector('input, select, textarea, [role="radiogroup"]');
+  if (!input) return;
+  input.setAttribute('aria-invalid', 'true');
+  const ids = new Set((input.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean));
+  ids.add(msg.id);
+  input.setAttribute('aria-describedby', [...ids].join(' '));
 }
 
-function clearErrors() {
-  $$('.field.has-error').forEach((f) => f.classList.remove('has-error'));
+function clearErrors(root = document) {
+  $$('.field', root).forEach((wrap) => {
+    wrap.classList.remove('has-error');
+    const input = wrap.querySelector('input, select, textarea, [role="radiogroup"]');
+    input?.removeAttribute('aria-invalid');
+    for (const msg of wrap.querySelectorAll('[data-error]')) {
+      msg.textContent = '';
+    }
+  });
+}
+
+function clearFormError(node) {
+  if (!node) return;
+  node.textContent = '';
+  node.classList.add('hidden');
+}
+
+function showFormError(node, message) {
+  if (!node) return;
+  node.textContent = message;
+  node.classList.remove('hidden');
+}
+
+function clearBookingError() {
+  clearFormError($('#bookingError'));
+  $('#submitBooking')?.removeAttribute('aria-describedby');
+  $('#slotsHost')?.removeAttribute('aria-describedby');
+}
+
+function showBookingError(message, control = $('#submitBooking')) {
+  const error = $('#bookingError');
+  if (!error) return;
+  if (control) control.setAttribute('aria-describedby', error.id);
+  showFormError(error, message);
+}
+
+function focusFieldError(name) {
+  const wrap = fieldWrap(name);
+  const input = wrap?.querySelector('input, select, textarea, [role="radiogroup"]');
+  if (!input) return;
+  input.focus({ preventScroll: true });
+  scrollIntoView(wrap);
 }
 
 function collectForm() {
@@ -682,29 +780,28 @@ function validateForm(values) {
 /** مرحلهٔ ۱ → ۲: اعتبارسنجی اطلاعات بیمار و نمایش خلاصه */
 function goToStep2(event) {
   event.preventDefault();
-  clearErrors();
+  clearErrors($('#bookingForm'));
+  clearBookingError();
 
   const values = collectForm();
   const errors = validateForm(values);
   if (Object.keys(errors).length) {
     for (const [name, message] of Object.entries(errors)) setFieldError(name, message);
     toast('لطفاً خطاهای فرم را برطرف کنید.', 'warn');
-    const first = Object.keys(errors)[0];
-    const node = document.querySelector(`[data-error="${first}"]`);
-    node?.closest('.field')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    focusFieldError(Object.keys(errors)[0]);
     return;
   }
 
   state.patientValues = values;
   updateSummary();
   goStep(2);
-  const host = $('#calendarHost');
-  host?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  scrollIntoView($('#calendarHost'));
 }
 
 /** مرحلهٔ ۲ → ۳: ثبت نهایی نوبت */
 async function submitBooking() {
-  clearErrors();
+  clearErrors($('#bookingForm'));
+  clearBookingError();
 
   const values = { ...collectForm(), date: state.selectedDate, startMinute: state.selectedSlot?.start };
   const errors = validateForm(values);
@@ -712,10 +809,14 @@ async function submitBooking() {
     for (const [name, message] of Object.entries(errors)) setFieldError(name, message);
     toast('اطلاعات فرم کامل نیست.', 'warn');
     goStep(1);
+    focusFieldError(Object.keys(errors)[0]);
     return;
   }
   if (!state.selectedSlot) {
+    showBookingError('ساعت نوبت را انتخاب کنید.', $('#slotsHost'));
     toast('ساعت نوبت را انتخاب کنید.', 'warn');
+    $('#slotsHost')?.focus({ preventScroll: true });
+    scrollIntoView($('#slotsHost'));
     return;
   }
 
@@ -729,12 +830,21 @@ async function submitBooking() {
     if (err.status === 422 && err.details) {
       for (const [name, message] of Object.entries(err.details)) setFieldError(name, message);
       toast('اطلاعات وارد شده کامل نیست.', 'warn');
+      goStep(1);
+      focusFieldError(Object.keys(err.details)[0]);
     } else {
+      showBookingError(err.message, err.status === 409 ? $('#slotsHost') : $('#submitBooking'));
       toast(err.message, 'error', 6000);
+      if (err.status !== 409) {
+        $('#bookingError')?.focus({ preventScroll: true });
+        scrollIntoView($('#bookingError'));
+      }
     }
     if (err.status === 409) {
       await loadDay(state.selectedDate);
       goStep(2);
+      $('#slotsHost')?.focus({ preventScroll: true });
+      scrollIntoView($('#slotsHost'));
     }
   } finally {
     setBusy(btn, false);
@@ -786,7 +896,7 @@ function showSuccess(appointment, values) {
   loadDay(state.selectedDate);
   loadHeroDays();
   document.dispatchEvent(new CustomEvent('appointments:changed'));
-  window.scrollTo({ top: $('#bookingCard').offsetTop - 80, behavior: 'smooth' });
+  window.scrollTo({ top: $('#bookingCard').offsetTop - 80, behavior: scrollBehavior() });
 
   // جشن کوچک ثبت نوبت 
   confetti({ count: 46 });
@@ -802,17 +912,28 @@ function resetBooking() {
   $('#forSelf').checked = true;
   $('#bookerFields').classList.add('hidden');
   state.patientValues = null;
-  clearErrors();
-  $('#calendarHost').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  clearErrors($('#bookingCard'));
+  clearBookingError();
+  scrollIntoView($('#calendarHost'));
 }
 
 /* ─── پیگیری نوبت ─────────────────────────────────────────────────────── */
 async function trackAppointment(event) {
   event.preventDefault();
+  clearErrors($('#trackForm'));
+  clearFormError($('#trackError'));
   const code = en($('#trackCode').value).trim().toUpperCase();
   const mobile = en($('#trackMobile').value).replace(/\s|-/g, '');
-  if (!code) return toast('کد پیگیری را وارد کنید.', 'warn');
-  if (!mobile || mobile.length < 4) return toast('شماره موبایل را وارد کنید.', 'warn');
+  const errors = {};
+  if (!code) errors.trackCode = 'کد پیگیری را وارد کنید.';
+  if (!validMobile(mobile)) errors.trackMobile = 'شماره موبایل باید ۱۱ رقم و با ۰۹ شروع شود.';
+  if (Object.keys(errors).length) {
+    for (const [name, message] of Object.entries(errors)) setFieldError(name, message);
+    showFormError($('#trackError'), 'لطفاً خطاهای فرم پیگیری را برطرف کنید.');
+    toast('لطفاً خطاهای فرم پیگیری را برطرف کنید.', 'warn');
+    focusFieldError(Object.keys(errors)[0]);
+    return;
+  }
 
   const host = $('#trackResult');
   host.innerHTML = `<div class="spinner"></div>`;
@@ -822,7 +943,10 @@ async function trackAppointment(event) {
     renderTrackResult(res.appointment, { code, mobile });
   } catch (err) {
     host.classList.remove('has-data');
-    host.innerHTML = `<div class="empty">${icon('alert')}<div style="color:var(--text);font-weight:700">${escapeHtml(err.message)}</div></div>`;
+    host.innerHTML = `<div class="empty">${icon('alert')}<div class="empty-title">${escapeHtml(err.message)}</div></div>`;
+    showFormError($('#trackError'), err.message);
+    $('#trackError')?.focus({ preventScroll: true });
+    scrollIntoView($('#trackError'));
   }
 }
 
@@ -835,7 +959,7 @@ function renderTrackResult(appt, { code, mobile }) {
     <div class="row-between" style="margin-bottom:14px">
       <div>
         <div class="text-xs muted">کد پیگیری</div>
-        <div style="font-weight:800;letter-spacing:.12em;direction:ltr;text-align:right">${escapeHtml(appt.trackingCode)}</div>
+        <div class="track-code-value">${escapeHtml(appt.trackingCode)}</div>
       </div>
       ${statusBadge(appt.status)}
     </div>
@@ -909,7 +1033,7 @@ function openWaitlist() {
   const values = state.patientValues || collectFormSafe();
   if ($('#wlName') && !$('#wlName').value) $('#wlName').value = `${values.firstName || ''} ${values.lastName || ''}`.trim();
   if ($('#wlMobile') && !$('#wlMobile').value) $('#wlMobile').value = values.mobile || '';
-  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  scrollIntoView(box);
 }
 
 async function submitWaitlist(event) {
@@ -1010,7 +1134,6 @@ async function init() {
   setupChrome();
   initTheme();
   initFx();
-  initTilt();
 
   try {
     const payload = await api.get('/api/clinic');
@@ -1101,11 +1224,31 @@ function setupChrome() {
 
   const toggle = $('#navToggle');
   const menu = $('#mobileMenu');
-  toggle?.addEventListener('click', () => {
-    const open = menu.classList.toggle('is-open');
-    toggle.setAttribute('aria-expanded', String(open));
+  if (!toggle || !menu) return;
+
+  const setMenuOpen = (open, { restoreFocus = false } = {}) => {
+    const wasOpen = menu.classList.contains('is-open');
+    menu.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(menu.classList.contains('is-open')));
+    if (restoreFocus && wasOpen) toggle.focus({ preventScroll: true });
+  };
+  toggle.addEventListener('click', () => setMenuOpen(!menu.classList.contains('is-open')));
+  $$('#mobileMenu a').forEach((a) => a.addEventListener('click', () => setMenuOpen(false)));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && menu.classList.contains('is-open')) {
+      event.preventDefault();
+      setMenuOpen(false, { restoreFocus: true });
+    }
   });
-  $$('#mobileMenu a').forEach((a) => a.addEventListener('click', () => menu.classList.remove('is-open')));
+  document.addEventListener('click', (event) => {
+    if (menu.classList.contains('is-open') && !nav.contains(event.target)) setMenuOpen(false);
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1120) setMenuOpen(false);
+    else toggle.setAttribute('aria-expanded', String(menu.classList.contains('is-open')));
+  });
+  window.addEventListener('hashchange', () => setMenuOpen(false));
+  setMenuOpen(menu.classList.contains('is-open') && window.innerWidth <= 1120);
 }
 
 init();

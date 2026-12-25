@@ -8,6 +8,7 @@ import { evaluateDay, checkSlotFree } from './slots.js';
 import { serializeAppointment } from './appointments.js';
 import { logAudit } from './audit.js';
 import { parseISODate } from './jalali.js';
+import { mobileIdentityMatches } from './patients.js';
 
 function rawByCode(code) {
   return getDB()
@@ -19,14 +20,6 @@ function rawByCode(code) {
     .get(String(code || '').toUpperCase());
 }
 
-const digits = (v) => String(v || '').replace(/\D/g, '');
-export function mobileMatches(stored, input) {
-  const value = digits(stored);
-  const given = digits(input);
-  if (!value || given.length < 4) return false;
-  return value.endsWith(given) || value.startsWith(given);
-}
-
 /**
  * @param {string} code کد پیگیری
  * @param {{mobile:string, date:string, startMinute:number, now:object}} opts
@@ -34,7 +27,7 @@ export function mobileMatches(stored, input) {
 export function rescheduleAppointment(code, { mobile, date, startMinute, now }) {
   const row = rawByCode(code);
   if (!row) throw new HttpError(404, 'نوبتی با این کد پیگیری پیدا نشد.');
-  if (!mobileMatches(row.mobile, mobile) && !mobileMatches(row.booker_mobile, mobile)) {
+  if (!mobileIdentityMatches(row.mobile, mobile) && !mobileIdentityMatches(row.booker_mobile, mobile)) {
     throw new HttpError(404, 'نوبتی با این کد پیگیری پیدا نشد.');
   }
 

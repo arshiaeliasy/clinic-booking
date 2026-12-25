@@ -35,27 +35,6 @@
     transform: none;
   }
 }
-/* «از راست» = از سمت inline-start در چیدمان RTL */
-@keyframes fx-step-in {
-  from {
-    opacity: 0;
-    transform: translateX(16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes fx-step-back {
-  from {
-    opacity: 0;
-    transform: translateX(-16px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
 @keyframes fx-ripple-wave {
   from {
     transform: scale(0);
@@ -92,24 +71,10 @@
     transform: translate(var(--dx, 0px), var(--dy, -40px)) scale(1) rotate(var(--rot, 60deg));
   }
 }
-/* تنها نشانگرِ «در حال بارگذاری» */
-@keyframes anim-shimmer {
-  from {
-    background-position: 160% 0;
-  }
-  to {
-    background-position: -160% 0;
-  }
-}
-
 /* ═══ ساختار ثابت (بدون حرکت) ═══ */
 
-/* اسکلت و شمارنده */
-.fx-skeleton {
-  border-radius: var(--radius-xs);
-  background: var(--skeleton);
-  background-size: 200% 100%;
-}
+/* شمارنده. اسکلت بارگذاری در base.css است (.skeleton + @keyframes shimmer)؛
+   نسخهٔ تکراری .fx-skeleton اینجا حذف شد چون هیچ‌جا استفاده نمی‌شد. */
 .fx-count {
   font-variant-numeric: tabular-nums;
   font-feature-settings: 'tnum' 1;
@@ -243,18 +208,6 @@
     animation: fx-burst 0.6s var(--ease) forwards;
   }
 
-  /* گذار مراحل ویزارد */
-  .fx-step.is-entering {
-    animation: fx-step-in 0.24s var(--ease) both;
-  }
-  .fx-step.is-leaving-back {
-    animation: fx-step-back 0.24s var(--ease) both;
-  }
-
-  /* اسکلت بارگذاری */
-  .fx-skeleton {
-    animation: anim-shimmer 1.4s linear infinite;
-  }
 }
 
 /* ═══ افکت‌های اشاره‌گر: هرگز روی دستگاه لمسی، هرگز جابه‌جایی زیاد ═══ */
@@ -285,8 +238,6 @@
   .fx-confetti__bit,
   .fx-burst,
   .fx-burst__star,
-  .fx-step,
-  .fx-skeleton,
   .fx-progress,
   .fx-count,
   .fx-stagger > * {

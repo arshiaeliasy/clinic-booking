@@ -242,7 +242,11 @@ test('سرور پس از فازینگ سالم است و داده‌ها دست�
 });
 
 test('پایداری زیر بار هم‌زمان (۱۵۰ درخواست)', async () => {
-  const slots = await (await fetch(base + '/api/availability?from=2026-12-05&to=2026-12-20')).json();
+  const tehranISO = (date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(date);
+  const now = new Date();
+  const from = tehranISO(now);
+  const to = tehranISO(new Date(now.getTime() + 15 * 86400000));
+  const slots = await (await fetch(`${base}/api/availability?from=${from}&to=${to}`)).json();
   const openDays = slots.days.filter((d) => d.open && d.counts.free > 0);
 
   const tasks = [];

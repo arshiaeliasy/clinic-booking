@@ -10,22 +10,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   M4,
-  buildIcosphere,
-  buildTorus,
-  buildTube,
+  buildEarParts,
   buildSpiral,
+  buildTube,
   buildLayout,
+  getNarrativeStage,
+  paintHearingPath,
 } from '../public/js/hero-3d.js';
 
 /* ── ابزار کمکی ────────────────────────────────────────────────────────── */
 
 const THEME = {
-  isDark: true,
-  brand: [0.435, 0.549, 1],
-  brand2: [0.204, 0.82, 0.769],
-  brand3: [0.655, 0.545, 0.98],
-  gold: [0.961, 0.769, 0.318],
+  brand: [0.243, 0.788, 0.690],
 };
+const PART_NAMES = [
+  'helix', 'antihelix', 'concha', 'canal',
+  'eardrum', 'ossicles', 'cochlea', 'lobe',
+];
 
 /** ضرب ماتریس در بردار همگن و تبدیل به مختصات NDC */
 function project(mvp, point) {
@@ -36,6 +37,68 @@ function project(mvp, point) {
   }
   const w = out[3];
   return { x: out[0] / w, y: out[1] / w, z: out[2] / w, w };
+}
+
+function assertClosePoint(actual, expected, label) {
+  assert.equal(actual.length, 3, `${label}: لنگر باید سه‌بعدی باشد`);
+  for (let axis = 0; axis < 3; axis += 1) {
+    assert.ok(
+      Math.abs(actual[axis] - expected[axis]) <= 1e-6,
+      `${label}: انفصال روی محور ${axis}: ${actual[axis]} ≠ ${expected[axis]}`
+    );
+  }
+}
+
+function assertEarParts(quality) {
+  const parts = buildEarParts(quality);
+  assert.deepEqual(Object.keys(parts).filter((key) => key !== 'anchors').sort(), PART_NAMES.slice().sort());
+  for (const name of PART_NAMES) {
+    assertGeometrySane(`${quality}/${name}`, parts[name]);
+  }
+
+  const { anchors } = parts;
+  assert.ok(anchors.concha.every(Number.isFinite));
+  assertClosePoint(anchors.canal.end, anchors.eardrum.start, `${quality}/کانال→پرده`);
+  assertClosePoint(anchors.eardrum.end, anchors.ossicles.start, `${quality}/پرده→استخوانچه‌ها`);
+  assertClosePoint(anchors.ossicles.end, anchors.cochlea.start, `${quality}/استخوانچه‌ها→حلزون`);
+  return parts;
+}
+
+/** بررسی کادر با همان دوربین و ترکیب ماتریس مدل موتور، نه فقط مرکز actor. */
+function assertAllVerticesInFrame(isMobile) {
+  const quality = isMobile ? 'mobile' : 'desktop';
+  const actors = buildLayout(THEME, isMobile);
+  const parts = buildEarParts(quality);
+  const aspect = isMobile ? 390 / 700 : 1440 / 1000;
+  const xFactor = isMobile ? 1 : Math.min(1, Math.max(0.72, aspect / 1.5));
+  const projection = M4.create();
+  const view = M4.create();
+  const viewProjection = M4.create();
+  const model = M4.create();
+  const mvp = M4.create();
+  M4.perspective(projection, (52 * Math.PI) / 180, aspect, 0.1, 60);
+  M4.lookAt(view, [0, 0, 7.2], [0, 0, 0], [0, 1, 0]);
+  M4.multiply(viewProjection, projection, view);
+
+  for (const actor of actors) {
+    assert.ok(actor.scale > 0.2 && actor.scale < 4, `${quality}/${actor.kind}: مقیاس نامعقول است`);
+    for (const elapsed of [0, 8, 20]) {
+      const rx = -0.04 + Math.sin(elapsed * 0.16) * 0.012;
+      const ry = -0.20 + Math.sin(elapsed * 0.13) * 0.025;
+      const py = actor.base[1] + Math.sin(elapsed * 0.24) * 0.012;
+      M4.compose(model, rx, ry, 0.025, actor.base[0] * xFactor, py, actor.base[2], actor.scale);
+      M4.multiply(mvp, viewProjection, model);
+      const positions = parts[actor.kind].positions;
+      for (let i = 0; i < positions.length; i += 3) {
+        const point = project(mvp, positions.subarray(i, i + 3));
+        const label = `${quality}/${actor.kind} رأس ${i / 3} در t=${elapsed}`;
+        assert.ok(point.w > 0, `${label}: پشت دوربین است`);
+        assert.ok(Math.abs(point.x) <= 1, `${label}: بیرون از کادر افقی، x=${point.x}`);
+        assert.ok(Math.abs(point.y) <= 1, `${label}: بیرون از کادر عمودی، y=${point.y}`);
+        assert.ok(point.z >= -1 && point.z <= 1, `${label}: بیرون از عمق، z=${point.z}`);
+      }
+    }
+  }
 }
 
 /** هر هندسه باید ساختار سالم و بدون NaN داشته باشد */
@@ -58,7 +121,8 @@ function assertGeometrySane(name, geometry) {
   );
 
   // برای بافر Uint16 باید زیر ۶۵۵۳۶ رأس بمانیم
-  assert.ok(vertexCount < 65536, `${name}: تعداد رأس ${vertexCount} برای Uint16 زیاد است`);
+  assert.ok(vertexCount <= 65536, `${name}: تعداد رأس ${vertexCount} برای Uint16 زیاد است`);
+  assert.ok(indices instanceof Uint16Array, `${name}: ایندکس‌ها Uint16 نیستند`);
 
   for (let i = 0; i < positions.length; i += 1) {
     assert.ok(Number.isFinite(positions[i]), `${name}: موقعیت نامعتبر در ایندکس ${i}`);
@@ -77,42 +141,20 @@ function assertGeometrySane(name, geometry) {
 
 /* ── هندسه‌ها ──────────────────────────────────────────────────────────── */
 
-test('همهٔ هندسه‌ها ساختار سالم دارند و نرمال‌هایشان واحد است', () => {
-  assertGeometrySane('کره', buildIcosphere(2));
-  assertGeometrySane('حلقه', buildTorus(1, 0.32, 32, 14));
-  assertGeometrySane('مارپیچ', buildSpiral(3.1, 120, 8, 0.085));
+test('هندسه‌های دسکتاپ ساختار سالم، نرمال واحد و ایندکس معتبر دارند', () => {
+  assertEarParts('desktop');
 });
 
-test('کرهٔ چندوجهی روی سطح واحد می‌نشیند و با تقسیم بیشتر نرم‌تر می‌شود', () => {
-  const coarse = buildIcosphere(0);
-  const fine = buildIcosphere(2);
-
-  // همهٔ رأس‌ها باید دقیقاً روی کرهٔ واحد باشند
-  for (let i = 0; i < fine.positions.length; i += 3) {
-    const r = Math.hypot(fine.positions[i], fine.positions[i + 1], fine.positions[i + 2]);
-    assert.ok(Math.abs(r - 1) < 1e-6, `رأس بیرون از کرهٔ واحد: r=${r}`);
-  }
-
-  // هر تقسیم، هر مثلث را به چهار مثلث می‌شکند: ۲۰ مثلث → ۸۰ → ۳۲۰
-  assert.equal(coarse.indices.length / 3, 20);
-  assert.equal(fine.indices.length / 3, 320);
-});
-
-test('حلقه ضخامت درست دارد: فاصلهٔ رأس‌ها از مرکز بین R−r و R+r است', () => {
-  const R = 1;
-  const r = 0.32;
-  const { positions } = buildTorus(R, r, 32, 14);
-
-  for (let i = 0; i < positions.length; i += 3) {
-    const distance = Math.hypot(positions[i], positions[i + 1], positions[i + 2]);
-    assert.ok(
-      distance >= R - r - 1e-6 && distance <= R + r + 1e-6,
-      `فاصلهٔ ${distance} بیرون از بازهٔ [${R - r}, ${R + r}] است`
-    );
+test('هندسه‌های موبایل همان هشت بخش را با لنگرهای پیوسته می‌سازند', () => {
+  const mobile = assertEarParts('mobile');
+  const desktop = assertEarParts('desktop');
+  for (const name of PART_NAMES) {
+    assert.ok(mobile[name].indices.length <= desktop[name].indices.length, `${name}: کیفیت موبایل سنگین‌تر است`);
   }
 });
 
 test('مارپیچ حلزونی به‌تدریج باریک می‌شود (شبیه حلزون گوش)', () => {
+  assertGeometrySane('مارپیچ', buildSpiral(3.1, 120, 8, 0.085));
   const turns = 3;
   const segments = 200;
   const points = [];
@@ -291,82 +333,55 @@ test('ماتریس نرمال زیر مقیاس نامساوی درست کار �
 /* ── چیدمان صحنه: مهم‌ترین سنجه — آیا چیزی دیده می‌شود؟ ────────────────── */
 
 test('همهٔ اجسام صحنه داخل میدان دید دوربین و جلوی آن می‌افتند', () => {
-  const actors = buildLayout(THEME, false);
-  assert.ok(actors.length >= 4, 'تعداد اجسام صحنه کم است');
-
-  const aspect = 1440 / 1000;
-  const proj = M4.create();
-  const view = M4.create();
-  const mvp = M4.create();
-  const eye = [0, 0, 7.2];
-
-  M4.perspective(proj, (52 * Math.PI) / 180, aspect, 0.1, 60);
-  M4.lookAt(view, eye, [0, 0, 0], [0, 1, 0]);
-  M4.multiply(mvp, proj, view);
-
-  for (const actor of actors) {
-    const point = project(mvp, actor.base);
-
-    // w مثبت یعنی نقطه جلوی دوربین است (پشت دوربین نباشد)
-    assert.ok(point.w > 0, `جسم «${actor.kind}» پشت دوربین است (w=${point.w})`);
-
-    // مرکز جسم باید داخل کادر بیفتد
-    assert.ok(
-      Math.abs(point.x) <= 1,
-      `جسم «${actor.kind}» افقی از کادر بیرون است (ndc.x=${point.x.toFixed(3)})`
-    );
-    assert.ok(
-      Math.abs(point.y) <= 1,
-      `جسم «${actor.kind}» عمودی از کادر بیرون است (ndc.y=${point.y.toFixed(3)})`
-    );
-
-    // و در بازهٔ عمق مجاز باشد
-    assert.ok(
-      point.z >= -1 && point.z <= 1,
-      `جسم «${actor.kind}» بیرون از بازهٔ عمق است (ndc.z=${point.z.toFixed(3)})`
-    );
-
-    // مقیاس باید مثبت و معقول باشد
-    assert.ok(actor.scale > 0.2 && actor.scale < 4, `مقیاس نامعقول: ${actor.scale}`);
-  }
+  assertAllVerticesInFrame(false);
 });
 
 test('چیدمان موبایل جمع‌وجورتر است و اشکالی از کادر بیرون نمی‌زند', () => {
   const desktop = buildLayout(THEME, false);
   const mobile = buildLayout(THEME, true);
-  assert.equal(desktop.length, mobile.length, 'تعداد اجسام باید یکی بماند');
+  assert.deepEqual(desktop.map((actor) => actor.kind), PART_NAMES);
+  assert.deepEqual(mobile.map((actor) => actor.name), PART_NAMES);
+  assert.ok(mobile.every((actor) => actor.group === 'hearing-path'));
 
   // روی موبایل اجسام به مرکز نزدیک‌تر می‌شوند تا کادر باریک‌تر را پر کنند
   const desktopSpread = Math.max(...desktop.map((a) => Math.abs(a.base[0])));
   const mobileSpread = Math.max(...mobile.map((a) => Math.abs(a.base[0])));
   assert.ok(mobileSpread < desktopSpread, 'چیدمان موبایل باید جمع‌وجورتر باشد');
+  assertAllVerticesInFrame(true);
+});
 
-  // با نسبت تصویر باریک موبایل هم باید همه داخل کادر باشند
-  const aspect = 390 / 700;
-  const proj = M4.create();
-  const view = M4.create();
-  const mvp = M4.create();
-  M4.perspective(proj, (52 * Math.PI) / 180, aspect, 0.1, 60);
-  M4.lookAt(view, [0, 0, 7.2], [0, 0, 0], [0, 1, 0]);
-  M4.multiply(mvp, proj, view);
-
-  for (const actor of mobile) {
-    const point = project(mvp, actor.base);
-    assert.ok(point.w > 0, `جسم «${actor.kind}» روی موبایل پشت دوربین است`);
-    assert.ok(
-      Math.abs(point.x) <= 1,
-      `جسم «${actor.kind}» روی موبایل افقی بیرون است (${point.x.toFixed(3)})`
-    );
+test('در هر مرحله فقط گروه مربوط برجسته است و رنگ‌ها معتبر می‌مانند', () => {
+  const actors = buildLayout(THEME, false);
+  const activeGroups = [
+    ['helix', 'antihelix', 'concha', 'lobe'],
+    ['canal'],
+    ['eardrum', 'ossicles'],
+    ['cochlea'],
+  ];
+  const times = [0, 4.6, 8.5, 12.3, 16.1, -0.1];
+  for (const isDark of [false, true]) {
+    for (const elapsed of times) {
+      const stage = getNarrativeStage(elapsed);
+      paintHearingPath(actors, { ...THEME, isDark }, elapsed);
+      const active = actors.filter((actor) => actor.highlight === 1).map((actor) => actor.kind);
+      assert.deepEqual(active, activeGroups[stage], `گروه نادرست در زمان ${elapsed}`);
+      assert.equal(actors.filter((actor) => actor.highlight !== 0 && actor.highlight !== 1).length, 0);
+      for (const actor of actors) {
+        assert.equal(actor.color.length, 3);
+        for (const channel of actor.color) {
+          assert.ok(Number.isFinite(channel) && channel >= 0 && channel <= 1, `کانال نامعتبر: ${channel}`);
+        }
+      }
+    }
   }
 });
 
-test('رنگ اجسام از پالت تم می‌آید و مقدار نامعتبر ندارد', () => {
-  const actors = buildLayout(THEME, false);
-  for (const actor of actors) {
-    assert.ok(Array.isArray(actor.color), 'رنگ باید آرایهٔ RGB باشد');
-    assert.equal(actor.color.length, 3);
-    for (const channel of actor.color) {
-      assert.ok(Number.isFinite(channel) && channel >= 0 && channel <= 1, `کانال رنگ نامعتبر: ${channel}`);
-    }
+test('حالت کاهش حرکت همیشه فقط حلزون را در مرحلهٔ پایانی برجسته می‌کند', () => {
+  const actors = buildLayout(THEME, true);
+  for (const elapsed of [-100, 0, 4.6, 8.5, 12.3, 1e9]) {
+    assert.equal(getNarrativeStage(elapsed, true), 3);
+    paintHearingPath(actors, THEME, elapsed, true);
+    assert.deepEqual(actors.filter((actor) => actor.highlight === 1).map((actor) => actor.kind), ['cochlea']);
+    assert.equal(actors.filter((actor) => actor.highlight !== 0).length, 1);
   }
 });
