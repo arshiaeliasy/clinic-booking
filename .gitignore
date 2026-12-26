@@ -33,3 +33,6 @@ uploads/
 docs/screenshots/*
 !docs/screenshots/home-desktop.png
 shots/
+
+# خروجی ساخت صفحهٔ نمایشی Pages
+_site/

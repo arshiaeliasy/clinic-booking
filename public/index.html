@@ -12,11 +12,12 @@
       content="نوبت‌دهی آنلاین مطب تخصصی گوش، حلق و بینی دکتر کامران الیاسی در پیرانشهر. مشاهده ساعات کاری، رزرو نوبت در چند ثانیه و دریافت کد پیگیری."
     />
     <!-- SEO:END -->
-    <meta name="theme-color" content="#0b0d10" />
+    <meta name="theme-color" content="#f7f4ec" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/fonts/markazi-text/markazi-text-arabic-700-normal.woff2" />
     <script src="/js/theme-boot.js"></script>
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/css/site.css" />
@@ -193,6 +194,12 @@
           <circle cx="12" cy="9" r="6" />
           <path d="m8.5 14-1.5 7 5-3 5 3-1.5-7" />
         </symbol>
+        <symbol id="i-ear" viewBox="0 0 32 32">
+          <path d="M20.5 5.2c-4.6-2-9.7.4-11 5-1 3.6.6 6.2 2.2 8.2 1.6 2 2.3 4.2 2 6.6-.2 1.9 1.3 3.2 3 2.8 1.9-.4 3.3-2.1 3.4-4.1" />
+          <path d="M20.2 9.6c-2.7-1-5.4.3-6 2.7-.5 1.9.5 3.3 1.4 4.5" />
+          <path d="M19.6 14.2c-.9.2-1.5 1-1.4 2 .1.9.9 1.4 1.7 1.2" />
+          <path d="M24.2 8.2c2.6 3.4 2.6 8.4-.1 11.8" stroke-dasharray="1.6 2.6" />
+        </symbol>
       </defs>
     </svg>
 
@@ -201,8 +208,8 @@
       <div class="container nav-inner">
         <a href="#home" class="brand" aria-label="صفحه اصلی">
           <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <path d="M12 5v14M5 12h14" />
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <use href="#i-ear" />
             </svg>
           </span>
           <span class="brand-text">
@@ -258,16 +265,17 @@
     </header>
 
     <main id="main">
-      <!-- ═══ هیرو ═══ -->
+      <!-- ═══ لوح یکم — هیرو ═══ -->
       <section class="hero" id="home">
-        <!-- کانواس 3D پشت محتوای هیرو: نمای مفهومی گوش و مسیر شنیدن -->
-        <div class="hero-3d" id="hero3d" aria-hidden="true"></div>
+        <div class="hero-grid-lines" aria-hidden="true"></div>
 
         <div class="container hero-grid">
           <div class="hero-copy">
             <span class="hero-badge">
               <span class="hero-live-dot" aria-hidden="true"></span>
               نوبت‌دهی آنلاین فعال است
+              <span class="hero-badge-sep" aria-hidden="true">/</span>
+              <bdi class="hero-badge-en" dir="ltr">Piranshahr · ENT Clinic</bdi>
             </span>
 
             <h1>
@@ -297,7 +305,7 @@
                 <svg class="icon" aria-hidden="true"><use href="#i-calendar" /></svg>
                 رزرو نوبت آنلاین
               </a>
-              <a href="#quickTools" class="btn btn-lg fx-ripple" id="earliestHeroBtn">
+              <a href="#quickTools" class="btn btn-ghost btn-lg fx-ripple" id="earliestHeroBtn">
                 <svg class="icon" aria-hidden="true"><use href="#i-clock" /></svg>
                 زودترین نوبت آزاد
               </a>
@@ -352,6 +360,15 @@
           </div>
 
           <div class="hero-stage">
+            <p class="hero-plate-tag" aria-hidden="true">
+              <span dir="ltr">Plate I</span>
+              <i></i>
+              <span dir="ltr">The Ear · Cutaway Atlas</span>
+            </p>
+
+            <!-- کانواس 3D: مدل واقعی گوش (three.js، میزبانی محلی) -->
+            <div class="hero-3d" id="hero3d" aria-hidden="true"></div>
+
             <aside class="hero-card" aria-label="نوبت‌های آزاد پیش رو">
               <div class="hero-card-top">
                 <span class="hero-card-title">نوبت‌های آزاد پیش رو</span>
@@ -368,9 +385,10 @@
                 اطلاعات شما فقط برای پیگیری نوبت نگهداری می‌شود.
               </div>
             </aside>
+
             <p class="stage-caption">
               <span class="stage-caption-mark" aria-hidden="true"></span>
-              <a class="stage-caption-link" href="#earAnatomy"><span id="heroStageCaptionText">نمای مفهومی گوش و مسیر صدا — مشاهدهٔ اجزای سه لایهٔ گوش</span></a>
+              <a class="stage-caption-link" href="#earAnatomy"><span id="heroStageCaptionText">نمای برش‌خوردهٔ گوش — دیدن اجزای سه لایهٔ گوش</span></a>
             </p>
           </div>
         </div>
@@ -402,10 +420,11 @@
         </div>
       </section>
 
-      <!-- ═══ چرا این مطب؟ ═══ -->
+      <!-- ═══ لوح ۰۱ — چرا این مطب؟ ═══ -->
       <section class="section why-section" id="why">
         <div class="container">
           <div class="section-head reveal">
+            <p class="chapter"><span class="chapter-no">لوح ۰۱</span><i aria-hidden="true"></i><span class="chapter-name">مزایای مطب</span></p>
             <h2 class="section-title">تجربهٔ ساده‌تر برای بیمار، کار سبک‌تر برای مطب</h2>
             <p class="section-sub">همهٔ این‌ها همین حالا در همین سایت فعال است.</p>
           </div>
@@ -439,10 +458,11 @@
         </div>
       </section>
 
-      <!-- ═══ دربارهٔ پزشک ═══ -->
+      <!-- ═══ لوح ۰۲ — دربارهٔ پزشک ═══ -->
       <section class="section about-section" id="about">
         <div class="container about-grid">
           <div class="about-text reveal">
+            <p class="chapter"><span class="chapter-no">لوح ۰۲</span><i aria-hidden="true"></i><span class="chapter-name">دربارهٔ پزشک</span></p>
             <h2 class="section-title">مراقبت تخصصی از گوش، حلق و بینی</h2>
             <p id="aboutText">
               مطب تخصصی گوش، حلق و بینی دکتر کامران الیاسی در پیرانشهر، با تجهیزات معاینه تخصصی، پذیرای بیماران از
@@ -453,49 +473,54 @@
           </div>
 
           <div class="about-side reveal">
-            <!-- نمای انفجاری سه‌بعدی لایه‌های گوش: CSS 3D + نقشهٔ خطی SVG -->
-            <h3 class="ear-3d-title" id="earAnatomy" tabindex="-1">اجزای سه‌لایهٔ گوش</h3>
-            <div class="ear-3d" role="img" aria-label="نمودار سه‌بعدی سه لایهٔ گوش: گوش بیرونی (لاله و مجرا)، گوش میانی (پردهٔ صماخ و استخوانچه‌ها) و گوش درونی (حلزون و مجاری نیم‌دایره)">
-              <div class="ear-3d-stage" aria-hidden="true">
-                <figure class="ear-layer ear-layer-outer">
-                  <svg viewBox="0 0 240 300" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M128 30C86 20 42 46 34 100C28 142 44 186 74 214C96 234 100 262 130 264C156 266 176 246 178 226" />
-                    <path d="M128 66C96 62 72 86 72 120C72 150 88 170 108 190C122 204 124 226 138 232" />
-                    <path d="M128 106C110 110 100 126 102 144C104 162 120 172 134 166C146 160 148 144 140 132" />
-                    <path d="M160 152C172 164 170 182 156 194" />
-                    <path d="M130 264C148 266 162 256 168 240" />
-                    <circle cx="137" cy="146" r="5.5" fill="currentColor" stroke="none" />
-                  </svg>
-                  <figcaption><b>۰۱</b> گوش بیرونی <span>لاله و مجرا</span></figcaption>
-                </figure>
-
-                <figure class="ear-layer ear-layer-middle">
-                  <svg viewBox="0 0 240 300" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M96 100C122 88 144 104 148 130C152 156 134 178 108 182" />
-                    <path d="M104 112C118 118 130 132 132 152" stroke-dasharray="3 7" stroke-width="1.6" />
-                    <path d="M112 112L120 146L114 174" />
-                    <circle cx="111" cy="111" r="6" fill="currentColor" stroke="none" />
-                    <path d="M120 146L148 136L140 164" />
-                    <path d="M140 164L166 170M166 159L166 181" />
-                    <path d="M100 180C92 208 84 230 76 262" />
-                    <path d="M170 168C188 174 200 178 216 180" stroke-dasharray="3 7" stroke-width="1.6" />
-                  </svg>
-                  <figcaption><b>۰۲</b> گوش میانی <span>پردهٔ صماخ و استخوانچه‌ها</span></figcaption>
-                </figure>
-
-                <figure class="ear-layer ear-layer-inner">
-                  <svg viewBox="0 0 240 300" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M138 148C118 118 136 82 164 88C190 94 190 126 168 138" />
-                    <path d="M160 142C190 128 214 150 202 174C192 192 166 186 158 170" />
-                    <path d="M138 148C122 168 130 194 152 196" />
-                    <path d="M154 196C150 174 182 168 188 194C194 224 148 236 138 200C126 158 184 142 204 178C222 210 194 250 152 246C118 242 96 222 84 204" />
-                    <circle cx="162" cy="200" r="7" fill="currentColor" stroke="none" />
-                    <path d="M128 158C106 150 88 140 72 128" stroke-dasharray="3 7" stroke-width="1.6" />
-                  </svg>
-                  <figcaption><b>۰۳</b> گوش درونی <span>حلزون و تعادل</span></figcaption>
-                </figure>
+            <!-- لوح تشریحی گوش: سه لایهٔ گوش بیرونی، میانی و درونی -->
+            <div class="anatomy-plate">
+              <div class="anatomy-plate-head">
+                <h3 class="ear-3d-title" id="earAnatomy" tabindex="-1">اجزای سه‌لایهٔ گوش</h3>
+                <span class="anatomy-plate-fig" dir="ltr">Fig. 2 — Ear, three layers</span>
               </div>
-              <p class="ear-3d-hint">برای چرخش نمای سه‌بعدی، نشانگر را روی نمودار حرکت دهید.</p>
+              <div class="ear-3d" role="img" aria-label="نمودار سه‌بعدی سه لایهٔ گوش: گوش بیرونی (لاله و مجرا)، گوش میانی (پردهٔ صماخ و استخوانچه‌ها) و گوش درونی (حلزون و مجاری نیم‌دایره)">
+                <div class="ear-3d-stage" aria-hidden="true">
+                  <figure class="ear-layer ear-layer-outer">
+                    <svg viewBox="0 0 240 300" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M128 30C86 20 42 46 34 100C28 142 44 186 74 214C96 234 100 262 130 264C156 266 176 246 178 226" />
+                      <path d="M128 66C96 62 72 86 72 120C72 150 88 170 108 190C122 204 124 226 138 232" />
+                      <path d="M128 106C110 110 100 126 102 144C104 162 120 172 134 166C146 160 148 144 140 132" />
+                      <path d="M160 152C172 164 170 182 156 194" />
+                      <path d="M130 264C148 266 162 256 168 240" />
+                      <circle cx="137" cy="146" r="5.5" fill="currentColor" stroke="none" />
+                    </svg>
+                    <figcaption><b>۰۱</b> گوش بیرونی <span>لاله و مجرا</span></figcaption>
+                  </figure>
+
+                  <figure class="ear-layer ear-layer-middle">
+                    <svg viewBox="0 0 240 300" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M96 100C122 88 144 104 148 130C152 156 134 178 108 182" />
+                      <path d="M104 112C118 118 130 132 132 152" stroke-dasharray="3 7" stroke-width="1.6" />
+                      <path d="M112 112L120 146L114 174" />
+                      <circle cx="111" cy="111" r="6" fill="currentColor" stroke="none" />
+                      <path d="M120 146L148 136L140 164" />
+                      <path d="M140 164L166 170M166 159L166 181" />
+                      <path d="M100 180C92 208 84 230 76 262" />
+                      <path d="M170 168C188 174 200 178 216 180" stroke-dasharray="3 7" stroke-width="1.6" />
+                    </svg>
+                    <figcaption><b>۰۲</b> گوش میانی <span>پردهٔ صماخ و استخوانچه‌ها</span></figcaption>
+                  </figure>
+
+                  <figure class="ear-layer ear-layer-inner">
+                    <svg viewBox="0 0 240 300" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M138 148C118 118 136 82 164 88C190 94 190 126 168 138" />
+                      <path d="M160 142C190 128 214 150 202 174C192 192 166 186 158 170" />
+                      <path d="M138 148C122 168 130 194 152 196" />
+                      <path d="M154 196C150 174 182 168 188 194C194 224 148 236 138 200C126 158 184 142 204 178C222 210 194 250 152 246C118 242 96 222 84 204" />
+                      <circle cx="162" cy="200" r="7" fill="currentColor" stroke="none" />
+                      <path d="M128 158C106 150 88 140 72 128" stroke-dasharray="3 7" stroke-width="1.6" />
+                    </svg>
+                    <figcaption><b>۰۳</b> گوش درونی <span>حلزون و تعادل</span></figcaption>
+                  </figure>
+                </div>
+                <p class="ear-3d-hint">سه لایه در یک نمای برش‌خورده: از لالهٔ گوش تا عصب شنوایی.</p>
+              </div>
             </div>
 
             <div class="about-panel">
@@ -513,10 +538,11 @@
         </div>
       </section>
 
-      <!-- ═══ خدمات ═══ -->
+      <!-- ═══ لوح ۰۳ — خدمات ═══ -->
       <section class="section services-section" id="services">
         <div class="container">
           <div class="section-head reveal">
+            <p class="chapter"><span class="chapter-no">لوح ۰۳</span><i aria-hidden="true"></i><span class="chapter-name">خدمات درمانی</span></p>
             <h2 class="section-title">خدمات درمانی مطب</h2>
             <p class="section-sub">تشخیص، درمان دارویی و جراحی بیماری‌های گوش، حلق، بینی و حنجره</p>
           </div>
@@ -534,7 +560,7 @@
       <section class="section section-tight hidden" id="insurance">
         <div class="container">
           <div class="section-head reveal">
-            <h2 class="section-title">با این بیمه‌ها پذیرش می‌شوید</h2>
+            <h2 class="section-title section-title-sm">با این بیمه‌ها پذیرش می‌شوید</h2>
             <p class="section-sub">کارت ملی و کارت بیمه را همراه بیاورید تا هزینهٔ ویزیت و خدمات با تعرفهٔ بیمه محاسبه شود.</p>
           </div>
           <div class="insurance-strip" id="insuranceStrip"></div>
@@ -579,10 +605,11 @@
         </div>
       </section>
 
-      <!-- ═══ راهنمای نوبت‌گیری + گالری ═══ -->
+      <!-- ═══ لوح ۰۴ — راهنمای نوبت‌گیری + گالری ═══ -->
       <section class="section" id="howto">
         <div class="container">
           <div class="section-head reveal">
+            <p class="chapter"><span class="chapter-no">لوح ۰۴</span><i aria-hidden="true"></i><span class="chapter-name">راهنمای نوبت‌گیری</span></p>
             <h2 class="section-title">پیش از شروع، سه چیز را بدانید</h2>
             <p class="section-sub">نوبت‌گیری کمتر از یک دقیقه طول می‌کشد و در هر ساعت از شبانه‌روز ممکن است.</p>
           </div>
@@ -625,10 +652,11 @@
         </div>
       </section>
 
-      <!-- ═══ نظرات بیماران ═══ -->
+      <!-- ═══ لوح ۰۵ — نظرات بیماران ═══ -->
       <section class="section reviews-section" id="reviews">
         <div class="container">
           <div class="section-head reveal">
+            <p class="chapter"><span class="chapter-no">لوح ۰۵</span><i aria-hidden="true"></i><span class="chapter-name">تجربهٔ بیماران</span></p>
             <h2 class="section-title">تجربهٔ بیماران از مطب</h2>
             <p class="section-sub">
               امتیاز و نظر بیماران پس از بررسی منتشر می‌شود. شما هم می‌توانید به مطب ستاره بدهید و تجربه‌تان را
@@ -723,10 +751,11 @@
         </div>
       </section>
 
-      <!-- ═══ موقعیت مطب ═══ -->
+      <!-- ═══ لوح ۰۶ — موقعیت مطب ═══ -->
       <section class="section" id="location">
         <div class="container">
           <div class="section-head reveal">
+            <p class="chapter"><span class="chapter-no">لوح ۰۶</span><i aria-hidden="true"></i><span class="chapter-name">موقعیت مطب</span></p>
             <h2 class="section-title">موقعیت مطب روی نقشه</h2>
             <p class="section-sub">روی دکمهٔ مسیریابی بزنید تا مسیر در برنامهٔ مسیریاب باز شود.</p>
           </div>
@@ -735,54 +764,54 @@
             <div class="map-frame" id="mapFrame">
               <div class="map-fallback" id="mapFallback" aria-hidden="true">
                 <svg class="map-svg" viewBox="0 0 640 380" role="img" aria-label="نقشهٔ شماتیک موقعیت مطب">
-                <defs>
-                  <linearGradient id="mapBg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="var(--surface-2)" />
-                    <stop offset="100%" stop-color="var(--surface-solid)" />
-                  </linearGradient>
-                </defs>
-                <rect width="640" height="380" fill="url(#mapBg)" />
-                <g class="map-blocks">
-                  <rect x="24" y="26" width="150" height="96" rx="10" />
-                  <rect x="24" y="150" width="150" height="110" rx="10" />
-                  <rect x="24" y="288" width="150" height="66" rx="10" />
-                  <rect x="200" y="26" width="180" height="96" rx="10" />
-                  <rect x="200" y="150" width="180" height="110" rx="10" />
-                  <rect x="200" y="288" width="180" height="66" rx="10" />
-                  <rect x="406" y="26" width="210" height="150" rx="10" />
-                  <rect x="406" y="204" width="210" height="150" rx="10" />
-                </g>
-                <g class="map-parks">
-                  <rect x="410" y="210" width="90" height="70" rx="12" />
-                  <rect x="510" y="210" width="100" height="70" rx="12" />
-                </g>
-                <g class="map-roads">
-                  <rect x="0" y="128" width="640" height="16" />
-                  <rect x="186" y="0" width="16" height="380" />
-                  <rect x="0" y="266" width="640" height="12" />
-                  <rect x="392" y="0" width="10" height="380" />
-                </g>
-                <g class="map-labels">
-                  <text x="320" y="120" text-anchor="middle" class="map-label">خیابان امام خمینی</text>
-                  <text x="176" y="200" text-anchor="end" class="map-label">خیابان جمهوری</text>
-                  <text x="540" y="330" text-anchor="middle" class="map-label map-park-label">پارک شهر</text>
-                </g>
-                <g class="map-roundabout">
-                  <circle cx="194" cy="136" r="30" />
-                  <circle cx="194" cy="136" r="17" class="map-roundabout-inner" />
-                  <text x="194" y="170" text-anchor="middle" class="map-label map-label-strong">میدان جمهوری</text>
-                </g>
-                <g class="map-pharmacy">
-                  <rect x="452" y="118" width="70" height="42" rx="8" />
-                  <text x="487" y="145" text-anchor="middle" class="map-label map-pharmacy-label">داروخانه</text>
-                </g>
-                <g class="map-clinic">
-                  <circle cx="330" cy="196" r="34" class="map-pulse" />
-                  <path d="M330 168c-15 0-27 12-27 27 0 20 27 45 27 45s27-25 27-45c0-15-12-27-27-27z" />
-                  <circle cx="330" cy="195" r="9" />
-                  <text x="330" y="258" text-anchor="middle" class="map-label map-label-strong">مطب دکتر الیاسی</text>
-                </g>
-              </svg>
+                  <defs>
+                    <linearGradient id="mapBg" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="var(--surface-2)" />
+                      <stop offset="100%" stop-color="var(--surface-solid)" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="640" height="380" fill="url(#mapBg)" />
+                  <g class="map-blocks">
+                    <rect x="24" y="26" width="150" height="96" rx="10" />
+                    <rect x="24" y="150" width="150" height="110" rx="10" />
+                    <rect x="24" y="288" width="150" height="66" rx="10" />
+                    <rect x="200" y="26" width="180" height="96" rx="10" />
+                    <rect x="200" y="150" width="180" height="110" rx="10" />
+                    <rect x="200" y="288" width="180" height="66" rx="10" />
+                    <rect x="406" y="26" width="210" height="150" rx="10" />
+                    <rect x="406" y="204" width="210" height="150" rx="10" />
+                  </g>
+                  <g class="map-parks">
+                    <rect x="410" y="210" width="90" height="70" rx="12" />
+                    <rect x="510" y="210" width="100" height="70" rx="12" />
+                  </g>
+                  <g class="map-roads">
+                    <rect x="0" y="128" width="640" height="16" />
+                    <rect x="186" y="0" width="16" height="380" />
+                    <rect x="0" y="266" width="640" height="12" />
+                    <rect x="392" y="0" width="10" height="380" />
+                  </g>
+                  <g class="map-labels">
+                    <text x="320" y="120" text-anchor="middle" class="map-label">خیابان امام خمینی</text>
+                    <text x="176" y="200" text-anchor="end" class="map-label">خیابان جمهوری</text>
+                    <text x="540" y="330" text-anchor="middle" class="map-label map-park-label">پارک شهر</text>
+                  </g>
+                  <g class="map-roundabout">
+                    <circle cx="194" cy="136" r="30" />
+                    <circle cx="194" cy="136" r="17" class="map-roundabout-inner" />
+                    <text x="194" y="170" text-anchor="middle" class="map-label map-label-strong">میدان جمهوری</text>
+                  </g>
+                  <g class="map-pharmacy">
+                    <rect x="452" y="118" width="70" height="42" rx="8" />
+                    <text x="487" y="145" text-anchor="middle" class="map-label map-pharmacy-label">داروخانه</text>
+                  </g>
+                  <g class="map-clinic">
+                    <circle cx="330" cy="196" r="34" class="map-pulse" />
+                    <path d="M330 168c-15 0-27 12-27 27 0 20 27 45 27 45s27-25 27-45c0-15-12-27-27-27z" />
+                    <circle cx="330" cy="195" r="9" />
+                    <text x="330" y="258" text-anchor="middle" class="map-label map-label-strong">مطب دکتر الیاسی</text>
+                  </g>
+                </svg>
               </div>
               <iframe
                 class="map-embed"
@@ -850,10 +879,11 @@
         </div>
       </section>
 
-      <!-- ═══ رزرو نوبت ═══ -->
+      <!-- ═══ لوح ۰۷ — رزرو نوبت ═══ -->
       <section class="section booking-section" id="booking">
         <div class="container">
           <div class="section-head reveal">
+            <p class="chapter"><span class="chapter-no">لوح ۰۷</span><i aria-hidden="true"></i><span class="chapter-name">رزرو نوبت</span></p>
             <h2 class="section-title">در سه مرحله نوبت بگیرید</h2>
             <p class="section-sub">اطلاعات خود را وارد کنید، روز و ساعت را انتخاب کنید و کد رزرو بگیرید.</p>
           </div>
@@ -1129,10 +1159,11 @@
         </div>
       </section>
 
-      <!-- ═══ پیگیری ═══ -->
+      <!-- ═══ لوح ۰۸ — پیگیری ═══ -->
       <section class="section" id="track">
         <div class="container">
           <div class="section-head reveal">
+            <p class="chapter"><span class="chapter-no">لوح ۰۸</span><i aria-hidden="true"></i><span class="chapter-name">پیگیری نوبت</span></p>
             <h2 class="section-title">وضعیت نوبت خود را ببینید</h2>
             <p class="section-sub">با کد پیگیری و شماره موبایل، وضعیت نوبت را بررسی یا آن را لغو کنید.</p>
           </div>
@@ -1171,10 +1202,11 @@
         </div>
       </section>
 
-      <!-- ═══ حساب بیمار ═══ -->
+      <!-- ═══ لوح ۰۹ — حساب بیمار ═══ -->
       <section class="section account-section" id="account">
         <div class="container">
           <div class="section-head reveal">
+            <p class="chapter"><span class="chapter-no">لوح ۰۹</span><i aria-hidden="true"></i><span class="chapter-name">پروندهٔ بیمار</span></p>
             <h2 class="section-title">نوبت‌های من</h2>
             <p class="section-sub">
               با شمارهٔ موبایل وارد شوید؛ کد برایتان پیامک می‌شود. نوبت‌ها، تاریخ و <b>کد رزرو</b> شما همیشه اینجا در دسترس است.
@@ -1304,10 +1336,11 @@
         </div>
       </section>
 
-      <!-- ═══ پرسش‌های متداول ═══ -->
+      <!-- ═══ لوح ۱۰ — پرسش‌های متداول ═══ -->
       <section class="section faq-section" id="faq">
         <div class="container">
           <div class="section-head reveal">
+            <p class="chapter"><span class="chapter-no">لوح ۱۰</span><i aria-hidden="true"></i><span class="chapter-name">پرسش‌های متداول</span></p>
             <h2 class="section-title">سؤال‌های پرتکرار بیماران</h2>
             <p class="section-sub">آدرس، ساعات کاری، نحوهٔ نوبت‌گیری و مدارک لازم برای مراجعه.</p>
           </div>
@@ -1331,8 +1364,8 @@
           <div class="footer-brand">
             <div class="brand">
               <span class="brand-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                  <path d="M12 5v14M5 12h14" />
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <use href="#i-ear" />
                 </svg>
               </span>
               <span class="brand-text">
@@ -1384,7 +1417,7 @@
 
         <div class="footer-bottom">
           <span>© <span id="year">۱۴۰۵</span> مطب دکتر کامران الیاسی — همهٔ حقوق محفوظ است.</span>
-          <span>طراحی و توسعهٔ اختصاصی</span>
+          <span class="footer-colophon" dir="ltr">Atlas of ENT · Plate I–X</span>
         </div>
       </div>
     </footer>

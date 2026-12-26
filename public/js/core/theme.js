@@ -1,9 +1,9 @@
-/** مدیریت تم روشن/تاریک — ذخیره در مرورگر و احترام به تنظیم سیستم */
+/** مدیریت تم روشن/تاریک — ذخیره در مرورگر؛ پیش‌فرض روشن (پالت ۱) */
 
 const KEY = 'clinic-theme';
 
 export function currentTheme() {
-  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 
 function paintChrome(theme) {
@@ -14,7 +14,7 @@ function paintChrome(theme) {
     btn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', theme === 'light' ? '#f4f1ea' : '#0b0d10');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#0d221e' : '#f7f4ec');
   document.documentElement.style.colorScheme = theme;
 }
 
@@ -42,17 +42,5 @@ export function initTheme() {
     if (!btn) return;
     event.preventDefault();
     toggleTheme();
-  });
-
-  // اگر کاربر انتخاب دستی نکرده باشد، تغییر تنظیم سیستم دنبال می‌شود
-  const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
-  mq?.addEventListener?.('change', () => {
-    let saved = null;
-    try {
-      saved = localStorage.getItem(KEY);
-    } catch {
-      /* noop */
-    }
-    if (!saved) apply(mq.matches ? 'light' : 'dark');
   });
 }

@@ -1,0 +1,10 @@
+three.js r180 (0.180.0) — MIT License
+Copyright © 2010-2025 three.js authors
+https://github.com/mrdoob/three.js
+
+Vendored subset: build/three.module.min.js, build/three.core.min.js,
+examples/jsm/loaders/GLTFLoader.js, examples/jsm/loaders/DRACOLoader.js,
+examples/jsm/utils/BufferGeometryUtils.js, examples/jsm/environments/RoomEnvironment.js,
+examples/jsm/controls/OrbitControls.js, examples/jsm/libs/draco/gltf/*
+
+See THIRD_PARTY_NOTICES.md for full license text.

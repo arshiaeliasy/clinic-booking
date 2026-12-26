@@ -1,12 +1,12 @@
-# انتشار نسخهٔ نمایشی روی GitHub Pages
+# انتشار صفحهٔ نمایش استاتیک پوسته روی GitHub Pages
 #
-# این گردش‌کار فقط فایل استاتیک index.html را منتشر می‌کند (نسخهٔ نمایشی کامل
-# که همه‌چیز را در مرورگر و بدون سرور اجرا می‌کند).
-# برای اجرای کامل (دیتابیس، پیامک، پنل) به هاست Node نیاز است: docs/DEPLOY.md
+# این ورک‌فلو با هر push به شاخهٔ main، پوشهٔ public/ را با pages-demo/build.mjs
+# آماده می‌کند (بازنویسی مسیرها برای زیرمسیر /clinic-booking/ + شبیه‌ساز دادهٔ نمایشی)
+# و خروجی _site/ را منتشر می‌کند. سرور واقعی و بک‌اند در این نمایش دخالتی ندارند.
 #
-# راه‌اندازی: Settings → Pages → Source: GitHub Actions
+# تنظیم لازم (یک‌بار): Settings → Pages → Source: GitHub Actions
 
-name: انتشار نسخهٔ نمایشی
+name: صفحهٔ نمایش پوسته (GitHub Pages)
 
 on:
   push:
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   deploy:
-    name: انتشار روی Pages
+    name: ساخت و انتشار Pages
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -33,15 +33,15 @@ jobs:
       - name: دریافت کد
         uses: actions/checkout@v4
 
-      - name: آماده‌سازی نسخهٔ نمایشی
-        run: |
-          mkdir -p _site
-          cp index.html _site/index.html
-          cp public/favicon.svg _site/favicon.svg
-          touch _site/.nojekyll
-          ls -la _site
+      - name: راه‌اندازی Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
 
-      - name: تنظیم Pages
+      - name: ساخت سایت استاتیک
+        run: node pages-demo/build.mjs
+
+      - name: پیکربندی Pages
         uses: actions/configure-pages@v5
 
       - name: بارگذاری artifact

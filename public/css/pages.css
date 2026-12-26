@@ -1,551 +1,608 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   صفحات محتوایی (سئو): خدمات، پرسش‌های متداول، تماس، درباره
+   اطلس — صفحات محتوایی (خدمات، مقالات، پرسش‌ها، تماس، درباره)
+   همان زبان بصری فرود: سربرگ یشمی، متن کاغذی، حاشیهٔ ستون کنار.
    ═══════════════════════════════════════════════════════════════════════ */
 
-/* ── منوی کشویی خدمات در نوار بالا ─────────────────────────────────────── */
+/* ── منوی کشویی خدمات در نوار بالا (فقط صفحات محتوایی) ─────────────── */
 .nav-link.is-current {
-  color: var(--text);
-  background: var(--tint-2);
+  color: var(--brand-2);
 }
-
+.nav-link.is-current::after {
+  transform: scaleX(1);
+}
 .nav-drop {
   position: relative;
+  display: inline-flex;
+  align-items: center;
 }
-
 .nav-drop-toggle {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: none;
+  padding: 6px 0;
   border: 0;
-  font: inherit;
+  background: none;
+  font-family: var(--font-body);
   cursor: pointer;
 }
-
 .nav-drop-toggle .icon-sm {
-  transform: rotate(-90deg);
-  transition: transform 0.2s var(--ease);
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
 }
-
 .nav-drop.is-open .nav-drop-toggle .icon-sm {
-  transform: rotate(90deg);
+  transform: rotate(180deg);
 }
-
 .nav-drop-menu {
-  position: absolute;
-  top: calc(100% + 10px);
-  inset-inline-start: 0;
-  z-index: 45;
-  min-width: 300px;
-  padding: 8px;
-  border-radius: 16px;
-  border: 1px solid var(--line-strong);
-  background: var(--surface-solid);
-  box-shadow: var(--shadow);
   display: none;
-  grid-template-columns: 1fr;
-  gap: 2px;
+  position: absolute;
+  top: calc(100% + 12px);
+  inset-inline-start: 50%;
+  z-index: 20;
+  width: 300px;
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transform: translateX(50%);
 }
-
 .nav-drop.is-open .nav-drop-menu {
-  display: grid;
+  display: block;
+  animation: fadeIn 0.18s ease;
 }
-
 .nav-drop-menu a {
-  display: block;
-  padding: 9px 11px;
-  border-radius: 11px;
-  text-decoration: none;
-  color: var(--text-dim);
-  transition: background 0.18s var(--ease), color 0.18s var(--ease);
-}
-
-.nav-drop-menu a:hover {
-  background: var(--tint-2);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 10px;
+  border-radius: 8px;
   color: var(--text);
-}
-
-.nav-drop-menu a b {
-  display: block;
   font-size: 13px;
-  color: var(--text);
-  margin-bottom: 2px;
-}
-
-.nav-drop-menu a span {
-  display: block;
-  font-size: 13px;
-  color: var(--muted);
+  font-weight: 700;
   line-height: 1.7;
 }
-
-@media (max-width: 1080px) {
-  .nav-drop {
-    display: none;
-  }
+.nav-drop-menu a:hover {
+  background: var(--neutral-soft);
+  color: var(--brand-2);
+}
+.nav-drop-menu a b {
+  font-weight: 700;
+  color: inherit;
+}
+.nav-drop-menu a span {
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--muted);
 }
 
-/* ── سربرگ صفحه ────────────────────────────────────────────────────────── */
+/* ── سربرگ صفحه ────────────────────────────────────────────────────── */
 .doc-hero {
+  /* سربرگ محتوایی در هر دو تم، مرکب یشمی می‌ماند */
+  --text: #f7f4ec;
+  --text-dim: #cde0d9;
+  --muted: #9fbdb5;
+  --brand: #0e6b5c;
+  --brand-2: #5fc9b5;
+  --brand-3: #d9a441;
+  --gold: #d9a441;
+  --gold-ink: #e4b45e;
+  --on-gold: #0b241f;
+  --cta: #e76f51;
+  --on-cta: #0b241f;
+  --on-brand: #ffffff;
+  --surface: #14312b;
+  --line: rgba(247, 244, 236, 0.14);
+  --line-strong: rgba(247, 244, 236, 0.28);
+  --tint-1: rgba(95, 201, 181, 0.16);
+  --tint-2: rgba(217, 164, 65, 0.14);
+
   position: relative;
-  padding: 46px 0 34px;
-  border-bottom: 1px solid var(--line);
-  background: transparent;
+  overflow: hidden;
+  padding: calc(var(--nav-h) + clamp(26px, 4vw, 48px)) 0 clamp(30px, 4vw, 50px);
+  color: var(--text);
+  background: radial-gradient(760px 420px at 14% 12%, rgba(18, 122, 104, 0.42), transparent 62%),
+    radial-gradient(620px 420px at 90% 92%, rgba(231, 111, 81, 0.13), transparent 64%), #15312b;
 }
-
+.doc-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(247, 244, 236, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(247, 244, 236, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 40%, #000 20%, transparent 84%);
+  mask-image: radial-gradient(ellipse 85% 90% at 50% 40%, #000 20%, transparent 84%);
+}
+.doc-hero .container {
+  position: relative;
+  z-index: 1;
+}
 .doc-hero h1 {
-  font-size: clamp(23px, 3.4vw, 34px);
-  line-height: 1.35;
-  margin: 12px 0 14px;
-  max-width: 26ch;
+  max-width: 24ch;
+  color: #f7f4ec;
+  font-size: clamp(2rem, 4vw, 3.3rem);
+  line-height: 1.16;
 }
-
 .doc-lead {
-  font-size: 16px;
-  line-height: 1.8;
+  max-width: 68ch;
+  margin-top: 12px;
+  font-size: 15.5px;
+  line-height: 2.05;
   color: var(--text-dim);
-  max-width: 74ch;
 }
-
+.doc-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
 .doc-cta-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 20px;
 }
-
-.crumbs {
-  font-size: 13px;
-  color: var(--muted);
+.doc-hero .btn {
+  border-color: rgba(247, 244, 236, 0.32);
+  color: #f7f4ec;
+}
+.doc-hero .btn:hover:not(:disabled) {
+  border-color: #d9a441;
+  background: rgba(247, 244, 236, 0.08);
+  color: #f7f4ec;
+}
+.doc-hero .btn-primary {
+  border-color: var(--cta);
+  background: var(--cta);
+  color: var(--on-cta);
+}
+.doc-hero .btn-primary:hover:not(:disabled) {
+  border-color: #f08a6f;
+  background: var(--cta);
+  color: var(--on-cta);
+  filter: brightness(1.05) saturate(1.04);
 }
 
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+  padding: 4px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 99px;
+  background: var(--tint-1);
+  color: var(--brand-2);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.8;
+}
+.eyebrow .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* مسیر صفحه (breadcrumb) */
+.crumbs {
+  margin-bottom: 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
 .crumbs ol {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  padding: 0;
+  list-style: none;
 }
-
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .crumbs li + li::before {
-  content: '›';
-  margin-inline-end: 6px;
+  content: '/';
   color: var(--line-strong);
 }
-
 .crumbs a {
   color: var(--text-dim);
-  text-decoration: none;
 }
-
 .crumbs a:hover {
   color: var(--brand-2);
 }
-
-/* ── چیدمان مقاله + ستون کنار ──────────────────────────────────────────── */
-.doc-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
-  gap: 26px;
-  align-items: start;
-}
-
-.doc-body {
-  min-width: 0;
-}
-
-.doc-body > .doc-section + .doc-section {
-  margin-top: 30px;
-}
-
-.doc-section h2 {
-  font-size: 20px;
-  line-height: 1.6;
-  margin: 30px 0 12px;
-  scroll-margin-top: 90px;
-}
-
-.doc-section:first-child h2 {
-  margin-top: 6px;
-}
-
-.doc-body p {
-  font-size: 14.8px;
-  line-height: 2.15;
-  color: var(--text-dim);
-  margin-bottom: 12px;
-  overflow-wrap: anywhere;
-}
-
-.doc-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin-top: 26px;
-  padding: 12px 14px;
-  border-radius: 13px;
-  border: 1px dashed var(--line-strong);
-  background: var(--tint-1);
-  font-size: 12.5px !important;
-  line-height: 1.95 !important;
-  color: var(--muted) !important;
-}
-
-.doc-note .icon {
-  color: var(--warn);
-  margin-top: 3px;
-}
-
-.doc-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.doc-links a {
-  padding: 8px 13px;
-  border-radius: 11px;
-  border: 1px solid var(--line);
-  background: var(--tint-1);
-  color: var(--text-dim);
-  font-size: 13px;
-  text-decoration: none;
-  transition: border-color 0.2s var(--ease), color 0.2s var(--ease);
-}
-
-.doc-links a:hover {
-  border-color: var(--brand);
+.crumbs li[aria-current='page'] {
   color: var(--text);
 }
 
-.doc-more {
-  margin-top: 12px;
-  font-size: 13px;
-}
-
-.doc-more a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: var(--brand-2);
-  text-decoration: none;
-}
-
-.doc-steps {
-  counter-reset: step;
+/* ── چیدمان مقاله + ستون کنار ──────────────────────────────────────── */
+.doc-layout {
   display: grid;
-  gap: 10px;
-  margin: 14px 0;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
 }
-
-.doc-steps li {
-  counter-increment: step;
-  position: relative;
-  padding: 12px 46px 12px 14px;
-  border-radius: 13px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  font-size: 14px;
+.doc-body {
+  min-width: 0;
+}
+.doc-body h2 {
+  scroll-margin-top: calc(var(--nav-h) + 18px);
+  margin: 26px 0 10px;
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  line-height: 1.3;
+  color: var(--text);
+}
+.doc-section {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.doc-section h2 {
+  margin: 0 0 10px;
+}
+.doc-body > .doc-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.doc-body p {
+  margin-bottom: 12px;
+  font-size: 14.5px;
+  line-height: 2.1;
   color: var(--text-dim);
+}
+.doc-body > p:last-child {
+  margin-bottom: 0;
+}
+.doc-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--brand-2);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 13px;
   line-height: 1.95;
 }
-
-.doc-steps li::before {
-  content: counter(step, persian);
-  position: absolute;
-  inset-inline-end: 14px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink);
-  background: var(--brand);
+.doc-note .icon {
+  width: 17px;
+  height: 17px;
+  margin-top: 5px;
+  flex: none;
+  color: var(--brand-2);
 }
 
 /* فهرست مطالب */
 .toc {
-  padding: 15px 17px;
-  border-radius: var(--radius);
+  margin-bottom: 26px;
+  padding: 16px 18px;
   border: 1px solid var(--line);
-  background: var(--tint-1);
-  margin-bottom: 8px;
+  border-radius: 12px;
+  background: var(--surface);
 }
-
 .toc b {
   display: block;
-  font-size: 13px;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
   color: var(--text);
 }
-
 .toc ol {
-  display: grid;
-  gap: 6px;
-  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-inline-start: 20px;
   list-style: decimal;
 }
-
 .toc li {
-  font-size: 13px;
-  color: var(--text-dim);
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--muted);
 }
-
+.toc li::marker {
+  color: var(--brand-2);
+  font-weight: 700;
+}
 .toc a {
   color: var(--text-dim);
-  text-decoration: none;
 }
-
 .toc a:hover {
   color: var(--brand-2);
 }
 
 /* فهرست‌های نشانه‌دار */
-.warn-list,
-.check-list {
-  display: grid;
+.check-list,
+.warn-list {
+  display: flex;
+  flex-direction: column;
   gap: 9px;
-  margin: 14px 0;
+  margin: 4px 0 12px;
 }
-
-.warn-list li,
-.check-list li {
+.check-list li,
+.warn-list li {
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  padding: 11px 13px;
-  border-radius: 12px;
-  font-size: 13.5px;
-  line-height: 1.95;
-  color: var(--text-dim);
-}
-
-.warn-list li {
-  border: 1px solid rgba(230, 196, 115, 0.28);
-  background: var(--warn-soft);
-}
-
-.warn-list .icon {
-  color: var(--warn);
-  margin-top: 3px;
-}
-
-.check-list li {
-  border: 1px solid var(--line);
-  background: var(--tint-1);
-}
-
-.check-list .icon {
-  color: var(--success);
-  margin-top: 3px;
-}
-
-/* ── ستون کنار ─────────────────────────────────────────────────────────── */
-.doc-side {
-  position: sticky;
-  top: 90px;
-  display: grid;
-  gap: 14px;
-}
-
-.side-card {
-  padding: 16px 17px;
-  border-radius: 17px;
-  border: 1px solid var(--line);
-  background: var(--card-bg);
-}
-
-.side-card-title {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 600;
-  font-size: 13.5px;
-  color: var(--text);
-  margin-bottom: 8px;
-}
-
-.side-card-title .icon {
-  color: var(--brand-2);
-}
-
-.side-card-text {
-  font-size: 13px;
-  line-height: 1.95;
-  color: var(--muted);
-  margin-bottom: 12px;
-}
-
-.side-card .mini-row {
-  font-size: 13px;
-}
-
-.side-address {
-  max-width: 58%;
-  text-align: left;
-  font-weight: 600;
-}
-
-.side-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 12px;
-}
-
-/* ── کارت‌های خدمات ────────────────────────────────────────────────────── */
-.svc-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.svc-card {
-  padding: 17px 18px;
-  border-radius: 17px;
-  border: 1px solid var(--line);
-  background: var(--card-bg);
-  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease);
-}
-
-.svc-card:hover {
-  border-color: var(--brand-ring);
-  transform: translateY(-2px);
-}
-
-.svc-card-title {
-  font-size: 16.5px;
-  line-height: 1.6;
-  margin-bottom: 8px;
-}
-
-.svc-card-title a {
-  color: var(--text);
-  text-decoration: none;
-}
-
-.svc-card-title a:hover {
-  color: var(--brand-2);
-}
-
-.svc-card p {
-  font-size: 13.5px;
-  line-height: 2;
-  color: var(--text-dim);
-  margin-bottom: 10px;
-}
-
-.svc-card-more {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  color: var(--brand-2);
-  text-decoration: none;
-}
-
-@media (max-width: 780px) {
-  .svc-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ── صفحهٔ تماس ────────────────────────────────────────────────────────── */
-.contact-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.contact-item {
-  display: grid;
-  gap: 5px;
-  padding: 14px 15px;
-  border-radius: 14px;
-  border: 1px solid var(--line);
-  background: var(--card-bg);
-}
-
-.contact-item b {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  color: var(--brand-2);
-}
-
-.contact-item span {
   font-size: 14px;
   line-height: 1.95;
   color: var(--text-dim);
 }
-
-.doc-map {
-  margin-top: 12px;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  aspect-ratio: 16 / 9;
-  background: var(--surface-2);
+.check-list .icon {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  flex: none;
+  color: var(--success);
+}
+.warn-list .icon {
+  width: 18px;
+  height: 18px;
+  margin-top: 5px;
+  flex: none;
+  color: var(--danger);
 }
 
+/* پیوندهای پایان مطلب */
+.doc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.doc-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.doc-links a:hover {
+  border-color: var(--brand-2);
+  color: var(--brand-2);
+}
+.doc-more {
+  margin-top: 14px;
+}
+.doc-more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--brand-2);
+}
+.doc-more a:hover {
+  color: var(--brand-3);
+}
+
+/* مراحل شماره‌دار */
+.doc-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 12px;
+  padding-inline-start: 22px;
+  list-style: decimal;
+}
+.doc-steps li {
+  padding-inline-start: 4px;
+  font-size: 14px;
+  line-height: 2;
+  color: var(--text-dim);
+}
+.doc-steps li::marker {
+  color: var(--brand-2);
+  font-weight: 700;
+}
+
+/* ── ستون کنار ─────────────────────────────────────────────────────── */
+.doc-side {
+  position: sticky;
+  top: calc(var(--nav-h) + 16px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.side-card {
+  padding: 18px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+}
+.side-card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text);
+}
+.side-card-title .icon {
+  width: 19px;
+  height: 19px;
+  color: var(--brand-2);
+}
+.side-card-text {
+  margin-bottom: 12px;
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--text-dim);
+}
+.side-card .mini-row {
+  padding: 8px 0;
+  font-size: 12.5px;
+}
+.side-address {
+  max-width: 64%;
+  font-weight: 400 !important;
+  text-align: left;
+}
+.side-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+/* ── کارت‌های خدمات و مقالات ───────────────────────────────────────── */
+.svc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 6px;
+}
+.svc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.svc-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--brand-2);
+  box-shadow: var(--shadow);
+}
+.svc-card-title {
+  font-size: 23px;
+  line-height: 1.35;
+}
+.svc-card-title a {
+  color: var(--text);
+}
+.svc-card-title a:hover {
+  color: var(--brand-2);
+}
+.svc-card p {
+  flex: 1;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: var(--text-dim);
+}
+.svc-card-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brand-2);
+}
+.svc-card-more:hover {
+  color: var(--brand-3);
+}
+
+/* ── صفحهٔ تماس ────────────────────────────────────────────────────── */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.contact-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-bg);
+}
+.contact-item b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+.contact-item b .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--brand-2);
+}
+.contact-item span {
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--text-dim);
+}
+.doc-map {
+  overflow: hidden;
+  margin: 4px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
 .doc-map iframe {
+  display: block;
   width: 100%;
-  height: 100%;
+  height: 380px;
   border: 0;
 }
 
-@media (max-width: 700px) {
-  .contact-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ── دربارهٔ پزشک ──────────────────────────────────────────────────────── */
+/* ── دربارهٔ پزشک: فهرست خدمات ─────────────────────────────────────── */
 .about-services {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin: 14px 0;
+  margin: 4px 0 12px;
 }
-
 .about-service {
-  padding: 12px 14px;
-  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
   border: 1px solid var(--line);
-  background: var(--tint-1);
+  border-radius: 12px;
+  background: var(--surface);
 }
-
 .about-service b {
-  display: block;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text);
-  margin-bottom: 4px;
 }
-
 .about-service span {
-  font-size: 13px;
-  line-height: 1.9;
-  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: var(--text-dim);
 }
 
-@media (max-width: 700px) {
-  .about-services {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ── واکنش‌گرایی چیدمان مقاله ─────────────────────────────────────────── */
-@media (max-width: 1000px) {
+/* ── ریسپانسیو ─────────────────────────────────────────────────────── */
+@media (max-width: 1040px) {
   .doc-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .doc-side {
     position: static;
+  }
+}
+@media (max-width: 720px) {
+  .svc-grid,
+  .contact-grid,
+  .about-services {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .doc-map iframe {
+    height: 300px;
   }
   .doc-hero h1 {
     max-width: none;

@@ -1,0 +1,44 @@
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+Copyright (c) 2026 3D Human Ear & Auditory Mechanics Simulator Contributors
+
+This project and its included anatomical 3D scenes/adaptations are licensed
+under the Creative Commons Attribution-ShareAlike 4.0 International License
+("CC BY-SA 4.0") to maintain license compatibility with the underlying
+Z-Anatomy / BodyParts3D human ear and brain anatomical meshes.
+
+You are free to:
+- Share — copy and redistribute the material in any medium or format for any
+  purpose, even commercially.
+- Adapt — remix, transform, and build upon the material for any purpose, even
+  commercially.
+
+Under the following terms:
+- Attribution — You must give appropriate credit (including attribution to
+  Z-Anatomy / BodyParts3D for the anatomical meshes and to this repository),
+  provide a link to the license, and indicate if changes were made.
+- ShareAlike — If you remix, transform, or build upon the material, you must
+  distribute your contributions under the same license (CC BY-SA 4.0) as the
+  original.
+- No additional restrictions — You may not apply legal terms or technological
+  measures that legally restrict others from doing anything the license permits.
+
+Full legal code:
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+--------------------------------------------------------------------------------
+Third-Party Assets & Libraries Notice
+--------------------------------------------------------------------------------
+1. Anatomical 3D Meshes (`public/models/human_ear.glb`, `public/models/brain_cortex.glb`,
+   and derived textures):
+   Derived from Z-Anatomy (https://www.z-anatomy.com/) / BodyParts3D
+   (DBCLS, https://lifesciencedb.jp/bp3d/), licensed under CC BY-SA 4.0.
+
+2. Draco 3D Mesh Decoder (`public/draco/draco_decoder.js`, `draco_decoder.wasm`,
+   `draco_wasm_wrapper.js`):
+   Google Draco, licensed under the Apache License, Version 2.0
+   (https://www.apache.org/licenses/LICENSE-2.0).
+
+3. Guided Tour Narration Audio (`public/audio/tour_zh/*.mp3`, `public/audio/tour_en/*.mp3`):
+   Pre-rendered instructional narration generated via MiniMax Speech 2.8 HD
+   (`Cantonese_ProfessionalHost (F)` and `WiseScholar`) for HKDSE educational use.

@@ -7,7 +7,7 @@
  * توجه: با هر تغییر در فایل‌های استاتیک، VERSION را یک پله بالا ببرید تا
  * کش نسخهٔ قبلی در activate پاک شود.
  */
-const VERSION = 'clinic-v4';
+const VERSION = 'clinic-v6-palette1';
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 
@@ -17,9 +17,16 @@ const PRECACHE = [
   '/css/site.css',
   '/css/pages.css',
   '/css/animations.css',
-  '/fonts/estedad/estedad-variable.woff2',
+  '/fonts/vazirmatn/vazirmatn-arabic-400-normal.woff2',
+  '/fonts/vazirmatn/vazirmatn-arabic-700-normal.woff2',
+  '/fonts/markazi-text/markazi-text-arabic-700-normal.woff2',
   '/js/theme-boot.js',
   '/js/core/fx.js',
+  '/js/hero-3d.js',
+  '/vendor/three/three.module.min.js',
+  '/vendor/three/GLTFLoader.js',
+  '/vendor/three/DRACOLoader.js',
+  '/vendor/three/RoomEnvironment.js',
   '/favicon.svg',
   '/icon-192.png',
 ];
@@ -43,7 +50,7 @@ self.addEventListener('activate', (event) => {
 });
 
 const isCode = (url) => /\.(css|js|mjs)$/i.test(url.pathname);
-const isAsset = (url) => /\.(woff2?|png|jpe?g|webp|svg|ico)$/i.test(url.pathname);
+const isAsset = (url) => /\.(woff2?|png|jpe?g|webp|svg|ico|glb|wasm)$/i.test(url.pathname);
 
 const putIn = (cacheName, request, response) => {
   if (!response || response.status !== 200 || response.type === 'opaque') return response;

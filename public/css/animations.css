@@ -1,23 +1,122 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   لایهٔ حرکت — «آرام، یک‌باره، و فقط وقتی چیزی را توضیح می‌دهد»
-   پس از site.css بارگذاری می‌شود؛ هیچ کامپوننتی را بازنویسی نمی‌کند.
-   اصل: هیچ حرکتِ پیوسته‌ای برای تزئین نیست. تنها حرکت‌های مجاز:
-   ورودِ یک‌بارهٔ محتوا، بازخوردِ لمس، گذارِ مرحله‌های ویزارد، بارگذاری.
-   همهٔ انیمیشن‌ها زیر @media (prefers-reduced-motion: no-preference).
+   اطلس — حرکت و ورود
+   یک زبان حرکت: ورود آرام و پلکانی از پایین، موج کلیک، و جرقهٔ ستاره.
+   همهٔ انیمیشن‌ها با prefers-reduced-motion: reduce خاموش می‌شوند.
    ═══════════════════════════════════════════════════════════════════════ */
 
-/* ── کلیدفریم‌ها ─────────────────────────────────────────────────────── */
-@keyframes fx-fade-up {
+/* ── ورود بخش‌ها هنگام اسکرول ────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity var(--dur-slow, 0.76s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform var(--dur-slow, 0.76s) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.fx-stagger > * {
+  opacity: 0;
+  transform: translateY(18px) scale(0.985);
+  transition: opacity 0.62s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    transform 0.62s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+  transition-delay: calc(var(--i, 0) * 65ms + 40ms);
+}
+.fx-stagger > .is-visible {
+  opacity: 1;
+  transform: none;
+}
+/* پس از نمایش، تأخیر پلکانی روی هاور مزاحم نشود */
+.fx-stagger > .is-visible:hover {
+  transition-delay: 0ms;
+}
+
+/* ── ورود صحنه‌دار هیرو (بدون انتظار برای اسکرول) ───────────────────── */
+@keyframes heroRise {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-@keyframes fx-fade-in {
+@keyframes heroStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gridDrift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 32px 16px, 32px 16px;
+  }
+}
+.hero-badge {
+  animation: heroRise 0.7s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) 0.04s both;
+}
+.hero-copy > h1 {
+  animation: heroRise 0.78s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) 0.1s both;
+}
+.hero-specialty {
+  animation: heroRise 0.72s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) 0.17s both;
+}
+.hero-lead {
+  animation: heroRise 0.74s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) 0.22s both;
+}
+.hero-actions {
+  animation: heroRise 0.74s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) 0.28s both;
+}
+.hero-note,
+.hero-rating {
+  animation: heroRise 0.74s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) 0.33s both;
+}
+.hero-stats {
+  animation: heroRise 0.78s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) 0.38s both;
+}
+.hero-stage {
+  animation: heroStageIn 0.9s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) 0.16s both;
+}
+.hero-grid-lines {
+  animation: gridDrift 22s ease-in-out infinite alternate;
+}
+
+/* ── بالابردن کارت با هاور ──────────────────────────────────────────── */
+.fx-lift {
+  transition: transform 0.3s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
+    box-shadow 0.3s ease, border-color 0.25s ease, background-color 0.25s ease;
+}
+.fx-lift:hover {
+  transform: translateY(-5px);
+  border-color: var(--brand-2);
+  box-shadow: var(--shadow);
+}
+.fx-lift:active {
+  transform: translateY(-2px) scale(0.995);
+}
+
+/* ── انواع ورود کوتاه (fx.js هنگام popIn) ───────────────────────────── */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fadeIn {
   from {
     opacity: 0;
   }
@@ -25,62 +124,70 @@
     opacity: 1;
   }
 }
-@keyframes fx-pop {
+@keyframes popIn {
   from {
     opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes menuDrop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fx-fade-up.is-playing {
+  animation: fadeUp 0.5s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+.fx-fade-in.is-playing {
+  animation: fadeIn 0.4s ease both;
+}
+.fx-pop.is-playing {
+  animation: popIn 0.34s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+.modal-backdrop {
+  animation: fadeIn 0.22s ease both;
+}
+.modal {
+  animation: modalIn 0.28s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)) both;
+}
+
+/* ── انتخاب نرم روز/ساعت ────────────────────────────────────────────── */
+@keyframes selectPop {
+  0% {
     transform: scale(0.96);
   }
-  to {
-    opacity: 1;
-    transform: none;
+  60% {
+    transform: scale(1.02);
   }
-}
-@keyframes fx-ripple-wave {
-  from {
-    transform: scale(0);
-    opacity: 0.4;
-  }
-  to {
+  100% {
     transform: scale(1);
-    opacity: 0;
   }
 }
-@keyframes fx-confetti-fall {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -12px, 0) rotate(0deg);
-  }
-  8% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate3d(var(--dx, 0px), 92vh, 0) rotate(var(--rot, 540deg));
-  }
-}
-@keyframes fx-burst {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.4) rotate(0deg);
-  }
-  25% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx, 0px), var(--dy, -40px)) scale(1) rotate(var(--rot, 60deg));
-  }
-}
-/* ═══ ساختار ثابت (بدون حرکت) ═══ */
-
-/* شمارنده. اسکلت بارگذاری در base.css است (.skeleton + @keyframes shimmer)؛
-   نسخهٔ تکراری .fx-skeleton اینجا حذف شد چون هیچ‌جا استفاده نمی‌شد. */
-.fx-count {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
+.calendar-day.is-selected,
+.slot.is-selected {
+  animation: selectPop 0.26s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
 }
 
-/* موج لمس */
+/* ── موج کلیک ───────────────────────────────────────────────────────── */
 .fx-ripple {
   position: relative;
   overflow: hidden;
@@ -88,161 +195,201 @@
 .fx-ripple__wave {
   position: absolute;
   border-radius: 50%;
+  background: currentColor;
+  opacity: 0.2;
   pointer-events: none;
-  background: color-mix(in srgb, var(--ink) 18%, transparent);
+  transform: scale(0);
+  animation: rippleWave 0.62s ease-out forwards;
+}
+@keyframes rippleWave {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
 }
 
-/* جشنِ یک‌بارهٔ ثبت نوبت */
+/* ── کاغذ‌رنگی ──────────────────────────────────────────────────────── */
 .fx-confetti {
   position: fixed;
   inset: 0;
+  z-index: 9800;
   overflow: hidden;
   pointer-events: none;
-  z-index: 9999;
 }
 .fx-confetti__bit {
   position: absolute;
-  top: -14px;
-  width: 8px;
-  height: 12px;
+  top: -24px;
   border-radius: 2px;
-  opacity: 0;
-  will-change: transform, opacity;
+  animation-name: confettiFall;
+  animation-timing-function: cubic-bezier(0.25, 0.55, 0.45, 1);
+  animation-fill-mode: forwards;
 }
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx, 0), 105vh, 0) rotate(var(--rot, 360deg));
+    opacity: 0.85;
+  }
+}
+
+/* ── جرقهٔ ستاره (ثبت امتیاز) ────────────────────────────────────────── */
 .fx-burst {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
   pointer-events: none;
+  z-index: 5;
 }
 .fx-burst__star {
   position: absolute;
-  font-size: 17px;
+  left: 50%;
+  top: 50%;
+  color: var(--gold);
+  font-size: 15px;
   line-height: 1;
-  color: var(--brand);
-  opacity: 0;
+  animation: burstStar 0.72s ease-out forwards;
+}
+@keyframes burstStar {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(0.9)
+      rotate(var(--rot, 0deg));
+    opacity: 0;
+  }
 }
 
-/* نوار بارگذاری بالای صفحه — عرض بدون ترنزیشن، تا هرگز width انیمیت نشود */
+/* ── دیگر حرکت‌های پایه ─────────────────────────────────────────────── */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes shimmer {
+  100% {
+    transform: translateX(-100%);
+  }
+}
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes toastOut {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+.toast {
+  animation: toastIn 0.3s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+/* ── نوار پیشرفت بالای صفحه ─────────────────────────────────────────── */
 .fx-progress {
   position: fixed;
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  top: 0;
+  inset-inline: 0;
+  z-index: 9900;
+  height: 2px;
   width: var(--p, 0%);
-  height: 3px;
-  z-index: 9998;
+  background: linear-gradient(90deg, var(--brand-2), var(--gold));
+  opacity: 1;
+  transition: width 0.22s ease, opacity 0.35s ease;
   pointer-events: none;
-  border-start-end-radius: 3px;
-  border-end-end-radius: 3px;
-  background: var(--brand);
 }
 .fx-progress.is-done {
   opacity: 0;
 }
 
-/* ═══ حرکت: فقط برای کاربرانی که کاهش حرکت نخواسته‌اند ═══ */
-@media (prefers-reduced-motion: no-preference) {
-  .fx-fade-up.is-playing {
-    animation: fx-fade-up 0.4s var(--ease) both;
+/* ── ضربان نشان زنده و نقشه ─────────────────────────────────────────── */
+@keyframes livePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--brand-ring);
   }
-  .fx-fade-in.is-playing {
-    animation: fx-fade-in 0.36s var(--ease) both;
+  50% {
+    box-shadow: 0 0 0 6px transparent;
   }
-  .fx-pop.is-playing {
-    animation: fx-pop 0.4s var(--ease) both;
+}
+@keyframes mapPulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.55;
   }
-
-  /* پلکانی‌سازی: --i از JS، در نبود آن --fx-i از nth-child */
-  .fx-stagger > * {
-    animation: fx-fade-up 0.4s var(--ease);
-    animation-delay: calc(var(--i, var(--fx-i, 0)) * 60ms);
-    animation-fill-mode: both;
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
   }
-  .fx-stagger > *:nth-child(2) {
-    --fx-i: 1;
-  }
-  .fx-stagger > *:nth-child(3) {
-    --fx-i: 2;
-  }
-  .fx-stagger > *:nth-child(4) {
-    --fx-i: 3;
-  }
-  .fx-stagger > *:nth-child(5) {
-    --fx-i: 4;
-  }
-  .fx-stagger > *:nth-child(6) {
-    --fx-i: 5;
-  }
-  .fx-stagger > *:nth-child(7) {
-    --fx-i: 6;
-  }
-  .fx-stagger > *:nth-child(8) {
-    --fx-i: 7;
-  }
-  .fx-stagger > *:nth-child(9) {
-    --fx-i: 8;
-  }
-  .fx-stagger > *:nth-child(10) {
-    --fx-i: 9;
-  }
-  .fx-stagger > *:nth-child(11) {
-    --fx-i: 10;
-  }
-  .fx-stagger > *:nth-child(12) {
-    --fx-i: 11;
-  }
-
-  /* موج لمس */
-  .fx-ripple__wave {
-    transform: scale(0);
-    opacity: 0.4;
-    animation: fx-ripple-wave 0.5s var(--ease) forwards;
-  }
-
-  /* جشن یک‌باره */
-  .fx-confetti__bit {
-    animation: fx-confetti-fall 2s linear forwards;
-  }
-  .fx-burst__star {
-    animation: fx-burst 0.6s var(--ease) forwards;
-  }
-
+}
+.hero-live-dot {
+  animation: livePulse 2.4s ease-in-out infinite;
 }
 
-/* ═══ افکت‌های اشاره‌گر: هرگز روی دستگاه لمسی، هرگز جابه‌جایی زیاد ═══ */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .fx-lift {
-    transition:
-      transform var(--dur-fast) var(--ease),
-      border-color var(--dur-fast) var(--ease);
+/* ── حرکت آرامِ برگهٔ سه‌بعدی ────────────────────────────────────────── */
+.ear-layer {
+  transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.5s ease;
+}
+
+/* ── کاهش حرکت ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .fx-stagger > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .hero-badge,
+  .hero-copy > h1,
+  .hero-specialty,
+  .hero-lead,
+  .hero-actions,
+  .hero-note,
+  .hero-rating,
+  .hero-stats,
+  .hero-stage,
+  .hero-grid-lines {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .fx-ripple__wave,
+  .fx-confetti__bit,
+  .fx-burst__star,
+  .toast,
+  .hero-live-dot,
+  .map-pulse,
+  .fx-progress,
+  .calendar-day.is-selected,
+  .slot.is-selected,
+  .modal,
+  .modal-backdrop,
+  .mobile-menu.is-open {
+    animation: none !important;
   }
   .fx-lift:hover,
-  .fx-lift:focus-visible {
-    transform: translateY(-2px);
-  }
-  .fx-lift:active {
-    transform: translateY(0);
-  }
-}
-
-/* ═══ کاهش حرکت: هیچ‌چیز حرکت نمی‌کند ═══ */
-@media (prefers-reduced-motion: reduce) {
-  .fx-fade-up,
-  .fx-fade-in,
-  .fx-pop,
-  .fx-lift,
-  .fx-ripple,
-  .fx-ripple__wave,
-  .fx-confetti,
-  .fx-confetti__bit,
-  .fx-burst,
-  .fx-burst__star,
-  .fx-progress,
-  .fx-count,
-  .fx-stagger > * {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
+  .fx-lift:active,
+  .next-day:hover,
+  .slot:hover:not(:disabled),
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled),
+  .theme-toggle:active,
+  .theme-toggle:active .icon {
     transform: none !important;
+  }
+  .theme-toggle .icon {
+    transition: none !important;
+  }
+  .mobile-menu.is-open {
+    animation: none !important;
   }
 }

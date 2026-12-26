@@ -19,7 +19,7 @@ export async function renderClosures(host, ctx = {}) {
         <div class="card-title" style="margin-bottom:14px">بستن زمان مطب</div>
 
         <div class="form-section-title">روز مورد نظر</div>
-        <div id="closureCalendar" style="padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(8,15,28,.35)"></div>
+        <div id="closureCalendar" style="padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--neutral-soft)"></div>
         <div class="selected-day" style="margin-top:12px">
           <b id="selectedDayLabel">${escapeHtml(longLabel(view.date))}</b>
         </div>

@@ -32,7 +32,7 @@ export async function renderSettings(host, ctx = {}) {
   host.innerHTML = `
     ${
       mustChangePassword
-        ? `<div class="card card-pad" style="border-color:rgba(245,181,68,.4);background:rgba(245,181,68,.07)">
+        ? `<div class="card card-pad" data-password-warning style="border-color:rgba(217,164,65,.4);background:rgba(217,164,65,.08)">
              <div class="row gap-10">${icon('alert')}<div>
                <b>رمز عبور پیش‌فرض هنوز تغییر نکرده است.</b>
                <div class="text-xs" style="color:var(--text-dim)">برای امنیت نوبت‌های بیماران، در بخش «تغییر رمز عبور» پایین صفحه رمز جدید تعیین کنید.</div>

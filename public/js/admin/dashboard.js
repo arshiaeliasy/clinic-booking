@@ -387,7 +387,7 @@ function monthMarkup(days) {
             info
               ? info.open
                 ? `<span class="cell-count">${fa(booked)} نوبت</span><span class="cell-count" style="color:var(--muted)">${fa(free)} آزاد</span>`
-                : '<span class="cell-count" style="color:#8b6b70">تعطیل</span>'
+                : '<span class="cell-count" style="color:var(--muted)">تعطیل</span>'
               : ''
           }
         </div>`;
